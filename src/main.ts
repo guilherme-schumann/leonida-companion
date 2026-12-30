@@ -3,11 +3,12 @@ import '@fontsource-variable/figtree';
 import './style.css';
 import { GROUPS, byCategory, categories, category, goals, hundred, load, place, places, sources, trophies, wiki, wikiHtml, type Goal, type Place, type Trophy } from './data';
 import { LANGS, lang, num, setLang, t, tx, type Key, type Lang } from './i18n';
-import { createMap, drawPins, repaint, repaintAll, resize, select, zoom } from './map';
+import { createMap, drawPins, repaintAll, resize, select, zoom } from './map';
 import { countOf, doneIn, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone } from './store';
 import { esc, fold, icon, toast } from './ui';
+import { lookbookView, mountLookbook } from './lookbook';
 
-type View = 'map' | 'goals' | 'trophies' | 'wiki' | 'more';
+type View = 'map' | 'goals' | 'trophies' | 'style' | 'wiki' | 'more';
 const app = document.getElementById('app')!;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const desktop = matchMedia('(min-width: 900px)');
@@ -17,10 +18,10 @@ let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat'; re
 
 const shell = () => `
 <header>
-  <a class="brand" href="#/map">Leonida<br><b>Companion</b></a>
+  <a class="brand" href="#/map"><b>Leonida</b><span>Companion</span></a>
   <form class="search" role="search"><label>${icon('search')}<input type="search" id="q" autocomplete="off" enterkeyhint="search" placeholder="${t('search')}" aria-label="${t('search')}"></label>
   <button type="button" id="qx" aria-label="${t('clear')}" hidden>${icon('x')}</button></form>
-  <nav>${([['map', 'map'], ['goals', 'list-checks'], ['wiki', 'book-open-text'], ['more', 'ellipsis']] as const).map(([v, i]) => `<a href="#/${v}" data-v="${v}">${icon(i)}<span>${t(v)}</span></a>`).join('')}</nav>
+  <nav>${([['map', 'map'], ['goals', 'list-checks'], ['style', 'scissors'], ['wiki', 'book-open-text'], ['more', 'ellipsis']] as const).map(([v, i]) => `<a href="#/${v}" data-v="${v}">${icon(i)}<span>${t(v)}</span></a>`).join('')}</nav>
 </header>
 <main id="panel" tabindex="-1"></main>
 <section id="stage" aria-label="${t('map')}">
@@ -35,6 +36,7 @@ const shell = () => `
 </section>
 <div id="toast" role="status"></div>`;
 
+const ART = new URL('./art/', location.href.split('#')[0]).href;
 const bar = (n: number, max: number) => `<span class="bar"><i style="width:${max ? Math.min(100, (n / max) * 100) : 0}%"></i></span>`;
 
 /* ---------- Map filters ---------- */
@@ -111,7 +113,7 @@ function goalRow(g: Goal) {
 }
 function goalsView() {
   const n = goalsMet();
-  return `${tabs()}<div class="hero"><strong>${n}</strong><span>${t('goalsMet')}</span>${bar(n, goals.length)}</div><p class="note">${t('goalsNote')}</p>
+  return `${tabs()}<div class="hero" style="--art:url(${ART}coast.svg)"><strong>${n}</strong><span>${t('goalsMet')}</span>${bar(n, goals.length)}</div><p class="note">${t('goalsNote')}</p>
   ${['story', 'explore', 'discover'].map((s) => `<section><h3>${t(`s_${s}` as Key)}</h3><ul class="list">${goals.filter((g) => g.section === s).map(goalRow).join('')}</ul></section>`).join('')}`;
 }
 function trophyRow(x: Trophy) {
@@ -120,17 +122,19 @@ function trophyRow(x: Trophy) {
 }
 function trophiesView() {
   const n = trophies.filter((x) => isDone(x.id)).length;
-  return `${tabs()}<div class="hero"><strong>${n}</strong><span>${t('trophiesDone')}</span>${bar(n, trophies.length)}</div>
+  return `${tabs()}<div class="hero" style="--art:url(${ART}highway.svg)"><strong>${n}</strong><span>${t('trophiesDone')}</span>${bar(n, trophies.length)}</div>
   <button class="wide" id="spoil">${icon(prefs.spoilers ? 'eye-off' : 'eye')}${t(prefs.spoilers ? 'conceal' : 'reveal')}</button>
   <ul class="list">${trophies.map(trophyRow).join('')}</ul>`;
 }
 
 /* ---------- Wiki and More ---------- */
+const COVER: Record<string, string> = { leonida: 'coast', 'hundred-percent': 'highway', style: 'style', banks: 'bank' };
+const cover = (s: string) => `<img src="${ART}${COVER[s] ?? 'coast'}.svg" alt="">`;
 const sourceList = (ids: string[]) => `<ul class="sources">${ids.map((i) => sources.find((s) => s.id === i)!).map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>`;
 function wikiView() {
   const p = wiki.find((w) => w.slug === slug);
-  if (!p) return `<h1>${t('wiki')}</h1><ul class="list pages">${wiki.map((w) => `<li><a href="#/wiki/${w.slug}"><b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small>${icon('chevron-right')}</a></li>`).join('')}</ul>`;
-  return `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><article class="prose"><h1>${esc(tx(p.title))}</h1>${wikiHtml(p.slug, lang())}</article>
+  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
+  return `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><article class="prose"><div class="cover">${cover(p.slug)}<h1>${esc(tx(p.title))}</h1></div>${wikiHtml(p.slug, lang())}</article>
   <section><h3>${t('onMap')}</h3><div class="chips">${p.categories.map((c) => `<a href="#/map?c=${c}">${esc(tx(category.get(c)!.name))}</a>`).join('')}</div></section>
   <section><h3>${t('sources')}</h3>${sourceList(p.sources)}<p class="note">${t('checked')} ${new Date(p.checked + 'T12:00').toLocaleDateString(lang())}</p></section>`;
 }
@@ -177,7 +181,8 @@ function render(keepScroll = false) {
   document.body.dataset.view = view;
   document.body.classList.toggle('searching', !!q);
   $('#qx').hidden = !q;
-  panel.innerHTML = q ? searchView(q) : view === 'map' ? filtersView() : view === 'goals' ? goalsView() : view === 'trophies' ? trophiesView() : view === 'wiki' ? wikiView() : moreView();
+  panel.innerHTML = q ? searchView(q) : view === 'map' ? filtersView() : view === 'goals' ? goalsView() : view === 'trophies' ? trophiesView() : view === 'style' ? lookbookView() : view === 'wiki' ? wikiView() : moreView();
+  if (view === 'style' && !q) mountLookbook();
   panel.scrollTop = keepScroll ? y : 0;
   for (const a of document.querySelectorAll<HTMLElement>('nav a')) a.toggleAttribute('aria-current', a.dataset.v === view || (a.dataset.v === 'goals' && view === 'trophies'));
   $('#hide').innerHTML = `${icon(prefs.hideDone ? 'eye' : 'eye-off')}<span>${t(prefs.hideDone ? 'showDone' : 'hideDone')}</span>`;
@@ -186,7 +191,7 @@ function render(keepScroll = false) {
 function route() {
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?');
   const [v, s] = path.split('/'), params = new URLSearchParams(qs);
-  view = (['map', 'goals', 'trophies', 'wiki', 'more'].includes(v) ? v : 'map') as View;
+  view = (['map', 'goals', 'trophies', 'style', 'wiki', 'more'].includes(v) ? v : 'map') as View;
   slug = s ?? '';
   clearSearch(); openFilters(false);
   const c = params.get('c')?.split(',').filter((x) => category.has(x));
@@ -280,7 +285,8 @@ desktop.addEventListener('change', () => { openFilters(false); resize(); });
 onSaveError(() => toast(t('saveFail')));
 onChange(() => {
   drawPins(cats);
-  if (current) { repaint(current.id); $('#card').innerHTML = cardView(current); } else repaintAll();
+  repaintAll();
+  if (current) { $('#card').innerHTML = cardView(current); }
   if (view === 'map' && !query()) for (const s of document.querySelectorAll<HTMLElement>('[data-n]')) s.textContent = `${num(doneIn(s.dataset.n!))}/${num(byCategory.get(s.dataset.n!)?.length ?? 0)}`;
   else {
     // Keep keyboard focus on the control that was just used.

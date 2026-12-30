@@ -6,8 +6,9 @@ import sourcesJson from '../data/sources.json';
 import wikiJson from '../content/wiki/index.json';
 import placesUrl from '../data/places/openmap.json?url';
 import communityUrl from '../data/places/community.json?url';
-import landUrl from '../data/land.json?url';
+import baseUrl from '../data/basemap.json?url';
 import iconsJson from './icons.json';
+import type { Basemap } from './basemap';
 
 export interface Category { id: string; group: string; color: string; icon: string; name: Text; total?: number }
 export interface Place { id: string; c: string; n: string; x: number; y: number; a?: string; e?: string; v?: number; k: 1 | 2 | 3 }
@@ -31,17 +32,17 @@ const pages = import.meta.glob('../content/wiki/*.md', { eager: true, import: 'd
 export const wikiHtml = (slug: string, lang: string) => pages[`../content/wiki/${slug}.${lang}.md`] ?? pages[`../content/wiki/${slug}.en.md`];
 
 export let places: Place[] = [];
-export let land: { size: number; hexes: [number, number, number][] } = { size: 170, hexes: [] };
+export let basemap: Basemap;
 export const place = new Map<string, Place>();
 export const byCategory = new Map<string, Place[]>();
 
 export async function load() {
-  const [a, b, l] = await Promise.all([placesUrl, communityUrl, landUrl].map(async (u) => {
+  const [a, b, l] = await Promise.all([placesUrl, communityUrl, baseUrl].map(async (u) => {
     const r = await fetch(u);
     if (!r.ok) throw new Error(`${r.status} ${u}`);
     return r.json();
   }));
-  land = l;
+  basemap = l;
   place.clear(); byCategory.clear();
   // A community entry with the same id replaces the imported one.
   for (const p of [...a.places, ...b.places] as Place[]) place.set(p.id, p);

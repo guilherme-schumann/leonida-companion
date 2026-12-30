@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { category, icons, land, places, type Place } from './data';
+import { basemap, category, icons, places, type Place } from './data';
+import { Ground, bounds, prepare } from './basemap';
 import { isDone, prefs } from './store';
 
 // 1 map unit = 100 game metres; latitude grows north, like the game's y.
@@ -9,8 +10,10 @@ const at = (p: { x: number; y: number }): L.LatLngExpression => [p.y / U, p.x / 
 let map: L.Map;
 let pins: L.LayerGroup;
 let labels: L.LayerGroup;
-let halo: L.CircleMarker | null = null;
+let marker: L.Marker | null = null;
+let wanted = new Set<string>();
 const shown = new Map<string, Pin>();
+const groups = new Map<string, Cluster>();
 const paths = new Map<string, Path2D>();
 
 /** Lucide shapes as one Path2D each, so the canvas can draw thousands of them. */
@@ -32,97 +35,165 @@ function iconPath(name: string): Path2D {
   paths.set(name, p);
   return p;
 }
-const sizeAt = (z: number) => (z < 2 ? 3 : z < 3 ? 4.5 : z < 4 ? 7 : 12);
+const INK = '#0b0b0e';
+const sizeAt = (z: number) => (z < 4 ? 9 : z < 5 ? 10 : z < 6 ? 12 : 14);
 
+/** Graphite disc, neon ring and icon in the category's colour. */
 class Pin extends L.CircleMarker {
-  constructor(readonly p: Place, z: number) { super(at(p), { radius: sizeAt(z), weight: 0 }); }
+  constructor(readonly p: Place, z: number) { super(at(p), { radius: sizeAt(z), weight: 6 }); }
   // Leaflet calls this to draw the layer; the renderer is always our canvas.
   _updatePath() {
     const self = this as any, ctx: CanvasRenderingContext2D = self._renderer._ctx;
     if (!self._renderer._drawing || self._empty()) return;
     const { x, y } = self._point, r = self._radius, c = category.get(this.p.c)!, done = isDone(this.p.id);
-    ctx.globalAlpha = done ? 0.45 : 1;
+    ctx.globalAlpha = done ? 0.4 : 1;
+    if (!done) { ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.fillStyle = c.color + '30'; ctx.fill(); }
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
-    ctx.fillStyle = done ? '#1a1038' : c.color; ctx.fill();
-    ctx.lineWidth = r > 6 ? 1.5 : 1; ctx.strokeStyle = done ? c.color : '#1a1038'; ctx.stroke();
-    if (r > 6) {
-      const s = (r * 1.25) / 24;
-      ctx.save(); ctx.translate(x - 12 * s, y - 12 * s); ctx.scale(s, s);
-      ctx.lineWidth = 2.4; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = done ? c.color : '#1a1038';
-      ctx.stroke(iconPath(done ? 'check' : c.icon)); ctx.restore();
-    }
+    ctx.fillStyle = INK; ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = c.color; ctx.stroke();
+    const s = (r * 1.12) / 24;
+    ctx.save(); ctx.translate(x - 12 * s, y - 12 * s); ctx.scale(s, s);
+    ctx.lineWidth = 2.5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = c.color;
+    ctx.stroke(iconPath(done ? 'check' : c.icon)); ctx.restore();
     ctx.globalAlpha = 1;
   }
 }
 
-const mix = (a: number[], b: number[], k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
-/** Land takes the colours of a sunset: magenta in the south, amber in the north. */
-function landColor(lat: number, density: number) {
-  const k = Math.max(0, Math.min(1, (lat + 100) / 190));
-  const base = k < 0.5 ? mix([92, 40, 104], [122, 47, 98], k * 2) : mix([122, 47, 98], [140, 74, 80], (k - 0.5) * 2);
-  return `rgb(${mix(base, [255, 140, 120], density * 0.055).join()})`;
-}
-const Land = L.GridLayer.extend({
-  createTile(this: any, c: L.Coords) {
-    const px = this.getTileSize().x, dpr = Math.min(2, devicePixelRatio || 1), tile = document.createElement('canvas');
-    tile.width = tile.height = px * dpr;
-    const ctx = tile.getContext('2d')!; ctx.scale(dpr, dpr);
-    const z = 2 ** c.z, S = land.size / U, W = Math.sqrt(3) * S, H = 1.5 * S, r = S * z;
-    const x0 = (c.x * px) / z, y0 = (c.y * px) / z, span = px / z;
-    for (const [q, row, d] of land.hexes) {
-      const cx = q * W + (row & 1 ? W / 2 : 0), cy = -row * H; // screen y grows down
-      if (cx < x0 - S || cx > x0 + span + S || cy < y0 - S || cy > y0 + span + S) continue;
-      const sx = (cx - x0) * z, sy = (cy - y0) * z;
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + (i * Math.PI) / 3; ctx.lineTo(sx + r * 0.97 * Math.cos(a), sy + r * 0.97 * Math.sin(a)); }
-      ctx.closePath(); ctx.fillStyle = landColor(-cy, d); ctx.fill();
+/** Several places in one spot: the number still to do, ringed by the colours inside. */
+class Cluster extends L.CircleMarker {
+  constructor(where: L.LatLng, readonly items: Place[], readonly left: number, readonly ring: [string, number][]) {
+    super(where, { radius: 13 + Math.min(13, Math.sqrt(items.length) * 1.15), weight: 6 });
+  }
+  _updatePath() {
+    const self = this as any, ctx: CanvasRenderingContext2D = self._renderer._ctx;
+    if (!self._renderer._drawing || self._empty()) return;
+    const { x, y } = self._point, r = self._radius;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#0b0b0eeb'; ctx.fill();
+    let a = -Math.PI / 2;
+    for (const [color, share] of this.ring) {
+      const b = a + share * Math.PI * 2;
+      ctx.beginPath(); ctx.arc(x, y, r, a, b); ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.22; ctx.lineWidth = 7; ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = 2.4; ctx.stroke();
+      a = b;
     }
-    return tile;
-  },
-});
+    ctx.fillStyle = this.left ? '#fff' : '#7dffb0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${r > 20 ? 14 : 12.5}px 'Figtree Variable', sans-serif`;
+    ctx.fillText(this.left ? String(this.left) : '✓', x, y + 0.5);
+  }
+}
 
 const median = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1];
+const CITY = new Set(['Vice City', 'Port Gellhorn', 'Ambrosia', 'Key Lento']);
 export function createMap(el: HTMLElement, onPick: (p: Place | null) => void) {
-  map = L.map(el, { crs: L.CRS.Simple, minZoom: 0, maxZoom: 8, zoomSnap: 0.5, zoomControl: false, attributionControl: false, preferCanvas: true, renderer: L.canvas({ padding: 0.3, tolerance: 8 }), maxBoundsViscosity: 0.6 });
-  const b = L.latLngBounds(land.hexes.map(([q, r]) => { const S = land.size / U; return [r * 1.5 * S, q * Math.sqrt(3) * S] as [number, number]; }));
+  prepare(basemap);
+  const b = L.latLngBounds([-bounds.y1, bounds.x0], [-bounds.y0, bounds.x1]);
+  map = L.map(el, { crs: L.CRS.Simple, minZoom: 1, maxZoom: 8, zoomSnap: 0.5, zoomControl: false, attributionControl: false, preferCanvas: true, renderer: L.canvas({ padding: 0.3, tolerance: 6 }), maxBoundsViscosity: 0.6 });
   map.setMaxBounds(b.pad(0.4));
-  map.fitBounds(b, { animate: false });
-  new (Land as any)({ tileSize: 256, minZoom: 0, maxZoom: 8, keepBuffer: 3 }).addTo(map);
+  map.fitBounds(b, { animate: false, padding: [8, 8] });
+  // A tall phone would leave the map tiny: let it fill the height and pan sideways.
+  if (el.clientWidth < 700) map.setView(b.getCenter(), map.getZoom() + 0.5, { animate: false });
+  new (Ground as any)({ tileSize: 256, minZoom: 0, maxZoom: 8, keepBuffer: 2, updateWhenZooming: false }).addTo(map);
   pins = L.layerGroup().addTo(map);
   labels = L.layerGroup().addTo(map);
   const areas = new Map<string, Place[]>();
   for (const p of places) if (p.a) (areas.get(p.a) ?? areas.set(p.a, []).get(p.a)!).push(p);
-  for (const [name, ps] of areas) if (ps.length > 15) labels.addLayer(L.marker([median(ps.map((p) => p.y)) / U, median(ps.map((p) => p.x)) / U], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'area', html: `<span>${name}</span>`, iconSize: [0, 0] }) }));
-  map.on('zoomend', () => { const r = sizeAt(map.getZoom()); for (const p of shown.values()) if (p.getRadius() !== r) p.setRadius(r); el.classList.toggle('near', map.getZoom() > 5); });
+  const towns = [...areas].filter(([, ps]) => ps.length > 15).sort((a, b) => Number(CITY.has(b[0])) - Number(CITY.has(a[0])) || b[1].length - a[1].length).map(([name, ps]) =>
+    ({ name, big: CITY.has(name), m: L.marker([median(ps.map((p) => p.y)) / U, median(ps.map((p) => p.x)) / U], { interactive: false, keyboard: false, icon: L.divIcon({ className: `area${CITY.has(name) ? ' city' : ''}`, html: `<span>${name}</span>`, iconSize: [0, 0] }) }) }));
+  const shields = basemap.routes.map((r) => L.marker([-r.y / U, r.x / U], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'route', html: `<span>${r.ref}</span>`, iconSize: [0, 0] }) }));
+  // Cities win, then busier towns, when two names would overlap.
+  placeLabels = () => {
+    const circles = [...groups.values()].map((c) => ({ ...map.project(c.getLatLng()), r: c.getRadius() + 2 })) as { x: number; y: number; r: number }[];
+    const taken: { x: number; y: number; w: number }[] = [];
+    for (const { name, big, m } of towns) {
+      const q = map.project(m.getLatLng()), w = name.length * (big ? 11 : 8) + 10, h = big ? 11 : 9;
+      // Move the name around its town until it covers neither a number nor another name.
+      // Cities always show: they take the spot with the least overlap.
+      let best = Infinity, dx = 0, dy = 0;
+      for (const y of [0, -16, 16, -30, 30, -44, 44, -58, 58]) for (const x of big ? [0, -w * 0.45, w * 0.45, -w * 0.8, w * 0.8] : [0, -w * 0.4, w * 0.4]) {
+        const over = (ax: number, ay: number, rx: number, ry: number) => Math.max(0, rx - Math.abs(ax - q.x - x)) * Math.max(0, ry - Math.abs(ay - q.y - y));
+        const cost = taken.reduce((s, o) => s + 9 * over(o.x, o.y, (o.w + w) / 2, 24), 0) + circles.reduce((s, c) => s + over(c.x, c.y, w / 2 + c.r, h + c.r), 0) + (Math.abs(x) + Math.abs(y)) * 0.4;
+        if (cost < best) { best = cost; dx = x; dy = y; }
+      }
+      if (!big && best > 60) { labels.removeLayer(m); continue; }
+      taken.push({ x: q.x + dx, y: q.y + dy, w }); labels.addLayer(m);
+      m.getElement()?.style.setProperty('--at', `${dx}px ${dy}px`);
+    }
+    for (const s of shields) map.getZoom() >= 3.5 ? labels.addLayer(s) : labels.removeLayer(s);
+  };
+  map.on('zoomend', () => { draw(); el.classList.toggle('near', map.getZoom() > 5); });
   map.on('click', () => onPick(null));
-  pins.on('add', () => {});
   pick = onPick;
 }
 let pick: (p: Place | null) => void = () => {};
+let placeLabels = () => {};
 
-export function drawPins(cats: Set<string>) {
-  const r = map.getZoom();
-  for (const p of places) {
-    const want = cats.has(p.c) && !(prefs.hideDone && isDone(p.id));
+/** Below this zoom, places closer than a fingertip become one cluster. */
+const cellAt = (z: number) => (z < 4 ? 50 : z < 5 ? 38 : z < 6 ? 22 : 0);
+function draw() {
+  const z = map.getZoom(), r = sizeAt(z), cell = cellAt(z), scale = 2 ** z / U;
+  const visible = places.filter((p) => wanted.has(p.c) && !(prefs.hideDone && isDone(p.id)));
+  const single = new Set<string>(), next = new Map<string, Place[]>();
+  if (cell) {
+    const cells = new Map<string, Place[]>();
+    for (const p of visible) { const k = `${Math.floor((p.x * scale) / cell)},${Math.floor((p.y * scale) / cell)}`; (cells.get(k) ?? cells.set(k, []).get(k)!).push(p); }
+    // Neighbouring cells whose centres nearly touch are joined, so circles do not pile up.
+    const mid = (a: Place[]) => [a.reduce((s, p) => s + p.x, 0) / a.length, a.reduce((s, p) => s + p.y, 0) / a.length];
+    const merged: { items: Place[]; x: number; y: number }[] = [];
+    const lookup = new Map<string, number[]>();
+    for (const items of [...cells.values()].sort((a, b) => b.length - a.length)) {
+      const [x, y] = mid(items), cx = Math.floor((x * scale) / cell), cy = Math.floor((y * scale) / cell);
+      let host = -1, best = cell * 0.86;
+      for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const n of lookup.get(`${cx + i},${cy + j}`) ?? []) {
+        const d = Math.hypot(merged[n].x - x, merged[n].y - y) * scale;
+        if (d < best) { best = d; host = n; }
+      }
+      if (host >= 0) merged[host].items.push(...items);
+      else { const k = `${cx},${cy}`; (lookup.get(k) ?? lookup.set(k, []).get(k)!).push(merged.length); merged.push({ items: [...items], x, y }); }
+    }
+    for (const m of merged) m.items.length === 1 ? single.add(m.items[0].id) : next.set(`${z}:${m.items[0].id}`, m.items);
+  } else for (const p of visible) single.add(p.id);
+
+  for (const c of groups.values()) pins.removeLayer(c);
+  groups.clear();
+  for (const [id, m] of shown) if (!single.has(id)) { pins.removeLayer(m); shown.delete(id); }
+  for (const p of visible) {
+    if (!single.has(p.id)) continue;
     const have = shown.get(p.id);
-    if (want && !have) {
-      const m = new Pin(p, r);
-      m.on('click', (e) => { L.DomEvent.stopPropagation(e); pick(p); });
-      shown.set(p.id, m); pins.addLayer(m);
-    } else if (!want && have) { pins.removeLayer(have); shown.delete(p.id); }
+    if (have) { if (have.getRadius() !== r) have.setRadius(r); continue; }
+    const m = new Pin(p, z);
+    m.on('click', (e) => { L.DomEvent.stopPropagation(e); pick(p); });
+    shown.set(p.id, m); pins.addLayer(m);
   }
+  for (const [k, items] of next) {
+    const by = new Map<string, number>();
+    for (const p of items) { const c = category.get(p.c)!.color; by.set(c, (by.get(c) ?? 0) + 1); }
+    const x = items.reduce((s, p) => s + p.x, 0) / items.length, y = items.reduce((s, p) => s + p.y, 0) / items.length;
+    const c = new Cluster(L.latLng(y / U, x / U), items, items.filter((p) => !isDone(p.id)).length, [...by].sort((a, b) => b[1] - a[1]).map(([color, n]) => [color, n / items.length]));
+    c.on('click', (e) => {
+      L.DomEvent.stopPropagation(e);
+      const box = L.latLngBounds(items.map((p) => at(p) as [number, number])), to = Math.min(8, Math.max(map.getZoom() + 1.5, map.getBoundsZoom(box.pad(0.2))));
+      map.setView(box.getCenter(), to, { animate: !still() });
+    });
+    groups.set(k, c); pins.addLayer(c);
+  }
+  placeLabels();
 }
-export function repaint(id: string) { shown.get(id)?.redraw(); }
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function drawPins(cats: Set<string>) { wanted = cats; draw(); }
+
+/** Clusters count what is left, so a mark redraws the pins and rebuilds the groups. */
 export function repaintAll() { for (const p of shown.values()) p.redraw(); }
 
 export function select(p: Place | null, offset: [number, number] = [0, 0], move = true) {
-  halo?.remove(); halo = null;
+  marker?.remove(); marker = null;
   if (!p) return;
-  halo = L.circleMarker(at(p), { radius: 19, weight: 3, color: '#fff3e6', fill: false, interactive: false }).addTo(map);
+  const c = category.get(p.c)!;
+  marker = L.marker(at(p), { interactive: false, keyboard: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'drop', iconSize: [46, 58], iconAnchor: [23, 56],
+    html: `<svg viewBox="0 0 46 58" style="--c:${c.color}"><path d="M23 56C17 45 4 36 4 22a19 19 0 0 1 38 0c0 14-13 23-19 34z"/><g transform="translate(11.500 10.500) scale(.96)">${icons[c.icon] ?? ''}</g></svg>` }) }).addTo(map);
   if (!move) return;
-  const z = Math.max(map.getZoom(), 5);
-  const c = map.project(at(p), z).add(offset);
-  map.setView(map.unproject(c, z), z, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+  const z = Math.max(map.getZoom(), 6);
+  map.setView(map.unproject(map.project(at(p), z).add(offset), z), z, { animate: !still() });
 }
 export const zoom = (d: number) => map.setZoom(map.getZoom() + d);
 export const resize = () => map?.invalidateSize({ pan: false });

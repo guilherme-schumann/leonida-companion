@@ -3,7 +3,7 @@ export type Text = Record<Lang, string>;
 export const LANGS: [Lang, string][] = [['en', 'English'], ['pt-BR', 'Português'], ['es', 'Español']];
 
 const T = {
-  map: ['Map', 'Mapa', 'Mapa'], goals: ['Goals', 'Objetivos', 'Objetivos'], wiki: ['Wiki', 'Wiki', 'Wiki'], more: ['More', 'Mais', 'Más'],
+  map: ['Map', 'Mapa', 'Mapa'], goals: ['Goals', 'Objetivos', 'Objetivos'], style: ['Style', 'Estilo', 'Estilo'], wiki: ['Wiki', 'Wiki', 'Wiki'], more: ['More', 'Mais', 'Más'],
   trophies: ['Trophies', 'Troféus', 'Trofeos'], hundred: ['100% list', 'Lista de 100%', 'Lista del 100 %'],
   search: ['Search map, trophies and wiki', 'Buscar no mapa, troféus e wiki', 'Buscar en mapa, trofeos y wiki'],
   clear: ['Clear search', 'Limpar busca', 'Borrar búsqueda'], noResults: ['Nothing found. Try a shorter word.', 'Nada encontrado. Tente uma palavra mais curta.', 'Sin resultados. Prueba con una palabra más corta.'],
@@ -15,7 +15,7 @@ const T = {
   copyLink: ['Copy link', 'Copiar link', 'Copiar enlace'], copied: ['Link copied', 'Link copiado', 'Enlace copiado'], copyFail: ['Could not copy. Copy the address bar instead.', 'Não foi possível copiar. Copie da barra de endereço.', 'No se pudo copiar. Copia la barra de direcciones.'],
   k1: ['Listed in one public dataset', 'Consta em uma base pública', 'Consta en una base pública'], k2: ['Two public datasets agree', 'Duas bases públicas coincidem', 'Dos bases públicas coinciden'], k3: ['Verified in the game', 'Conferido no jogo', 'Comprobado en el juego'],
   ultimate: ['Ultimate Edition only', 'Só na Ultimate Edition', 'Solo en la Ultimate Edition'], vault: ['Has a vault', 'Tem cofre', 'Tiene cámara'],
-  estimate: ['Land is an estimate, not the real coast', 'A área em terra é uma estimativa, não o litoral real', 'La tierra es una estimación, no la costa real'],
+  estimate: ['Unofficial fan map', 'Mapa de fã, não oficial', 'Mapa de fans, no oficial'],
   g_collect: ['Collectibles', 'Colecionáveis', 'Coleccionables'], g_activity: ['Activities and stunts', 'Atividades e acrobacias', 'Actividades y acrobacias'], g_crime: ['Money and crime', 'Dinheiro e crime', 'Dinero y crimen'],
   g_style: ['Style', 'Estilo', 'Estilo'], g_vehicle: ['Vehicles', 'Veículos', 'Vehículos'], g_world: ['World', 'Mundo', 'Mundo'],
   p_hundred: ['100%', '100%', '100 %'],
