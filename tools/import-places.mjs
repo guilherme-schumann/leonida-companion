@@ -47,14 +47,14 @@ for (const l of upstream) {
   const peers = c.compare.flatMap((k) => k.endsWith('*') ? [...other.keys()].filter((o) => o.startsWith(k.slice(0, -1))).flatMap((o) => other.get(o)) : other.get(k) ?? []);
   const matched = peers.some(([a, b]) => Math.hypot(a - x, b - y) <= RADIUS);
   places.push({ id: l.id, c: c.id, n: l.name.replace(/^Easter Egg: /, '').trim(), x, y,
-    ...(l.area ? { a: l.area } : {}), ...(l.edition ? { e: l.edition } : {}), k: matched ? 2 : 1 });
+    ...(l.area ? { a: l.area } : {}), ...(l.edition ? { e: l.edition } : {}), ...(c.id === 'bank' && /Robbery: Vault/.test(l.description) ? { v: 1 } : {}), k: matched ? 2 : 1 });
 }
 places.sort((a, b) => a.c.localeCompare(b.c) || a.id.localeCompare(b.id, 'en', { numeric: true }));
 await mkdir(new URL('data/places/', root), { recursive: true });
 await writeFile(new URL('data/places/openmap.json', root), JSON.stringify({
   source: 'openmap', license: 'CC BY 4.0', commit: PIN.openmap, imported: '2026-12-30',
   changes: 'Selected categories, renamed fields, coordinates converted to game metres, names trimmed. Confirmation level added by this project.',
-  fields: { c: 'category', n: 'name', x: 'metres east', y: 'metres north', a: 'area', e: 'edition', k: 'confirmation: 1 listed, 2 cross-checked, 3 verified in game' },
+  fields: { c: 'category', n: 'name', x: 'metres east', y: 'metres north', a: 'area', e: 'edition', v: 'bank with a vault', k: 'confirmation: 1 listed, 2 cross-checked, 3 verified in game' },
 }, null, 1).replace(/\n}$/, ',\n "places": [\n' + places.map((p) => '  ' + JSON.stringify(p)).join(',\n') + '\n ]\n}\n'));
 
 // Our own base map: hexagons that contain something standing on land. It is an

@@ -20,7 +20,7 @@ stunt|activity|#ff7a45|move-up-right|Stunt jumps|Saltos acrobáticos|Saltos acro
 bridge|activity|#ff7a45|plane|Under the bridge|Voos sob pontes|Vuelos bajo puentes|bridge|under-the-bridge|202|${P}
 knife|activity|#ff7a45|plane-takeoff|Knife flights|Voos entre prédios|Vuelos entre edificios|knife|knife-flights|40|${P}
 basejump|activity|#ff7a45|wind|Base jumps|Saltos base|Saltos base|basejump:BASE jump|base-jumps|25|${P}
-hoop|activity|#ffa94d|dribbble|Basketball hoops|Cestas de basquete|Canastas de baloncesto|hoop|basketball|100|${P}
+hoop|activity|#ffa94d|volleyball|Basketball hoops|Cestas de basquete|Canastas de baloncesto|hoop|basketball|100|${P}
 drone|activity|#6fd3ff|drone|Drone races|Corridas de drone|Carreras de drones|drone|drone-races|42|${P}
 race|activity|#6fd3ff|flag|Races and race challenges|Corridas e desafios de corrida|Carreras y desafíos|race|races,race-challenges|53|${P}
 range|activity|#ff6b6b|target|Shooting ranges|Estandes de tiro|Campos de tiro|range|shooting-ranges||

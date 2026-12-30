@@ -1,0 +1,44 @@
+// Checks every data file. Runs before each build and in CI.
+import { readFile, readdir } from 'node:fs/promises';
+const root = new URL('../', import.meta.url);
+const read = async (p) => JSON.parse(await readFile(new URL(p, root), 'utf8'));
+const errors = [];
+const bad = (m) => errors.push(m);
+const LANGS = ['en', 'pt-BR', 'es'];
+const texts = (o, w) => { for (const l of LANGS) if (!o?.[l]?.trim()) bad(`${w}: missing ${l}`); };
+const unique = (list, w) => { const s = new Set(); for (const x of list) { if (s.has(x)) bad(`${w}: repeated id ${x}`); s.add(x); } return s; };
+
+const [cats, trophies, goals, sources, wiki, open, community] = await Promise.all(['data/categories.json', 'data/trophies.json', 'data/completion.json', 'data/sources.json', 'content/wiki/index.json', 'data/places/openmap.json', 'data/places/community.json'].map(read));
+const icons = await read('src/icons.json');
+const C = unique(cats.map((c) => c.id), 'categories'), S = unique(sources.map((s) => s.id), 'sources');
+unique([...open.places.map((p) => p.id), ...trophies.map((t) => t.id)], 'places and trophies');
+unique(community.places.map((p) => p.id), 'community');
+for (const s of sources) if (!/^https:\/\//.test(s.url) || !s.license || !/^\d{4}-\d\d-\d\d$/.test(s.accessed)) bad(`source ${s.id}: needs url, license and date`);
+for (const c of cats) { texts(c.name, `category ${c.id}`); if (!icons[c.icon]) bad(`category ${c.id}: icon ${c.icon} missing, run npm run icons`); if (c.total && !S.has(c.totalSource)) bad(`category ${c.id}: total without source`); }
+for (const [file, list] of [['openmap', open.places], ['community', community.places]]) for (const p of list) {
+  const w = `${file} ${p.id}`;
+  if (!/^[\w-]+$/.test(p.id ?? '')) bad(`${w}: bad id`);
+  if (!C.has(p.c)) bad(`${w}: unknown category ${p.c}`);
+  if (!p.n?.trim()) bad(`${w}: no name`);
+  if (![p.x, p.y].every((v) => Number.isInteger(v) && Math.abs(v) <= 16384)) bad(`${w}: position outside the map`);
+  if (![1, 2, 3].includes(p.k)) bad(`${w}: confirmation must be 1, 2 or 3`);
+  if (file === 'community' && !/^https:\/\//.test(p.proof ?? '')) bad(`${w}: needs a proof link`);
+  if (file === 'openmap' && p.k === 3) bad(`${w}: imported data cannot be "verified in game"`);
+}
+for (const x of [...trophies, ...goals]) { texts(x.name && typeof x.name === 'object' ? x.name : x.how, x.id); for (const c of x.categories) if (!C.has(c)) bad(`${x.id}: unknown category ${c}`); for (const s of x.sources) if (!S.has(s)) bad(`${x.id}: unknown source ${s}`); }
+for (const g of goals) {
+  if (g.total && g.required > g.total) bad(`goal ${g.id}: needs more than exist`);
+  const pins = open.places.filter((p) => g.categories.includes(p.c)).length;
+  if (g.auto && pins !== g.total) bad(`goal ${g.id}: auto needs pins (${pins}) equal to total (${g.total})`);
+}
+const files = new Set(await readdir(new URL('content/wiki/', root)));
+for (const w of wiki) {
+  texts(w.title, `wiki ${w.slug}`); texts(w.summary, `wiki ${w.slug}`);
+  for (const c of w.categories) if (!C.has(c)) bad(`wiki ${w.slug}: unknown category ${c}`);
+  if (!w.sources.length) bad(`wiki ${w.slug}: no sources`);
+  for (const s of w.sources) if (!S.has(s)) bad(`wiki ${w.slug}: unknown source ${s}`);
+  for (const l of LANGS) if (!files.has(`${w.slug}.${l}.md`)) bad(`wiki ${w.slug}: no ${l} page`);
+    else for (const m of (await readFile(new URL(`content/wiki/${w.slug}.${l}.md`, root), 'utf8')).matchAll(/#\/map\?c=([\w,]+)/g)) for (const c of m[1].split(',')) if (!C.has(c)) bad(`wiki ${w.slug}.${l}: link to unknown category ${c}`);
+}
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+console.log(`OK: ${open.places.length} imported and ${community.places.length} community places, ${cats.length} categories, ${goals.length} goals, ${trophies.length} trophies, ${wiki.length} wiki pages in ${LANGS.length} languages`);

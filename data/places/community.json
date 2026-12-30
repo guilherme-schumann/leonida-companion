@@ -1,0 +1,5 @@
+{
+ "source": "community",
+ "help": "Same fields as openmap.json, plus \"proof\": a link to a screenshot or clip. Reuse an id to correct an imported place. See CONTRIBUTING.md.",
+ "places": []
+}
