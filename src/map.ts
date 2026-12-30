@@ -132,9 +132,9 @@ export function select(p: Place | null, offset: [number, number] = [0, 0], move 
   if (!p) return;
   halo = L.circleMarker(at(p), { radius: 19, weight: 3, color: '#fff3e6', fill: false, interactive: false }).addTo(map);
   if (!move) return;
-  const z = Math.max(map.getZoom(), 5);
+  const z = Math.max(Math.round(map.getZoom()), 5);
   const c = map.project(at(p), z).add(offset);
   map.setView(map.unproject(c, z), z, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
 }
-export const zoom = (d: number) => map.setZoom(map.getZoom() + d);
+export const zoom = (d: number) => map.setZoom(Math.round(map.getZoom()) + d);
 export const resize = () => map?.invalidateSize({ pan: false });

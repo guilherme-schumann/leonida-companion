@@ -1,0 +1,28 @@
+name: Style menu
+description: List what a barber, salon or store sells
+title: "Menu: "
+labels: [style]
+body:
+  - type: input
+    id: shop
+    attributes: { label: Shop and town }
+    validations: { required: true }
+  - type: dropdown
+    id: who
+    attributes: { label: Character, options: [Jason, Lucia] }
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes: { label: Menu, options: [Hairstyles, Hair colour, Beard, Makeup, Nails, Clothes, Shoes, Tattoos] }
+    validations: { required: true }
+  - type: textarea
+    id: items
+    attributes: { label: Items, description: "One per line: name, price, and what unlocks it if it is locked", placeholder: "Name - $00" }
+    validations: { required: true }
+  - type: checkboxes
+    id: all
+    attributes:
+      label: Check
+      options:
+        - { label: "I read this from the game menu, not from a guide", required: true }
+        - { label: "This is the complete menu" }

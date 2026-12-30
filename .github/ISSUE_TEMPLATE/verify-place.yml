@@ -1,0 +1,25 @@
+name: Verify a place
+description: Confirm, move or remove a pin
+title: "Verify: "
+labels: [data]
+body:
+  - type: input
+    id: place
+    attributes: { label: Link or name of the place, description: "Use the copy link button on the place" }
+    validations: { required: true }
+  - type: dropdown
+    id: result
+    attributes: { label: What did you find?, options: [It is right, It is in another spot, It does not exist, The name or category is wrong] }
+    validations: { required: true }
+  - type: textarea
+    id: proof
+    attributes: { label: Evidence, description: "Drag a screenshot of the in-game map here, or describe the spot" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Console and game version, placeholder: "PS5, 1.003.001" }
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Origin
+      options: [{ label: "I checked this in the game myself, without mods", required: true }]

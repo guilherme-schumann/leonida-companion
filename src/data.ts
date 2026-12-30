@@ -9,7 +9,7 @@ import communityUrl from '../data/places/community.json?url';
 import landUrl from '../data/land.json?url';
 import iconsJson from './icons.json';
 
-export interface Category { id: string; group: string; color: string; icon: string; name: Text; total?: number }
+export interface Category { id: string; group: string; color: string; icon: string; name: Text; also?: Text; total?: number }
 export interface Place { id: string; c: string; n: string; x: number; y: number; a?: string; e?: string; v?: number; k: 1 | 2 | 3 }
 export interface Trophy { id: string; name: string; tier: 'platinum' | 'gold' | 'silver' | 'bronze'; story?: boolean; how: Text; categories: string[] }
 export interface Goal { id: string; section: string; required: number; total?: number; unit?: string; name: Text; categories: string[]; auto?: boolean }

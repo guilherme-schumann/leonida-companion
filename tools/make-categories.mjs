@@ -41,7 +41,7 @@ fence|crime|#ffc38a|tag|Fences|Receptadores|Peristas|fence:Fence|||
 kittylab|crime|#ff5b6e|flask-conical|Kitty Litter labs|Laboratórios Kitty Litter|Laboratorios Kitty Litter|kittylab|kitty-litter-labs||
 clothes|style|#ff9ecb|shirt|Clothing stores|Lojas de roupas|Tiendas de ropa|shop:Clothes shop|casual-street,formal,sportswear,souvenir-swimwear,thrift||
 shoes|style|#ff9ecb|footprints|Shoe stores|Lojas de calçados|Zapaterías|shop:Shoe shop|footwear||
-salon|style|#ff9ecb|scissors|Barbers and salons (hair, beard, makeup, nails)|Barbearias e salões (cabelo, barba, maquiagem, unhas)|Barberías y salones (pelo, barba, maquillaje, uñas)|shop:Hair salon|barbers|18|theclick-salons
+salon|style|#ff9ecb|scissors|Barbers and salons|Barbearias e salões|Barberías y salones|shop:Hair salon|barbers|18|theclick-salons
 stylejason|style|#ffd166|sparkles|Jason's style magazines|Revistas de estilo do Jason|Revistas de estilo de Jason|magazine:Jason's Magazine Style|style-magazines|13|${P}
 stylelucia|style|#ffd166|sparkles|Lucia's style magazines|Revistas de estilo da Lucia|Revistas de estilo de Lucia|magazine:Lucia's Magazine Style|style-magazines|15|${P}
 tattoomag|style|#ffd166|pen-tool|Tattoo magazines|Revistas de tatuagem|Revistas de tatuajes|magazine:Magazine Tattoo|tattoo-magazines|17|${P}
@@ -63,8 +63,15 @@ uniqueweapon|world|#ff6b6b|swords|Unique weapons|Armas únicas|Armas únicas|wea
 weaponpickup|world|#ff6b6b|bomb|Weapon pickups|Armas encontradas|Armas encontradas|weapon:Weapon pickup|||
 gunstore|world|#ff6b6b|shield|Gun stores|Lojas de armas|Armerías|shop:Ammu-Nation|gun-stores||
 `.trim().split('\n').map((r) => r.split('|'));
+// Extra words the search understands for a category.
+const ALSO = {
+  salon: { en: 'hair haircut beard makeup nails', 'pt-BR': 'cabelo corte barba maquiagem unhas', es: 'pelo corte barba maquillaje uñas' },
+  clothes: { en: 'outfits', 'pt-BR': 'visual', es: 'conjuntos' },
+  sidequest: { en: 'side missions strangers', 'pt-BR': 'missões estranhos', es: 'misiones extraños' },
+};
 const out = rows.map(([id, group, color, icon, en, pt, es, from, compare, total, totalSource]) => ({
   id, group, color, icon, name: { en, 'pt-BR': pt, es },
+  ...(ALSO[id] ? { also: ALSO[id] } : {}),
   from: from.split(',').filter(Boolean), compare: compare.split(',').filter(Boolean),
   ...(total ? { total: Number(total), totalSource } : {}),
 }));

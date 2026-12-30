@@ -147,7 +147,7 @@ function moreView() {
 function buildIndex() {
   index = [
     ...wiki.map((w) => ({ key: fold(`${tx(w.title)} ${tx(w.summary)}`), kind: 'wiki' as const, ref: w })),
-    ...categories.map((c) => ({ key: fold(`${tx(c.name)} ${c.name.en}`), kind: 'cat' as const, ref: c })),
+    ...categories.map((c) => ({ key: fold(`${tx(c.name)} ${c.name.en} ${c.also ? tx(c.also) : ''}`), kind: 'cat' as const, ref: c })),
     ...goals.map((g) => ({ key: fold(`${tx(g.name)} ${g.name.en}`), kind: 'goal' as const, ref: g })),
     ...trophies.map((x) => ({ key: fold(`${x.name} ${tx(x.how)}`), kind: 'trophy' as const, ref: x })),
     ...places.map((p) => ({ key: fold(`${p.n} ${p.a ?? ''} ${tx(category.get(p.c)!.name)} ${category.get(p.c)!.name.en}`), kind: 'place' as const, ref: p })),
@@ -185,6 +185,7 @@ function render(keepScroll = false) {
 }
 function route() {
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?');
+  $('#toast').classList.remove('on');
   const [v, s] = path.split('/'), params = new URLSearchParams(qs);
   view = (['map', 'goals', 'trophies', 'wiki', 'more'].includes(v) ? v : 'map') as View;
   slug = s ?? '';
