@@ -1,0 +1,41 @@
+# Source matrix
+
+Rules are enforced in code: [`tools/fetcher.mjs`](../../tools/fetcher.mjs) reads the whole `robots.txt`, obeys groups for AI crawlers too, waits between requests, caches, and stops on a refusal.
+
+## Collected automatically
+
+| Source | Licence | What we take |
+| --- | --- | --- |
+| [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) | CC BY 4.0, invites reuse | Id, name, category, position, area of selected categories. No descriptions, images, tiles or outlines |
+| [GTA6Help data](https://github.com/clientswebynite-blip/gta6-leonida-data) | Mixed, per row | Nothing copied. Positions are only compared |
+
+Both are files published on GitHub for reuse, pinned to a commit.
+
+**Provenance risk.** Both datasets may share an origin, and part of GTAVIMap's positions come from game files. The licence covers what each author can license, not Rockstar's rights. So "cross-checked" means *two public datasets agree*, not *two people saw it*.
+
+## Read for facts, never copied
+
+| Source | Terms seen | Used for |
+| --- | --- | --- |
+| PowerPyx | robots allows all; no terms page found | Trophy and 100% numbers |
+| Game Checklists | robots allows these pages | Trophy names, tiers, scores |
+| GTA6Maps dataset | CC BY 4.0 | Second opinion on totals |
+| The Click GG | robots allows | Salon list and services |
+| GameMapa | Quote with link; **no automated bulk download** | Totals only |
+| Wikipedia | CC BY-SA 4.0 | Setting, counties, inspirations |
+| Rockstar support | Read once | Fan content policy |
+
+## Not used
+
+| Source | Why |
+| --- | --- |
+| gta.wiki | `robots.txt` disallows `api.php` for everyone and blocks ClaudeBot and Claude-SearchBot from the site. People are welcome to read it and contribute facts by hand |
+| MapGenie | Terms forbid scraping and building datasets |
+| Game8, ExploreGTA6, MeowDB, sidqol | Block AI crawlers |
+| Fandom, Push Square | Answered 403 |
+| [vi-data](https://github.com/ragetools/vi-data) | Dump of game files, no licence |
+| Any map's tiles, screenshots, icons | Game art or someone else's work |
+
+### Correction, for the record
+
+On the first pass we read only the top of gta.wiki's `robots.txt` and made about 20 requests to its API before noticing it is disallowed. We stopped, wrote the fetcher so it cannot happen again, and took none of those answers into the data. Every number here comes from another source.
