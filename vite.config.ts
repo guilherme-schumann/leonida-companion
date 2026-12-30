@@ -25,8 +25,8 @@ const FILES=${JSON.stringify(['./', ...files.filter((f) => f !== 'index.html'), 
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('companion-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-if(r.mode==='navigate'){e.respondWith(fetch(r).catch(()=>caches.match('./')));return}
-e.respondWith(caches.match(r).then(h=>h||fetch(r)))});
+if(r.mode==='navigate'){e.respondWith(fetch(r).catch(()=>caches.match('./',{ignoreVary:true})));return}
+e.respondWith(caches.match(r,{ignoreVary:true}).then(h=>h||fetch(r)))});
 ` });
   },
 });

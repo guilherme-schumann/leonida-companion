@@ -59,7 +59,7 @@ const mix = (a: number[], b: number[], k: number) => a.map((v, i) => Math.round(
 /** Land takes the colours of a sunset: magenta in the south, amber in the north. */
 function landColor(lat: number, density: number) {
   const k = Math.max(0, Math.min(1, (lat + 100) / 190));
-  const base = k < 0.5 ? mix([92, 40, 104], [122, 47, 98], k * 2) : mix([122, 47, 98], [140, 74, 80], (k - 0.5) * 2);
+  const base = k < 0.5 ? mix([112, 44, 124], [156, 56, 112], k * 2) : mix([156, 56, 112], [188, 90, 86], (k - 0.5) * 2);
   return `rgb(${mix(base, [255, 140, 120], density * 0.055).join()})`;
 }
 const Land = L.GridLayer.extend({
@@ -87,15 +87,27 @@ export function createMap(el: HTMLElement, onPick: (p: Place | null) => void) {
   const b = L.latLngBounds(land.hexes.map(([q, r]) => { const S = land.size / U; return [r * 1.5 * S, q * Math.sqrt(3) * S] as [number, number]; }));
   map.setMaxBounds(b.pad(0.4));
   map.fitBounds(b, { animate: false });
+  // A tall phone would leave the map tiny: let it fill the height and pan sideways.
+  if (el.clientWidth < 700) map.setView(b.getCenter(), map.getZoom() + 0.5, { animate: false });
   new (Land as any)({ tileSize: 256, minZoom: 0, maxZoom: 8, keepBuffer: 3 }).addTo(map);
   pins = L.layerGroup().addTo(map);
   labels = L.layerGroup().addTo(map);
   const areas = new Map<string, Place[]>();
   for (const p of places) if (p.a) (areas.get(p.a) ?? areas.set(p.a, []).get(p.a)!).push(p);
-  for (const [name, ps] of areas) if (ps.length > 15) labels.addLayer(L.marker([median(ps.map((p) => p.y)) / U, median(ps.map((p) => p.x)) / U], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'area', html: `<span>${name}</span>`, iconSize: [0, 0] }) }));
-  map.on('zoomend', () => { const r = sizeAt(map.getZoom()); for (const p of shown.values()) if (p.getRadius() !== r) p.setRadius(r); el.classList.toggle('near', map.getZoom() > 5); });
+  const towns = [...areas].filter(([, ps]) => ps.length > 15).sort((a, b) => b[1].length - a[1].length).map(([name, ps]) =>
+    L.marker([median(ps.map((p) => p.y)) / U, median(ps.map((p) => p.x)) / U], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'area', html: `<span>${name}</span>`, iconSize: [0, 0] }) }));
+  // Busier towns win when two names would overlap.
+  const placeLabels = () => {
+    const taken: L.Point[] = [];
+    for (const m of towns) {
+      const q = map.project(m.getLatLng());
+      const free = taken.every((o) => Math.abs(o.x - q.x) > 104 || Math.abs(o.y - q.y) > 22);
+      if (free) { taken.push(q); labels.addLayer(m); } else labels.removeLayer(m);
+    }
+  };
+  placeLabels();
+  map.on('zoomend', () => { placeLabels(); const r = sizeAt(map.getZoom()); for (const p of shown.values()) if (p.getRadius() !== r) p.setRadius(r); el.classList.toggle('near', map.getZoom() > 5); });
   map.on('click', () => onPick(null));
-  pins.on('add', () => {});
   pick = onPick;
 }
 let pick: (p: Place | null) => void = () => {};

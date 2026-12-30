@@ -19,7 +19,7 @@ button:active, .button:active { transform: scale(.97); }
 
 /* Phone first: the map fills the screen, bars stay within reach of a thumb. */
 #stage { position: fixed; inset: 0 0 var(--nav); background: var(--sea); }
-#map { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 100%, #2c1a57, var(--sea) 60%, var(--deep)); font: inherit; }
+#map { position: absolute; inset: 0; z-index: 0; background: radial-gradient(120% 90% at 50% 100%, #2c1a57, var(--sea) 60%, var(--deep)); font: inherit; }
 header { display: contents; } .brand { display: none; }
 .search { position: fixed; z-index: 30; top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; }
 .search label { flex: 1; display: flex; align-items: center; gap: 10px; padding-left: 14px; height: 48px; border-radius: 14px; background: var(--panel); box-shadow: 0 4px 18px #0b061d99; color: var(--soft); min-width: 0; }
