@@ -59,4 +59,4 @@ await writeFile(new URL('data/places/openmap.json', root), JSON.stringify({
 const coverage = categories.map((c) => { const p = places.filter((x) => x.c === c.id);
   return { id: c.id, name: c.name.en, total: c.total ?? null, pins: p.length, crossChecked: p.filter((x) => x.k === 2).length }; });
 await writeFile(new URL('data/coverage.json', root), '[\n' + coverage.map((c) => ' ' + JSON.stringify(c)).join(',\n') + '\n]\n');
-console.table(coverage); console.log(places.length, 'places', hexes.length, 'hexes');
+console.table(coverage); console.log(places.length, 'places');

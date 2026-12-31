@@ -21,12 +21,12 @@ In:
 - Map with zoom, touch, filters, one search, "done" marks, next nearest item
 - 100% checklist (35) and trophies (55)
 - Four complete wiki pages linked to the map
-- Looks: 453 salon looks with price, salon, unlock and video of the salon menu
+- Looks: 453 salon looks and 737 tattoos with price, shop, unlock and video of the menu
 - Lookbook: your own captures of hair, beards, make-up, nails, clothes and tattoos
 - English, Brazilian Portuguese and Spanish
 - Progress on the device, export and import, offline use
 
-Out, for now: accounts, sync between devices, screenshots, routes, GTA Online, other games.
+Out, for now: accounts, sync between devices, routes, GTA Online, other games.
 
 ## Architecture
 
@@ -73,7 +73,7 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 
 1. **0.1** (now): this version, local.
 2. **0.2, platinum**: verify in game the pins of the 100% goals and trophies; settle the extra pins.
-3. **0.3, style**: lists for hair, beard, nails and makeup are in. The app already shows photos of the looks when we have them: `npm run photos` adds our own captures. Images of other people only enter with an open licence or written permission. Next: clothes and tattoos.
+3. **0.3, style**: lists for hair, beard, nails and makeup are in. The app already shows photos of the looks when we have them: `npm run photos` adds our own captures. Images of other people only enter with an open licence or written permission. Tattoos are in too. Next: piercings, grillz and clothes.
 4. **0.4, wiki**: districts, wildlife, characters, shops and their real-world references.
 5. **0.5**: move progress between phone and desktop by QR code.
 6. **1.0**: public domain, all 100% categories verified.

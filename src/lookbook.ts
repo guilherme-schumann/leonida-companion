@@ -1,7 +1,7 @@
 import { t, lang, num, tx, type Text } from './i18n';
 import { photos, place, styles, type Style } from './data';
 import { isDone, prefs, savePrefs, setDone } from './store';
-import { esc, fold, icon, toast } from './ui';
+import { coverArt, esc, fold, icon, tick, toast } from './ui';
 import { F, openFilm } from './film';
 
 // The menu of every salon, look by look, plus the player's own captures. Captures stay in IndexedDB on this device.
@@ -14,11 +14,21 @@ const KINDS: Record<Who, [string, string, Text][]> = {
   lucia: [['hair', 'scissors', HAIR], ['haircolor', 'palette', COLOR], ['makeup', 'sparkles', w('Make-up', 'Maquiagem', 'Maquillaje')], ['nails', 'hand', w('Nails', 'Unhas', 'Uñas')], ['clothes', 'shirt', w('Clothes', 'Roupas', 'Ropa')], ['tattoo', 'pen-tool', w('Tattoos', 'Tatuagens', 'Tatuajes')]],
   jason: [['hair', 'scissors', HAIR], ['haircolor', 'palette', COLOR], ['beard', 'user-round', w('Beard', 'Barba', 'Barba')], ['beardcolor', 'palette', w('Beard colour', 'Cor da barba', 'Color de barba')], ['clothes', 'shirt', w('Clothes', 'Roupas', 'Ropa')], ['tattoo', 'pen-tool', w('Tattoos', 'Tatuagens', 'Tatuajes')]],
 };
+const PARTS: Record<string, Text> = {
+  'head-neck': w('Head and neck', 'Cabeça e pescoço', 'Cabeza y cuello'), torso: w('Torso', 'Tronco', 'Torso'), back: w('Back', 'Costas', 'Espalda'),
+  'left-arm': w('Left arm', 'Braço esquerdo', 'Brazo izquierdo'), 'right-arm': w('Right arm', 'Braço direito', 'Brazo derecho'), 'front-legs': w('Front of both legs', 'Frente das duas pernas', 'Frente de ambas piernas'),
+  'left-leg': w('Left leg', 'Perna esquerda', 'Pierna izquierda'), 'right-leg': w('Right leg', 'Perna direita', 'Pierna derecha'), 'back-legs': w('Back of both legs', 'Trás das duas pernas', 'Parte trasera de ambas piernas'),
+  'back-left-leg': w('Back of left leg', 'Trás da perna esquerda', 'Parte trasera de la pierna izquierda'), 'back-right-leg': w('Back of right leg', 'Trás da perna direita', 'Parte trasera de la pierna derecha'),
+};
 const S = {
+  parts: w('Any body part', 'Qualquer parte do corpo', 'Cualquier parte del cuerpo'), parlor: w('Any parlor', 'Qualquer estúdio', 'Cualquier estudio'), parlors: w('parlors', 'estúdios', 'estudios'),
+  every10: w('Every parlor except Electric Fang', 'Todos os estúdios, menos o Electric Fang', 'Todos los estudios menos Electric Fang'), shared: w('designs sold everywhere', 'desenhos vendidos em todos', 'diseños que venden todos'),
+  t_reward: w('Reward', 'Recompensa', 'Recompensa'), magT: w('Scan its tattoo magazine first. Then ask for it at a parlor.', 'Escaneie primeiro a revista de tatuagem. Depois, peça em um estúdio.', 'Escanea primero su revista de tatuajes. Luego pídelo en un estudio.'),
+  magsT: w('Show tattoo magazines', 'Mostrar revistas de tatuagem', 'Mostrar revistas de tatuajes'), lockT: w('On the menu, but no parlor sells it. How to get it is not known.', 'Está no menu, mas nenhum estúdio vende. Ainda não se sabe como conseguir.', 'Está en el menú, pero ningún estudio lo vende. Aún no se sabe cómo conseguirlo.'),
   find: w('Find a look by name', 'Buscar visual pelo nome', 'Buscar look por nombre'), anywhere: w('Any salon', 'Qualquer salão', 'Cualquier salón'), every: w('Every salon', 'Todos os salões', 'Todos los salones'),
   az: w('Name A–Z', 'Nome A–Z', 'Nombre A–Z'), cheap: w('Lowest price', 'Menor preço', 'Menor precio'), left: w('Not done', 'Falta fazer', 'Por hacer'),
   
-  menu: w('The video plays here, at this salon. Names and prices show on screen. When you find it, tap “This is it” to save the scene.', 'O vídeo toca aqui, já neste salão. Nomes e preços aparecem na tela. Quando achar o visual, toque em “É este” para salvar a cena.', 'El vídeo se ve aquí, ya en este salón. Los nombres y precios salen en pantalla. Cuando lo encuentres, toca “Es este” para guardar la escena.'), hands: w('See nail photos', 'Ver fotos das unhas', 'Ver fotos de uñas'), sample: w('See the colours', 'Ver as cores', 'Ver los colores'), print: w('See this pattern', 'Ver esta estampa', 'Ver este diseño'),
+  menu: w('The video plays here, at the right shop. Names and prices show on screen. When you find it, tap “This is it” to save the scene.', 'O vídeo toca aqui, já no lugar certo. Nomes e preços aparecem na tela. Quando achar o visual, toque em “É este” para salvar a cena.', 'El vídeo se ve aquí, ya en el sitio correcto. Los nombres y precios salen en pantalla. Cuando lo encuentres, toca “Es este” para guardar la escena.'), hands: w('See nail photos', 'Ver fotos das unhas', 'Ver fotos de uñas'), sample: w('See the colours', 'Ver as cores', 'Ver los colores'), print: w('See this pattern', 'Ver esta estampa', 'Ver este diseño'),
   kept: w('Scene saved. This look now opens right here.', 'Cena salva. Este visual agora abre direto aqui.', 'Escena guardada. Este look ahora se abre justo aquí.'), saved: w('Opens at the scene you saved.', 'Abre na cena que você salvou.', 'Se abre en la escena que guardaste.'),
   
   mine: w('Add my capture', 'Adicionar minha captura', 'Añadir mi captura'), others: w('Other captures', 'Outras capturas', 'Otras capturas'),
@@ -42,7 +52,7 @@ const S = {
   full: w('The browser could not save the capture.', 'O navegador não conseguiu salvar a captura.', 'El navegador no pudo guardar la captura.'),
   shops: w('Barbers and salons on the map', 'Barbearias e salões no mapa', 'Barberías y salones en el mapa'),
 };
-let who: Who = 'lucia', kind = 'hair', find = '', salon = '', sort = 'az', left = false, opened = '', reveal = false;
+let who: Who = 'lucia', kind = 'hair', find = '', salon = '', part = '', sort = 'az', left = false, opened = '', reveal = false;
 let shots: Shot[] = [], urls: string[] = [];
 
 const db = () => new Promise<IDBDatabase>((ok, no) => {
@@ -68,15 +78,22 @@ type Film = { id: string; by: string; at: Record<string, number> };
 const FILM: Film = { id: 'Afojpp3WoTU', by: 'SpookyFairy', at: { 'haircut-014': 36, 'haircut-015': 247, 'haircut-013': 448, 'haircut-019': 728, 'haircut-012': 922, 'haircut-011': 1067, 'haircut-010': 1253, 'haircut-008': 1436, 'haircut-009': 1591, 'haircut-016': 1733, 'haircut-018': 1934, 'haircut-006': 2093, 'haircut-017': 2291, 'haircut-005': 2518, 'haircut-002': 2690, 'haircut-001': 2918, 'haircut-007': 3262, 'haircut-004': 3418 } };
 /** The first film skips the nails, this one shows them. */
 const NAILS: Film = { id: 'd237Ogs3ovw', by: 'vanijelli', at: { 'haircut-004': 0, 'haircut-005': 123, 'haircut-017': 202, 'haircut-018': 335, 'haircut-009': 414, 'haircut-007': 488, 'haircut-001': 571, 'haircut-006': 739, 'haircut-016': 869, 'haircut-019': 1009, 'haircut-011': 1154, 'haircut-010': 1329, 'haircut-015': 1471, 'haircut-014': 1617, 'haircut-002': 1791, 'haircut-013': 1878, 'haircut-012': 1992, 'haircut-008': 2061 } };
-const film = () => (kind === 'nails' ? NAILS : FILM);
+/** Tattoos: one film for each character. `all` is where the designs sold everywhere start. */
+const INK: Record<Who, Film & { all: number }> = {
+  jason: { id: '-7LEnUihniM', by: 'TJRH', all: 50, at: { 'tattoo-002': 42, 'tattoo-003': 268, 'tattoo-004': 392, 'tattoo-005': 478, 'tattoo-006': 558, 'tattoo-007': 630, 'tattoo-008': 699, 'tattoo-001': 780, 'tattoo-009': 876, 'tattoo-010': 938, 'tattoo-011': 1010 } },
+  lucia: { id: '3NHv3ohDn6w', by: 'ItsLauraBear', all: 3, at: { 'tattoo-006': 267, 'tattoo-005': 342, 'tattoo-010': 411, 'tattoo-009': 477, 'tattoo-004': 546, 'tattoo-002': 597, 'tattoo-003': 662, 'tattoo-007': 730, 'tattoo-011': 812, 'tattoo-001': 898, 'tattoo-008': 977 } },
+};
+const ink = () => kind === 'tattoo';
+const film = (): Film => (ink() ? INK[who] : kind === 'nails' ? NAILS : FILM);
 /** Repeated looks are shown at the first salons of the film. */
-const filmed = (l: Style) => (salon && l.s.includes(salon) ? salon : [...l.s].sort((a, b) => film().at[a] - film().at[b])[0] ?? '');
+const filmed = (l: Style) => (ink() && l.s.length > 1 ? 'all' : salon && l.s.includes(salon) ? salon : [...l.s].sort((a, b) => film().at[a] - film().at[b])[0] ?? '');
 function playFilm(at: string, look?: string) {
-  const v = film(), n = place.get(at)!.n, l = styles.find((x) => x.id === look), start = (look ? prefs.scenes?.[look] : undefined) ?? v.at[at];
+  const v = film(), n = spot(at), l = styles.find((x) => x.id === look), start = (look ? prefs.scenes?.[look] : undefined) ?? (at === 'all' ? INK[who].all : v.at[at]);
   const on = openFilm({ id: v.id, by: v.by, start, title: l ? l.n : n, note: l ? n : '', keep: l && ((second) => { prefs.scenes = { ...prefs.scenes, [l.id]: second }; savePrefs(); draw(); toast(tx(S.kept)); }) });
   if (on) here()?.querySelector('.menu .on')?.scrollIntoView({ block: 'start' });
 }
-const watch = (at: string, main: boolean) => at ? `<button class="button ${main ? 'primary' : ''}" data-watch="${at}">${icon('play')}<span>${tx(F.watch)} · ${esc(place.get(at)!.n)}</span></button>` : '';
+const spot = (at: string) => (at === 'all' ? tx(S.shared) : place.get(at)!.n);
+const watch = (at: string, main: boolean) => at ? `<button class="button ${main ? 'primary' : ''}" data-watch="${at}">${icon('play')}<span>${tx(F.watch)} · ${esc(spot(at))}</span></button>` : '';
 const here = () => document.getElementById('lookbook');
 const listed = (k = kind) => styles.filter((l) => l.k === k && (l.w === who || l.w === 'both'));
 /** A colour both can use is still done once by each. */
@@ -84,7 +101,7 @@ const doneKey = (l: Style, x = who) => `look:${l.id}${l.w === 'both' ? `:${x}` :
 const cost = (l: Style) => l.price ?? l.short ?? l.long;
 const usd = (n: number) => `$${num(n)}`;
 const priceText = (l: Style) => l.long || l.short ? [l.long && `${tx(S.long)} ${usd(l.long)}`, l.short && `${tx(S.short)} ${usd(l.short)}`].filter(Boolean).join(' · ') : l.price ? usd(l.price) : tx(S.free);
-const salonText = (l: Style) => !l.s.length ? '' : l.s.length === 1 ? place.get(l.s[0])?.n ?? '' : `${l.s.length} ${tx(S.salons)}`;
+const salonText = (l: Style) => !l.s.length ? '' : l.s.length === 1 ? place.get(l.s[0])?.n ?? '' : `${l.s.length} ${tx(ink() ? S.parlors : S.salons)}`;
 
 export const kindName = (k: string) => tx([...KINDS.lucia, ...KINDS.jason].find(([x]) => x === k)![2]);
 /** Called by the router: a link can open one look. */
@@ -92,7 +109,7 @@ export function openLook(id: string | null) {
   const l = styles.find((x) => x.id === id);
   if (!l) return;
   if (l.w !== 'both') who = l.w;
-  kind = l.k; opened = l.id; find = salon = ''; left = false; reveal = true;
+  kind = l.k; opened = l.id; find = salon = part = ''; left = false; reveal = true;
 }
 export const lookbookView = () => `<div id="lookbook"></div>`;
 export async function mountLookbook() {
@@ -107,16 +124,16 @@ function details(l: Style, mine: Shot[]) {
   return `<div class="look-more">
     ${pic ? `<figure><img src="./looks/${l.id}.webp" alt="${esc(l.n)}"><figcaption>${tx(S.photo)} ${esc(pic.by)} · ${esc(pic.license)}</figcaption></figure>` : ''}
     ${watch(filmed(l), true)}${filmed(l) ? `<small>${tx(prefs.scenes?.[l.id] !== undefined ? S.saved : S.menu)}</small>` : ''}
-    ${l.u ? `<p>${tx(S[`u_${l.u}`])}</p>` : ''}
-    ${l.u === 'magazine' ? `<a class="text" href="#/map?${l.m ? `p=${l.m}` : `c=style${l.w}`}">${icon('map-pin')}${tx(l.m ? S.mag : S.mags)}</a>` : ''}
-    ${l.s.length ? `<div class="chips">${l.s.length === 18 ? `<a href="#/map?c=salon">${icon('map-pin')}${tx(S.every)}</a>` : l.s.map((id) => `<a href="#/map?p=${id}">${esc(place.get(id)?.n ?? id)}</a>`).join('')}</div>` : ''}
+    ${l.u ? `<p>${tx(l.u === 'reward' ? l.h! : ink() && l.u === 'magazine' ? S.magT : ink() && l.u === 'locked' ? S.lockT : S[`u_${l.u}`])}${l.h && l.u !== 'reward' ? ` ${esc(tx(l.h))}` : ''}</p>` : ''}
+    ${l.u === 'magazine' ? `<a class="text" href="#/map?${l.m ? `p=${l.m}` : ink() ? 'c=tattoomag' : `c=style${l.w}`}">${icon('map-pin')}${tx(l.m ? S.mag : ink() ? S.magsT : S.mags)}</a>` : ''}
+    ${l.s.length ? `<div class="chips">${ink() && l.s.length > 1 ? `<a href="#/map?c=tattoo">${icon('map-pin')}${tx(S.every10)}</a>` : l.s.length === 18 ? `<a href="#/map?c=salon">${icon('map-pin')}${tx(S.every)}</a>` : l.s.map((id) => `<a href="#/map?p=${id}">${esc(place.get(id)?.n ?? id)}</a>`).join('')}</div>` : ''}
     ${mine.length ? `<ul class="looks">${mine.map((s) => shotItem(s, false)).join('')}</ul>` : ''}
     ${adder(S.mine, l.id)}
     <small>${l.by.length ? `${l.by.length + 1} ${tx(S.many)}` : tx(S.one)}</small></div>`;
 }
 function rows() {
   const words = fold(find).split(/\s+/).filter(Boolean);
-  const list = listed().filter((l) => (!salon || l.s.includes(salon)) && (!left || !isDone(doneKey(l))) && words.every((x) => fold(l.n).includes(x)));
+  const list = listed().filter((l) => (!salon || l.s.includes(salon)) && (!part || l.z === part) && (!left || !isDone(doneKey(l))) && words.every((x) => fold(l.n).includes(x)));
   if (sort === 'price') list.sort((a, b) => (cost(a) ?? 1e9) - (cost(b) ?? 1e9));
   if (!list.length) return `<div class="blank"><p>${tx(S.none)}</p><button data-clear>${tx(S.clear)}</button></div>`;
   const pic = KINDS[who].find(([k]) => k === kind)![1];
@@ -124,7 +141,7 @@ function rows() {
     const mine = shots.filter((s) => s.look === l.id && s.who === who).sort((a, b) => b.at - a.at), on = opened === l.id, done = isDone(doneKey(l));
     let thumb = photos[l.id] ? `<img src="./looks/${l.id}.webp" alt="" loading="lazy">` : icon(pic);
     if (mine[0]) { const u = URL.createObjectURL(mine[0].image); urls.push(u); thumb = `<img src="${u}" alt="">`; }
-    return `<li data-look="${l.id}" ${on ? 'class="on"' : ''}><button class="look" data-open aria-expanded="${on}"><span class="pic">${thumb}</span><span class="grow"><b>${esc(l.n)}</b><small>${[priceText(l), salonText(l)].filter(Boolean).map(esc).join(' · ')}</small>${l.u ? `<em>${tx(S[`t_${l.u}`])}</em>` : ''}</span></button><button class="tick" data-try aria-pressed="${done}" aria-label="${tx(S.tried)}: ${esc(l.n)}">${icon('check')}</button>${on ? details(l, mine) : ''}</li>`;
+    return `<li data-look="${l.id}" ${on ? 'class="on"' : ''}><button class="look" data-open aria-expanded="${on}"><span class="pic">${thumb}</span><span class="grow"><b>${esc(l.n)}</b><small>${[priceText(l), l.z ? tx(PARTS[l.z]) : '', salonText(l)].filter(Boolean).map(esc).join(' · ')}</small>${l.u ? `<em>${tx(S[`t_${l.u}`])}</em>` : ''}</span></button>${tick('data-try', done, `${tx(S.tried)}: ${l.n}`)}${on ? details(l, mine) : ''}</li>`;
   }).join('')}</ul>`;
 }
 const free = () => shots.filter((s) => s.who === who && s.kind === kind && !s.look).sort((a, b) => b.at - a.at);
@@ -142,11 +159,12 @@ export function draw() {
   const shops = [...new Set(listed().flatMap((l) => l.s))].sort((a, b) => place.get(a)!.n.localeCompare(place.get(b)!.n));
   if (salon && !shops.includes(salon)) salon = '';
   const opt = (v: string, n: string, now: string) => `<option value="${v}" ${v === now ? 'selected' : ''}>${esc(n)}</option>`;
-  root.innerHTML = `<div class="cover"><img src="./art/style.svg" alt=""><h1>${tx(S.title)}</h1></div>
+  root.innerHTML = `<div class="cover">${coverArt(`style-${who}`, 'style')}<h1>${tx(S.title)}</h1></div>
   <div class="tabs">${(['lucia', 'jason'] as Who[]).map((x) => `<button data-who="${x}" ${x === who ? 'aria-current="true"' : ''}>${x === 'lucia' ? 'Lucia' : 'Jason'}</button>`).join('')}</div>
   <div class="chips kinds">${KINDS[who].map(([k, i, n]) => `<button data-kind="${k}" aria-pressed="${k === kind}">${icon(i)}${tx(n)} <small>${count(k)}</small></button>`).join('')}</div>
-  ${menu ? `<div class="sift"><input type="search" id="find" value="${esc(find)}" placeholder="${tx(S.find)}" aria-label="${tx(S.find)}" enterkeyhint="search" autocomplete="off">
-    <select id="salon" aria-label="${tx(S.anywhere)}">${opt('', tx(S.anywhere), salon)}${shops.map((id) => opt(id, place.get(id)!.n, salon)).join('')}</select>
+  ${menu ? `<div class="sift${ink() ? ' ink' : ''}"><input type="search" id="find" value="${esc(find)}" placeholder="${tx(S.find)}" aria-label="${tx(S.find)}" enterkeyhint="search" autocomplete="off">
+    <select id="salon" aria-label="${tx(ink() ? S.parlor : S.anywhere)}">${opt('', tx(ink() ? S.parlor : S.anywhere), salon)}${shops.map((id) => opt(id, place.get(id)!.n, salon)).join('')}</select>
+    ${ink() ? `<select id="part" aria-label="${tx(S.parts)}">${opt('', tx(S.parts), part)}${Object.keys(PARTS).filter((z) => listed().some((l) => l.z === z)).map((z) => opt(z, tx(PARTS[z]), part)).join('')}</select>` : ''}
     <select id="sort" aria-label="${tx(S.az)}">${opt('az', tx(S.az), sort)}${opt('price', tx(S.cheap), sort)}</select>
     <button data-left aria-pressed="${left}">${tx(S.left)}</button></div>${salon ? `<div class="salon-film">${watch(salon, false)}</div>` : ''}<div id="menu">${rows()}</div>` : ''}
   <div id="captures">${captures(menu)}</div><p class="note">${t('styleNote')}</p>`;
@@ -162,11 +180,11 @@ document.addEventListener('click', async (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('#lookbook button');
   if (!b) return;
   const d = b.dataset, id = b.closest<HTMLElement>('[data-look]')?.dataset.look;
-  if (d.who) { who = d.who as Who; opened = ''; if (!KINDS[who].some(([k]) => k === kind)) kind = 'hair'; redraw(`[data-who=${who}]`); }
-  else if (d.kind) { kind = d.kind; opened = find = ''; redraw(`[data-kind=${kind}]`); }
+  if (d.who) { who = d.who as Who; opened = part = ''; if (!KINDS[who].some(([k]) => k === kind)) kind = 'hair'; redraw(`[data-who=${who}]`); }
+  else if (d.kind) { kind = d.kind; opened = find = part = ''; redraw(`[data-kind=${kind}]`); }
   else if ('left' in d) { left = !left; redraw('[data-left]'); }
   else if (d.watch) playFilm(d.watch, id);
-  else if ('clear' in d) { find = salon = ''; left = false; redraw('#find'); }
+  else if ('clear' in d) { find = salon = part = ''; left = false; redraw('#find'); }
   else if ('open' in d) { opened = opened === id ? '' : id!; redraw(`[data-look="${id}"] [data-open]`); }
   else if ('try' in d) {
     const k = doneKey(styles.find((l) => l.id === id)!), on = !isDone(k);
@@ -189,6 +207,7 @@ document.addEventListener('change', async (e) => {
   const i = e.target as HTMLInputElement;
   if (!i.closest('#lookbook') || i.id === 'find') return;
   if (i.id === 'salon') { salon = i.value; return redraw('#salon'); }
+  if (i.id === 'part') { part = i.value; return redraw('#part'); }
   if (i.id === 'sort') { sort = i.value; return redraw('#sort'); }
   if (i.type !== 'file') {
     const id = i.closest<HTMLElement>('[data-shot]')!.dataset.shot!, s = await run('readonly', (x) => x.get(id) as IDBRequest<Shot>);

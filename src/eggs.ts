@@ -1,7 +1,7 @@
 import { t, tx, type Text } from './i18n';
 import { eggs, place, sources, type Egg } from './data';
 import { isDone, setDone } from './store';
-import { esc, icon } from './ui';
+import { esc, heroArt, icon, tick } from './ui';
 import { F, openFilm } from './film';
 
 // Easter eggs: one tutorial each, with steps to tick, their pins and a video of the game.
@@ -26,7 +26,7 @@ export function eggsView(slug: string) {
   const e = eggs.find((x) => x.id === slug);
   if (!e) {
     const n = eggs.filter((x) => count(x) === x.steps.length).length;
-    return `<div class="hero" style="--art:url(${new URL('./art/coast.svg', location.href.split('#')[0]).href})"><strong>${n}/${eggs.length}</strong><span>${tx(S.found)}</span>${bar(n, eggs.length)}</div><p class="note">${tx(S.intro)}</p>
+    return `<div class="hero" ${heroArt('eggs', 'coast')}><strong>${n}/${eggs.length}</strong><span>${tx(S.found)}</span>${bar(n, eggs.length)}</div><p class="note">${tx(S.intro)}</p>
     <ul class="list pages eggs">${eggs.map((x) => { const c = count(x), all = c === x.steps.length; return `<li class="${all ? 'met' : ''}"><a href="#/eggs/${x.id}"><span class="pic">${icon(all ? 'check' : x.icon)}</span><span class="grow"><b>${esc(tx(x.n))}</b><small>${esc(tx(x.when))}</small>${c ? bar(c, x.steps.length) : ''}</span>${icon('chevron-right')}</a></li>`; }).join('')}</ul>
     <a class="button wide" href="#/map?c=easteregg">${icon('map-pin')}${tx(S.all)}</a>`;
   }
@@ -34,7 +34,7 @@ export function eggsView(slug: string) {
   <dl class="egg-facts"><div>${icon('clock')}<dt>${tx(S.when)}</dt><dd>${esc(tx(e.when))}</dd></div><div>${icon('gift')}<dt>${tx(S.gift)}</dt><dd>${esc(tx(e.gift))}</dd></div></dl>
   <button class="primary film-button" data-egg-film="${e.id}">${icon('play')}${tx(F.watch)}</button>
   <h3>${tx(S.steps)} <small>${count(e)}/${e.steps.length}</small></h3>
-  <ol class="list steps">${e.steps.map((s, i) => { const on = isDone(key(e, i)); return `<li class="${on ? 'met' : ''}"><button class="tick" data-egg-step="${e.id}:${i}" aria-pressed="${on}" aria-label="${i + 1}. ${esc(tx(s.t))}"><i>${i + 1}</i>${icon('check')}</button><div class="grow"><p>${esc(tx(s.t))}</p>${s.p ? `<span class="row">${s.p.map((p) => `<a class="text" href="#/map?p=${p}">${icon('map-pin')}${s.p!.length > 1 ? esc(place.get(p)?.n ?? '') : t('seeMap')}</a>`).join('')}</span>` : ''}</div></li>`; }).join('')}</ol>
+  <ol class="list steps">${e.steps.map((s, i) => { const on = isDone(key(e, i)); return `<li class="${on ? 'met' : ''}">${tick(`data-egg-step="${e.id}:${i}"`, on, `${i + 1}. ${tx(s.t)}`)}<div class="grow"><p><b>${i + 1}.</b> ${esc(tx(s.t))}</p>${s.p ? `<span class="row">${s.p.map((p) => `<a class="text" href="#/map?p=${p}">${icon('map-pin')}${s.p!.length > 1 ? esc(place.get(p)?.n ?? '') : t('seeMap')}</a>`).join('')}</span>` : ''}</div></li>`; }).join('')}</ol>
   ${e.doubt ? `<h3>${tx(S.doubt)}</h3><p>${esc(tx(e.doubt))}</p>` : ''}
   ${e.spoil ? `<details class="spoil"><summary>${tx(S.spoil)}</summary><p>${esc(tx(e.spoil))}</p></details>` : ''}
   <h3>${t('sources')}</h3><p class="note">${tx(S.note)}</p><p class="note">${e.src.map((i) => esc(sources.find((s) => s.id === i)!.title)).join('; ')}. ${tx(F.by)} ${esc(e.film.by)}.</p>`;

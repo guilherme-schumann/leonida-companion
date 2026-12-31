@@ -22,7 +22,7 @@ async function open(browser, options) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(URL_); await page.waitForSelector('.leaflet-tile-loaded');
-  return { ctx, page, shot: async (n) => { if (SHOTS) { await page.waitForFunction(() => !document.querySelector('.leaflet-tile:not(.leaflet-tile-loaded)')); await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${n}.png` }); } } };
+  return { ctx, page, shot: async (n) => { if (SHOTS) { await page.waitForFunction(() => !document.querySelector('.leaflet-tile:not(.leaflet-tile-loaded)')); await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${n}.png`, timeout: 15000 }); } } };
 }
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const run = async (name, f, browser) => { try { await f((o) => open(browser, o)); console.log('ok   ', name); } catch (e) { failed++; console.log('FAIL ', name, '\n', e.message.split('\n').slice(0, 14).join('\n')); } };
@@ -68,6 +68,23 @@ const jobs = [
     await page.goto(URL_ + '#/goals'); assert.equal(await page.textContent('.hero strong'), '0');
     await page.fill('#q', 'mutton chops'); await page.tap('#panel a[href*="look="]'); await page.waitForSelector('[data-look="beard-jason-mutton-chops"].on'); assert.equal(await page.getAttribute('[data-who=jason]', 'aria-current'), 'true');
     await page.tap('.look-more a[href*="p="]'); await page.waitForSelector('#card:not([hidden])'); assert.match(await page.textContent('#card h2'), /Mutton Chops/); await ctx.close();
+  }),
+  test('tattoos: every design, filters, film of each character, unlocks and the checkbox', async (open) => {
+    const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count();
+    await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));
+    const list = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/tattoos.json', import.meta.url), 'utf8')), of = (w, f = () => true) => list.filter((l) => [w, 'both'].includes(l.w) && f(l)).length;
+    await page.goto(URL_ + '#/style'); await page.waitForSelector('.menu');
+    for (const w of ['jason', 'lucia']) {
+      await page.tap(`[data-who=${w}]`); await page.tap('[data-kind=tattoo]'); assert.equal(await rows(), of(w)); await noOverflow(page);
+      await page.selectOption('#part', 'back'); assert.equal(await rows(), of(w, (l) => l.z === 'back')); await page.selectOption('#salon', 'tattoo-004'); assert.equal(await rows(), of(w, (l) => l.z === 'back' && l.s.includes('tattoo-004')));
+      await page.tap('.salon-film [data-watch]'); assert.match(await page.getAttribute('#film iframe', 'src'), w === 'jason' ? /-7LEnUihniM\?start=392&/ : /3NHv3ohDn6w\?start=546&/); await page.tap('#film [data-stop]');
+      await page.selectOption('#part', ''); await page.selectOption('#salon', '');
+    }
+    const open1 = async (f) => { const l = list.find(f); await page.goto(`${URL_}#/style?look=${l.id}`); await page.waitForSelector(`[data-look="${l.id}"].on`); return l; };
+    await open1((l) => l.w === 'jason' && l.s.length === 10 && !l.u); await page.tap('.on [data-watch]'); assert.match(await page.getAttribute('#film iframe', 'src'), /start=50&/); assert.match(await page.textContent('.look-more .chips'), /Electric Fang/); await page.tap('#film [data-stop]');
+    for (const u of ['reward', 'magazine', 'ultimate', 'locked']) { await open1((l) => l.u === u); assert.ok((await page.textContent('.look-more p')).length > 10); await noOverflow(page); }
+    await open1((l) => l.w === 'lucia' && l.s.length === 1); await page.tap('.on .tick'); assert.equal(await page.getAttribute('.on .tick', 'aria-pressed'), 'true'); assert.equal(await page.locator('.tick.draw').count(), 1); await page.waitForTimeout(600); await shot('phone-tattoos');
+    await page.tap('.look-more .chips a'); await page.waitForSelector('#card:not([hidden])'); assert.match(await page.textContent('#card'), /Tattoo parlors/); await ctx.close();
   }),
   test('easter eggs: list, steps, pins, video, search and languages', async (open) => {
     const { ctx, page, shot } = await open(phone);

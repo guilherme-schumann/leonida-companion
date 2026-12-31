@@ -40,6 +40,7 @@
  {"id":"salon","name":"Barbers and salons","total":18,"pins":18,"crossChecked":18},
  {"id":"stylejason","name":"Jason's style magazines","total":13,"pins":12,"crossChecked":12},
  {"id":"stylelucia","name":"Lucia's style magazines","total":15,"pins":13,"crossChecked":13},
+ {"id":"tattoo","name":"Tattoo parlors","total":11,"pins":11,"crossChecked":11},
  {"id":"tattoomag","name":"Tattoo magazines","total":17,"pins":16,"crossChecked":15},
  {"id":"watch","name":"Luxury watches","total":34,"pins":45,"crossChecked":38},
  {"id":"pickup","name":"Clothing pickups","total":null,"pins":123,"crossChecked":0},

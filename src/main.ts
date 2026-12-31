@@ -5,7 +5,7 @@ import { GROUPS, byCategory, categories, category, eggs, goals, hundred, load, p
 import { LANGS, lang, num, setLang, t, tx, type Key, type Lang } from './i18n';
 import { createMap, drawPins, repaintAll, resize, select, zoom } from './map';
 import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally } from './store';
-import { esc, fold, icon, toast } from './ui';
+import { esc, fold, icon, toast, tick, coverArt, heroArt, official } from './ui';
 import { closeFilm } from './film';
 import { eggAt, eggFilm, eggsView, tickStep } from './eggs';
 import { draw, kindName, lookbookView, mountLookbook, openLook } from './lookbook';
@@ -38,7 +38,8 @@ const shell = () => `
 </section>
 <div id="toast" role="status"></div>`;
 
-const ART = new URL('./art/', location.href.split('#')[0]).href;
+/** The photo on the card of a pin: by kind of place, or by its group. */
+const PIC: Record<string, string> = { fishing: 'fishing', hunting: 'hunting', underwater: 'underwater', shipwreck: 'underwater', doubloon: 'underwater', tattoo: 'tattoo', tattoomag: 'tattoo', salon: 'salon', stylelucia: 'salon', stunt: 'stunt', gunstore: 'weapon', uniqueweapon: 'weapon', weaponpickup: 'weapon', range: 'weapon', landmark: 'landmark', flamingo: 'flamingo', pool: 'pool', basejump: 'air', drone: 'air', safehouse: 'safehouse', easteregg: 'easteregg', bank: 'bank', race: 'vehicle' };
 const bar = (n: number, max: number) => `<span class="bar"><i style="width:${max ? Math.min(100, (n / max) * 100) : 0}%"></i></span>`;
 
 /* ---------- Offline ---------- */
@@ -93,7 +94,7 @@ function openFilters(on: boolean) {
 /* ---------- Place card ---------- */
 function cardView(p: Place) {
   const c = category.get(p.c)!, done = isDone(p.id), egg = eggAt(p.id);
-  return `<div class="card-head" style="--c:${c.color}"><span class="dot">${icon(c.icon)}</span><div class="grow"><small>${esc(tx(c.name))}${p.a ? ` · ${esc(p.a)}` : ''}</small><h2>${esc(p.n)}</h2></div><button data-close aria-label="${t('close')}">${icon('x')}</button></div>
+  return `<div class="card-pic" style="background-image:url(${official(`card-${PIC[p.c] ?? c.group}`)})"></div><div class="card-head" style="--c:${c.color}"><span class="dot">${icon(c.icon)}</span><div class="grow"><small>${esc(tx(c.name))}${p.a ? ` · ${esc(p.a)}` : ''}</small><h2>${esc(p.n)}</h2></div><button data-close aria-label="${t('close')}">${icon('x')}</button></div>
   <p class="facts">${p.v ? `<b>${t('vault')}</b> · ` : ''}${p.e ? `<b>${t('ultimate')}</b> · ` : ''}${t(`k${p.k}`)}</p>
   <div class="actions"><button class="primary" data-done aria-pressed="${done}">${icon('check')}${t(done ? 'done' : 'markDone')}</button>
   ${egg ? `<a class="button how" href="#/eggs/${egg.id}">${icon('list-checks')}${t('howTo')}</a>` : ''}<button data-next>${icon('navigation')}${t('next')}</button><button data-link aria-label="${t('copyLink')}">${icon('link')}</button></div>`;
@@ -132,28 +133,28 @@ function goalRow(g: Goal) {
   const n = countOf(g), met = n >= g.required;
   return `<li class="goal ${met ? 'met' : ''}" data-goal="${g.id}"><div class="grow"><b>${esc(tx(g.name))}</b><small>${t('need')} ${money(g, g.required)}${g.total && g.total !== g.required ? ` · ${num(g.total)} ${t('exist')}` : ''}</small>${bar(n, g.required)}
   <span class="row">${g.auto ? `<small>${t('auto')}</small>` : ''}${mapLink(g.categories)}</span></div>
-  ${g.auto ? `<output>${num(n)}</output>` : g.required === 1 ? `<button class="tick" data-tick="${g.id}" aria-pressed="${met}" aria-label="${esc(tx(g.name))}">${icon('check')}</button>`
+  ${g.auto ? `<output>${num(n)}</output>` : g.required === 1 ? tick(`data-tick="${g.id}"`, met, tx(g.name))
     : `<div class="step"><button data-step="-1" aria-label="${t('less')}: ${esc(tx(g.name))}">${icon('minus')}</button><input inputmode="numeric" value="${n}" aria-label="${t('amount')}: ${esc(tx(g.name))}"><button data-step="1" aria-label="${t('plus')}: ${esc(tx(g.name))}">${icon('plus')}</button></div>`}</li>`;
 }
 function goalsView() {
   const n = goalsMet();
-  return `${tabs()}<div class="hero" style="--art:url(${ART}coast.svg)"><strong>${n}</strong><span>${t('goalsMet')}</span>${bar(n, goals.length)}</div><p class="note">${t('goalsNote')}</p><p class="note">${t('styleNote')}</p>
+  return `${tabs()}<div class="hero" ${heroArt('goals', 'coast')}><strong>${n}</strong><span>${t('goalsMet')}</span>${bar(n, goals.length)}</div><p class="note">${t('goalsNote')}</p><p class="note">${t('styleNote')}</p>
   ${['story', 'explore', 'discover'].map((s) => `<section><h3>${t(`s_${s}` as Key)}</h3><ul class="list">${goals.filter((g) => g.section === s).map(goalRow).join('')}</ul></section>`).join('')}`;
 }
 function trophyRow(x: Trophy) {
   const hidden = x.story && !prefs.spoilers && !isDone(x.id);
-  return `<li class="trophy ${x.tier}"><button class="tick" data-trophy="${x.id}" aria-pressed="${isDone(x.id)}" aria-label="${esc(hidden ? t('storyHidden') : x.name)}">${icon('check')}</button><div class="grow"><b>${hidden ? `${icon('lock')}${t('storyHidden')}` : esc(x.name)}</b>${hidden ? '' : `<small>${esc(tx(x.how))}</small><span class="row">${mapLink(x.categories)}</span>`}</div><small class="tier">${t(x.tier)}</small></li>`;
+  return `<li class="trophy ${x.tier}">${tick(`data-trophy="${x.id}"`, isDone(x.id), hidden ? t('storyHidden') : x.name)}<div class="grow"><b>${hidden ? `${icon('lock')}${t('storyHidden')}` : esc(x.name)}</b>${hidden ? '' : `<small>${esc(tx(x.how))}</small><span class="row">${mapLink(x.categories)}</span>`}</div><small class="tier">${t(x.tier)}</small></li>`;
 }
 function trophiesView() {
   const n = trophies.filter((x) => isDone(x.id)).length;
-  return `${tabs()}<div class="hero" style="--art:url(${ART}highway.svg)"><strong>${n}</strong><span>${t('trophiesDone')}</span>${bar(n, trophies.length)}</div>
+  return `${tabs()}<div class="hero" ${heroArt('trophies', 'highway')}><strong>${n}</strong><span>${t('trophiesDone')}</span>${bar(n, trophies.length)}</div>
   <button class="wide" id="spoil">${icon(prefs.spoilers ? 'eye-off' : 'eye')}${t(prefs.spoilers ? 'conceal' : 'reveal')}</button>
   <ul class="list">${trophies.map(trophyRow).join('')}</ul>`;
 }
 
 /* ---------- Wiki and More ---------- */
 const COVER: Record<string, string> = { leonida: 'coast', 'hundred-percent': 'highway', style: 'style', banks: 'bank' };
-const cover = (s: string) => `<img src="${ART}${COVER[s] ?? 'coast'}.svg" alt="">`;
+const cover = (s: string) => { const c = COVER[s] ?? 'coast'; return coverArt(c === 'style' ? 'style-lucia' : c, c); };
 const sourceList = (ids: string[]) => `<ul class="sources">${ids.map((i) => sources.find((s) => s.id === i)!).map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>`;
 function wikiView() {
   const p = wiki.find((w) => w.slug === slug);

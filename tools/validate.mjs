@@ -31,19 +31,22 @@ for (const g of goals) {
   const pins = open.places.filter((p) => g.categories.includes(p.c)).length;
   if (g.auto && pins !== g.total) bad(`goal ${g.id}: auto needs pins (${pins}) equal to total (${g.total})`);
 }
-const looks = await read('data/styles.json'), P = new Map(open.places.map((p) => [p.id, p.c]));
+const looks = [...await read('data/styles.json'), ...await read('data/tattoos.json')], P = new Map(open.places.map((p) => [p.id, p.c]));
 unique(looks.map((l) => l.id), 'styles');
 for (const l of looks) {
   const w = `style ${l.id}`;
   if (!l.n?.trim()) bad(`${w}: no name`);
-  if (!['hair', 'haircolor', 'beard', 'beardcolor', 'makeup', 'nails'].includes(l.k) || !['jason', 'lucia', 'both'].includes(l.w)) bad(`${w}: bad kind or character`);
-  if (l.at ? !/^[\w-]+\/#[\w-]+$/.test(l.at) : !(l.k === 'hair' && l.s.length)) bad(`${w}: bad guide link`);
+  if (!['hair', 'haircolor', 'beard', 'beardcolor', 'makeup', 'nails', 'tattoo'].includes(l.k) || !['jason', 'lucia', 'both'].includes(l.w)) bad(`${w}: bad kind or character`);
+  const ink = l.k === 'tattoo';
+  if (ink && !['head-neck', 'torso', 'back', 'left-arm', 'right-arm', 'front-legs', 'left-leg', 'right-leg', 'back-legs', 'back-left-leg', 'back-right-leg'].includes(l.z)) bad(`${w}: bad body part`);
+  if (l.h) texts(l.h, `${w} unlock`); else if (l.u === 'reward') bad(`${w}: reward without a text`);
+  if (ink ? false : l.at ? !/^[\w-]+\/#[\w-]+$/.test(l.at) : !(l.k === 'hair' && l.s.length)) bad(`${w}: bad guide link`);
   if (l.f && !['h', 'g'].includes(l.f)) bad(`${w}: bad photo source`);
-  if (l.u && !['magazine', 'ultimate', 'pack', 'locked'].includes(l.u)) bad(`${w}: bad unlock`);
+  if (l.u && !['magazine', 'ultimate', 'pack', 'locked', 'reward'].includes(l.u)) bad(`${w}: bad unlock`);
   if (!l.s.length && l.u !== 'locked') bad(`${w}: no salon`);
-  for (const s of l.s) if (P.get(s) !== 'salon') bad(`${w}: ${s} is not a salon`);
-  if (l.m && !/^style/.test(P.get(l.m) ?? '')) bad(`${w}: ${l.m} is not a style magazine`);
-  for (const p of [l.price, l.long, l.short]) if (p !== undefined && !(Number.isInteger(p) && p > 0 && p < 1000)) bad(`${w}: strange price ${p}`);
+  for (const s of l.s) if (P.get(s) !== (ink ? 'tattoo' : 'salon')) bad(`${w}: ${s} is not a salon`);
+  if (l.m && !(ink ? /^tattoomag$/ : /^style/).test(P.get(l.m) ?? '')) bad(`${w}: ${l.m} is not a style magazine`);
+  for (const p of [l.price, l.long, l.short]) if (p !== undefined && !(Number.isInteger(p) && p > 0 && p < (ink ? 20000 : 1000))) bad(`${w}: strange price ${p}`);
   for (const s of l.by) if (!S.has(s)) bad(`${w}: unknown source ${s}`);
 }
 const eggs = await read('data/eggs.json');
