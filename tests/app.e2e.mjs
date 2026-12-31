@@ -19,7 +19,8 @@ async function open(browser, options) {
   const ctx = await browser.newContext({ locale: 'en-US', serviceWorkers: 'block', ...options });
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);
-  page.on('pageerror', (e) => errors.push(String(e)));
+  // Errors thrown by YouTube's own player script are not ours. Any other one fails, with the place it came from.
+  page.on('pageerror', (e) => /https:\/\/www\.youtube(-nocookie)?\.com\//.test(e.stack ?? '') || errors.push(e.stack ?? String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(URL_); await page.waitForSelector('.leaflet-tile-loaded');
   return { ctx, page, shot: async (n) => { if (SHOTS) { await page.waitForFunction(() => !document.querySelector('.leaflet-tile:not(.leaflet-tile-loaded)')); await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${n}.png`, timeout: 15000 }); } } };
