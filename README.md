@@ -41,7 +41,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 - **Map**: 5,415 places in 63 categories, over the real coast and roads. Groups show how many are left.
 - **100% checklist**: the 35 requirements. The ones that match the map one to one count themselves.
 - **Trophies**: all 55. Story ones stay hidden until you ask.
-- **Style**: 2,891 looks for Jason and Lucia with price, shop and how to unlock them: hair, colours, beards, make-up, nails, 737 tattoos and 1,701 clothes, shoes, piercings and accessories in 3,759 colours. Filter by salon, tick what you have done, watch the salon menu in the game without leaving the app, save the exact scene of each look and keep your own captures on your device.
+- **Style**: 3,580 looks for Jason and Lucia with price, shop and how to unlock them: hair, colours, beards, make-up, nails, 737 tattoos and 1,701 clothes, shoes, piercings and accessories in 3,759 colours, plus 689 that no store sells one by one: found, earned or taken from people in the street. Filter by salon, tick what you have done, watch the salon menu in the game without leaving the app, save the exact scene of each look and keep your own captures on your device.
 - **Easter eggs**: 13 tutorials with steps to tick, their places on the map and a video of the game, all inside the app. Endings stay closed until you ask.
 - **Wiki**: 4 complete pages so far, linked to the map.
 - **One search** for all of it, and one progress you can export.
@@ -92,7 +92,7 @@ To open it on your phone, run `npm run build`, then `npx vite preview --host`, a
 You do not need to code. The most useful things right now:
 
 1. **Verify a pin** in the game.
-2. **Write down a salon or store menu**: name and price of each haircut, beard, make-up, nail or clothing item. Our [list of looks](data/styles.json) comes from guides: the game menu settles it. Items without a known price or shop are not listed yet.
+2. **Write down a salon or store menu**: name and price of each haircut, beard, make-up, nail or clothing item. Our [list of looks](data/styles.json) comes from guides: the game menu settles it. 72 of the found clothes still have no confirmed origin: that helps too.
 3. **Write or fix a wiki page**: neighbourhoods, wildlife, radio, brands, characters.
 4. **Fix a translation.**
 
@@ -102,7 +102,7 @@ You do not need to code. The most useful things right now:
 
 - [x] **0.1** Map, checklist, trophies, wiki and lookbook in three languages
 - [ ] **0.2 Platinum**: verify the pins of the 100% goals and trophies in the game
-- [ ] **0.3 Style**: ~~open lists for hair, beards, nails and make-up~~ done; ~~tattoos, piercings, grillz and clothes~~ done; found and earned clothes next
+- [ ] **0.3 Style**: ~~open lists for hair, beards, nails and make-up~~ done; ~~tattoos, piercings, grillz and clothes~~ done; ~~found and earned clothes~~ done; prices checked in the game next
 - [x] **Easter eggs**: 13 step-by-step tutorials, linked to the map. More to come
 - [ ] **0.4 Wiki**: districts, wildlife, characters, shops and their real-world references
 - [ ] **0.5** Move progress between phone and desktop by QR code
@@ -127,7 +127,7 @@ This project stands on work that others chose to share.
 - [GTA 6 Guides](https://gta6guides.cc/clothing/): the base list
 - [HowToVideoGame](https://howtovideogame.com/gta-6-lucia-makeup/) and [GameMapa](https://gamemapa.com/en/gta-6/tools/style/): photos taken in the game, and Jason's shaved designs
 - [Dragonsubmann](https://www.youtube.com/@Dragonsubmann) on YouTube: tours of the clothing stores, one by one, for Jason and for Lucia
-- [LoveDOEKOE](https://www.youtube.com/@LoveDOEKOE), [EPICTREASURE](https://www.youtube.com/@EPICTREASURE) and Gaming Guides on YouTube: more store tours, and the piercing menu
+- [LoveDOEKOE](https://www.youtube.com/@LoveDOEKOE), [EPICTREASURE](https://www.youtube.com/@EPICTREASURE) and Gaming Guides on YouTube: more store tours, the piercing menu, the rare clothes and how to take a hat from somebody
 - [AllThings.How](https://allthings.how/gta-6-tattoo-list-prices/): names and prices of Jason's tattoos, to confirm ours
 - [TJRH](https://www.youtube.com/watch?v=-7LEnUihniM) and [ItsLauraBear](https://www.youtube.com/watch?v=3NHv3ohDn6w) on YouTube: every tattoo parlor on video, for Jason and for Lucia
 - [SpookyFairy](https://www.youtube.com/watch?v=Afojpp3WoTU) and [vanijelli](https://www.youtube.com/watch?v=d237Ogs3ovw) on YouTube: the salon menus on video, in YouTube's own player and only after a tap

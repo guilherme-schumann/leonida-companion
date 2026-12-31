@@ -4,6 +4,7 @@
 
 - **737 tattoos**, with price, body part, parlour and unlock. Each opens a video at the minute of its parlour, for Jason or for Lucia.
 - **1,701 clothes, shoes, piercings and accessories**, in 3,759 colours. One row per model, because a list with a row per colour is unusable on a phone. 133 of the 136 shops have a pin: many were already on the map as convenience stores, gun stores or gyms, under a slightly different name. The other three show their closest neighbour. Nine in ten models have a store tour.
+- **689 pieces that no store sells one by one.** For half of them the answer is a person: who wears it, and in which district. Mission names stay closed until asked, because they are spoilers. The open map explained several pieces that the guide marks as unconfirmed.
 - **Two guides, two prices.** One was always 10% lower. The video explained it: the menu shows both, with the full price struck through. We list the full price.
 - **The checkbox was a big grey circle.** Now it is a small box with a pink and orange brush stroke.
 - **Official screenshots.** We had ruled out all game art. Then we read Rockstar's policy: it generally accepts non-commercial fan use without spoilers. So the covers, the map cards and the site now use official screenshots, with credit and outside our licences. Pictures taken by other sites are still not ours to copy.

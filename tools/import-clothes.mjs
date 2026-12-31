@@ -1,17 +1,11 @@
 // Builds data/clothes.json: clothes, shoes, accessories, piercings and grillz on sale, one row per model with its colours. Facts only: no pictures and no copied text.
 import { readFile, writeFile } from 'node:fs/promises';
 import { get } from './fetcher.mjs';
+import { TYPES } from './wear-types.mjs';
 
 const BASE = 'https://gta6guides.cc/clothing/';
 const clean = (s = '') => s.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#0?39;|&#8217;|’/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const key = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&|\band\b/g, ' ').replace(/[^a-z0-9]+/g, '');
-/** First match wins. */
-const TYPES = [
-  ['piercing', /pierc|grillz/], ['eyewear', /eyewear|sunglasses/], ['mask', /masks/], ['jewelry', /jewelry|necklace|bracelet|watches/], ['swim', /bikini|swim|sarong/],
-  ['shoes', /sneaker|shoes|boots|heels|stiletto|sandal|slide|slip-on|flip-flop|flats|espadrille|ugglies|high-top|low-top/], ['headwear', /caps|hats|headwear|visor|fedora|beanie|headscar|bandana|headphone/],
-  ['jacket', /jacket|blazer|gilet|cardigan/], ['underwear', /(^|-)bras$|bralette|lingerie|corset|bustier/], ['onepiece', /dress(es)?$|bodysuit|jumpsuit|overalls/], ['bottom', /pants|jeans|shorts|skirt|legging|denim$|cutoffs/],
-  ['top', /shirt|top|hoodie|sweatshirt|blouse|camisole|jersey|tank|layers|merch/], ['other', /./],
-];
 /** Whole-store tours in the game. By Dragonsubmann, unless `more` below says otherwise. */
 const FILMS = {
   'Dr Froogal': { lucia: 'd2x25qqsI_k' }, 'Ferruccio Tucci': { lucia: 'T8BAWRPXiy8', jason: 'uormyViOOic' }, MID: { lucia: 'z91eOb45W0M', jason: 'iqlDlv2eWlI' }, 'Urban Legendz': { lucia: 'Km-OuxjZQ2g' },

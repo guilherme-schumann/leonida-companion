@@ -86,6 +86,23 @@ const jobs = [
     await page.tap('.look-more .chips a'); await page.waitForSelector('#card:not([hidden])');
     const off = items.find((i) => i.s.some((s) => shops[s].near)); await page.goto(`${URL_}#/style?look=${off.id}`); await page.waitForSelector(`[data-look="${off.id}"].on`); assert.match(await page.textContent('.look-more'), /not on our map yet: .*about \d+ m from/); assert.ok(await page.locator('.look-more small a').count()); await noOverflow(page); await ctx.close();
   }),
+  test('found clothes: ways, areas, spoilers closed, film, map and tutorial links', async (open) => {
+    const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count(), look = async (id) => { await page.goto(`${URL_}#/style?look=${id}`); await page.waitForSelector(`[data-look="${id}"].on`); };
+    await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));
+    const { items } = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/found.json', import.meta.url), 'utf8')), of = (w, f = () => true) => items.filter((l) => [w, 'both'].includes(l.w) && f(l)).length, by = (k) => items.find((i) => i.w === 'jason' && i.ways.length === 1 && i.ways[0].k === k && i.ways[0].tip === undefined);
+    await page.goto(URL_ + '#/style');
+    for (const w of ['jason', 'lucia']) {
+      await page.waitForSelector('.menu'); await page.tap(`[data-who=${w}]`); await page.waitForFunction((n) => document.querySelector('[data-kind=found] small')?.textContent === `0/${n}`, of(w)); await page.tap('[data-kind=found]'); await noOverflow(page);
+      await page.selectOption('#how', 'miss'); assert.equal(await rows(), of(w, (l) => l.miss)); await page.selectOption('#how', 'street'); await page.selectOption('#salon', 'Belville'); assert.equal(await rows(), Math.min(120, of(w, (l) => l.ways.some((x) => x.in?.includes('Belville')))));
+      await page.tap('.menu [data-open]'); for (const x of await page.locator('.who li').allTextContents()) assert.match(x, /Belville/); await noOverflow(page); if (w === 'lucia') await shot('phone-street');
+      await page.tap('.salon-film [data-watch]'); assert.ok((await page.getAttribute('#film iframe', 'src')).includes(`unUL_XltIVg?start=${w === 'jason' ? 68 : 251}`)); await page.tap('#film [data-stop]'); await page.selectOption('#salon', ''); await page.selectOption('#how', '');
+    }
+    await look(by('mission').id); assert.equal(await page.locator('.hide p').isVisible(), false); await page.tap('.hide summary'); assert.equal(await page.textContent('.hide p'), by('mission').ways[0].m.join(' or '));
+    await look('found-both-eyewear-rauls-sunglasses'); assert.equal(await page.locator('.hide p').isVisible(), false);
+    await look('found-both-headwear-dodos-rising-cap'); await shot('phone-found'); await page.tap('.look-more [data-watch]'); assert.ok((await page.getAttribute('#film iframe', 'src')).includes('3DXTY_09cZc?start=131')); await page.tap('#film [data-stop]'); await page.tap('.on .tick'); assert.equal(await page.getAttribute('.on .tick', 'aria-pressed'), 'true');
+    await page.tap('.look-more .chips a'); await page.waitForSelector('#card:not([hidden])');
+    await look('found-jason-headwear-j-baseball-cap'); await page.tap('.look-more a[href="#/eggs/mario-block"]'); await page.waitForFunction(() => location.hash === '#/eggs/mario-block'); await ctx.close();
+  }),
   test('tattoos: every design, filters, film of each character, unlocks and the checkbox', async (open) => {
     const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count();
     await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));
