@@ -1,4 +1,4 @@
-import { animalIndex, animalTab, animalTile, animalsView, openAnimal, setTab } from './animals';
+import { animalAt, animalIndex, animalShot, animalTab, animalTile, animalsView, openAnimal, setTab } from './animals';
 import { carry, carryView, forget, receive } from './carry';
 import { peopleTile, peopleView } from './people';
 import { setSells, shopsView, shopTile } from './shops';
@@ -100,11 +100,11 @@ function openFilters(on: boolean) {
 
 /* ---------- Place card ---------- */
 function cardView(p: Place) {
-  const c = category.get(p.c)!, done = isDone(p.id), egg = eggAt(p.id), ride = egg ? undefined : guideAt(p.id);
+  const c = category.get(p.c)!, done = isDone(p.id), egg = eggAt(p.id), ride = egg ? undefined : guideAt(p.id), beast = animalAt(p.id);
   return `<div class="card-pic" style="background-image:url(${official(`card-${PIC[p.c] ?? c.group}`)})"></div><div class="card-head" style="--c:${c.color}"><span class="dot">${icon(c.icon)}</span><div class="grow"><small>${esc(tx(c.name))}${p.a ? ` · ${esc(p.a)}` : ''}</small><h2>${esc(p.n)}</h2></div><button data-close aria-label="${t('close')}">${icon('x')}</button></div>
   <p class="facts">${p.v ? `<b>${t('vault')}</b> · ` : ''}${p.e ? `<b>${t('ultimate')}</b> · ` : ''}${t(`k${p.k}`)}</p>
   <div class="actions"><button class="primary" data-done aria-pressed="${done}">${icon('check')}${t(done ? 'done' : 'markDone')}</button>
-  ${egg ? `<a class="button how" href="#/eggs/${egg.id}">${icon('list-checks')}${t('howTo')}</a>` : ride ? `<a class="button how" href="#/wiki/vehicles/${ride.id}">${icon('list-checks')}${t('howTo')}</a>` : ''}<button data-next>${icon('navigation')}${t('next')}</button><button data-link aria-label="${t('copyLink')}">${icon('link')}</button></div>`;
+  ${egg ? `<a class="button how" href="#/eggs/${egg.id}">${icon('list-checks')}${t('howTo')}</a>` : ride ? `<a class="button how" href="#/wiki/vehicles/${ride.id}">${icon('list-checks')}${t('howTo')}</a>` : beast ? `<button class="how" data-wild-shot="${beast.id}">${icon('camera')}${t('picture')}</button>` : ''}<button data-next>${icon('navigation')}${t('next')}</button><button data-link aria-label="${t('copyLink')}">${icon('link')}</button></div>`;
 }
 const cardOffset = (): [number, number] => (desktop.matches ? [0, 0] : [0, 90]);
 function openPlace(p: Place, move = true) {
@@ -248,7 +248,7 @@ function route() {
   if (view === 'style') { const area = params.get('area'); if (area) openArea(area); if (params.get('shop')) openShop(params.get('shop')!); openWho(params.get('who') ?? ''); openLook(params.get('look')); }
   if (view !== was || view === 'eggs') closeFilm();
   if (slug === 'vehicles') { if (!sub) openCars(params.get('find')); closeFilm(); }
-  if (slug === 'animals') openAnimal(params.get('find'));
+  if (slug === 'animals') { openAnimal(params.get('find')); closeFilm(); }
   render();
   resize();
   const add = view === 'more' ? params.get('add') : null;
@@ -311,6 +311,7 @@ app.addEventListener('click', async (e) => {
   else if (d.eggFilm) eggFilm(d.eggFilm);
   else if (d.carFilm) carFilm(d.carFilm);
   else if (d.carShot) carShot(d.carShot);
+  else if (d.wildShot) animalShot(d.wildShot);
   else if (d.car) { tickCar(d.car); render(true); }
   else if (d.carStep) { const [id, i] = d.carStep.split(':'); tickCarStep(id, Number(i)); render(true); }
   else if (d.cars) { setCars(d.cars); render(true); showChip(`[data-cars="${d.cars}"]`); }

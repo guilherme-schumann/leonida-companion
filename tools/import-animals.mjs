@@ -22,5 +22,8 @@ for (const p of places) if (p.c === 'hunting' || p.c === 'fishing') {
   const n = p.n.replace(/^Hotspot - /, ''), i = by.get(key(ALSO[n] ?? n));
   if (i) (i.p ??= []).push(p.id); else lost.add(n);
 }
+// The second of each picture was noted by hand from the video, so it stays.
+const old = new Map(JSON.parse(await readFile(new URL('../data/animals.json', import.meta.url), 'utf8')).map((a) => [a.id, a.t]));
+for (const i of items) if (old.has(i.id)) i.t = old.get(i.id);
 await writeFile(new URL('../data/animals.json', import.meta.url), `[\n${items.map((i) => ' ' + JSON.stringify(i)).join(',\n')}\n]\n`);
 console.log(items.length, 'animals,', items.filter((i) => i.p).length, 'with a pin. Pins of no animal:', [...lost].join(', '));

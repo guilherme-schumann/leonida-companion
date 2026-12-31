@@ -53,7 +53,7 @@ export function carShot(id: string) {
     const all = [...document.querySelectorAll<HTMLElement>('#cars [data-car-shot]')], i = all.findIndex((b) => b.dataset.carShot === shown);
     if (all.length) carShot(all[(i + by + all.length) % all.length].dataset.carShot!);
   };
-  if (!showLoop(c.n, note, c.t) && !openFilm({ id: 'fXEx7k7U2Qk', by: 'Atlas Baudelaire', start: Math.floor(c.t[0]), title: c.n, note: `${SETS[c.g][0]} · ${c.a}`, loop: c.t, step })) return;
+  if (!showLoop('fXEx7k7U2Qk', c.n, note, c.t) && !openFilm({ id: 'fXEx7k7U2Qk', by: 'Atlas Baudelaire', start: Math.floor(c.t[0]), title: c.n, note: `${SETS[c.g][0]} · ${c.a}`, loop: c.t, step })) return;
   shown = id; mark(true);
 }
 let shown = '';

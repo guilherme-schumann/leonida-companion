@@ -61,6 +61,10 @@ const towns = await read('data/districts.json'); unique(towns.map((d) => d.id), 
 for (const d of towns) for (const p of d.p) if (!P.has(p)) bad(`district ${d.id}: unknown pin ${p}`);
 const wild = await read('data/animals.json'), real = await read('data/real.json'), townIds = new Set(towns.map((d) => d.id)); unique(wild.map((a) => a.id), 'animals');
 if (wild.length !== goals.find((g) => g.id === 'animals').total) bad(`animals: ${wild.length} in the list`);
+for (const a of wild) if (!(a.t?.[0] > 20 && a.t[1] - a.t[0] >= 3 && a.t[1] - a.t[0] <= 15 && a.t[1] < 10092)) bad(`animal ${a.id}: no picture`);
+unique(wild.map((a) => a.t?.join()), 'pictures of animals');
+const rare = await read('data/animal-extras.json'); unique(rare.map((x) => x.id), 'rare animals');
+for (const x of rare) if (!P.has(x.p) || !/^[\w-]{11}$/.test(x.film.id) || !x.film.by || !(x.t[1] > x.t[0]) || LANGS.some((l) => !x.n[l]?.trim() || !x.d[l]?.trim())) bad(`rare animal ${x.id}: bad entry`);
 for (const a of wild) for (const p of a.p ?? []) if (!P.has(p)) bad(`animal ${a.id}: unknown pin ${p}`);
 for (const r of real) if (!r.n || !r.r || (r.d && !townIds.has(r.d))) bad(`real place ${r.n}: bad entry`);
 const rides = await read('data/cars.json'), ways = await read('data/car-guides.json'), rideIds = new Set(rides.map((c) => c.id)); unique(rides.map((c) => c.id), 'vehicles'); unique(ways.map((g) => g.id), 'vehicle guides');

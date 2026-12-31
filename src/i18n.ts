@@ -5,7 +5,7 @@ export const LANGS: [Lang, string][] = [['en', 'English'], ['pt-BR', 'Português
 const T = {
   map: ['Map', 'Mapa', 'Mapa'], goals: ['Goals', 'Objetivos', 'Objetivos'], style: ['Style', 'Estilo', 'Estilo'], wiki: ['Wiki', 'Wiki', 'Wiki'], more: ['More', 'Mais', 'Más'],
   trophies: ['Trophies', 'Troféus', 'Trofeos'], hundred: ['100% list', 'Lista de 100%', 'Lista del 100 %'],
-  eggs: ['Easter eggs', 'Easter eggs', 'Easter eggs'], howTo: ['How to do it', 'Como fazer', 'Cómo hacerlo'],
+  eggs: ['Easter eggs', 'Easter eggs', 'Easter eggs'], picture: ['See it in the game', 'Ver no jogo', 'Ver en el juego'], howTo: ['How to do it', 'Como fazer', 'Cómo hacerlo'],
   search: ['Search map, trophies and wiki', 'Buscar no mapa, troféus e wiki', 'Buscar en mapa, trofeos y wiki'],
   clear: ['Clear search', 'Limpar busca', 'Borrar búsqueda'], noResults: ['Nothing found. Try a shorter word.', 'Nada encontrado. Tente uma palavra mais curta.', 'Sin resultados. Prueba con una palabra más corta.'],
   filters: ['Filters', 'Filtros', 'Filtros'], close: ['Close', 'Fechar', 'Cerrar'], showAll: ['All', 'Tudo', 'Todo'], showNone: ['None', 'Nada', 'Nada'],

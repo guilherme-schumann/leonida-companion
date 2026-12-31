@@ -8,10 +8,10 @@ export const F = {
   lost: w('The video needs internet.', 'O vídeo precisa de internet.', 'El vídeo necesita internet.'), by: w('Video by', 'Vídeo de', 'Vídeo de'), prev: w('Previous', 'Anterior', 'Anterior'), next: w('Next', 'Próximo', 'Siguiente'), scene: w('This is it', 'É este', 'Es este'),
 };
 let now = 0;
-/** Seconds that repeat in slow motion, to keep one picture on the screen, and whether the player already went there. */
-let loop: [number, number] | undefined, sent = 0;
+/** Seconds that repeat to keep one picture on the screen, how fast, in which video, and whether the player already went there. */
+let loop: [number, number] | undefined, rate = 1, film = '', sent = 0;
 const HOST = 'https://www.youtube-nocookie.com';
-const seek = (f: HTMLIFrameElement) => { if (!loop || Date.now() - sent < 900) return; sent = Date.now(); for (const [func, args] of [['seekTo', [loop[0], true]], ['setPlaybackRate', [.25]], ['playVideo', []]]) f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), HOST); };
+const seek = (f: HTMLIFrameElement) => { if (!loop || Date.now() - sent < 900) return; sent = Date.now(); for (const [func, args] of [['seekTo', [loop[0], true]], ['setPlaybackRate', [rate]], ['playVideo', []]]) f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), HOST); };
 /** The player reports its time, so a scene can be kept. */
 addEventListener('message', (e) => {
   const f = document.querySelector<HTMLIFrameElement>('#film iframe');
@@ -20,9 +20,9 @@ addEventListener('message', (e) => {
 });
 export function closeFilm() { loop = undefined; document.getElementById('film')?.remove(); document.body.classList.remove('watching'); }
 /** `keep` adds the button that saves the current second. */
-export function openFilm(v: { id: string; by: string; start: number; title: string; note?: string; keep?: (second: number) => void; loop?: [number, number]; step?: (by: number) => void }) {
+export function openFilm(v: { id: string; by: string; start: number; title: string; note?: string; keep?: (second: number) => void; loop?: [number, number]; rate?: number; step?: (by: number) => void }) {
   if (!navigator.onLine) { toast(tx(F.lost)); return false; }
-  closeFilm(); loop = v.loop; sent = 0;
+  closeFilm(); loop = v.loop; rate = v.rate ?? .25; film = v.id; sent = 0;
   const f = document.createElement('section'), n = esc(v.title);
   now = v.start; f.id = 'film'; f.setAttribute('aria-label', `${tx(F.watch)}: ${v.title}`);
   f.innerHTML = `<div><span class="grow"><b>${n}</b><small>${v.note ? `${esc(v.note)} · ` : ''}${tx(F.by)} ${esc(v.by)}</small></span>${v.keep ? `<button data-scene>${icon('check')}${tx(F.scene)}</button>` : ''}${v.step ? `<button data-step="-1" aria-label="${tx(F.prev)}">${icon('arrow-left')}</button><button data-step="1" aria-label="${tx(F.next)}">${icon('chevron-right')}</button>` : ''}<button data-stop aria-label="${tx(F.stop)}">${icon('x')}</button></div>
@@ -36,9 +36,9 @@ export function openFilm(v: { id: string; by: string; start: number; title: stri
   return true;
 }
 /** Moves the open player to another picture of the same video, with no reload. */
-export function showLoop(title: string, note: string, to: [number, number]) {
+export function showLoop(id: string, title: string, note: string, to: [number, number]) {
   const f = document.getElementById('film'), frame = f?.querySelector('iframe');
-  if (!f || !frame || !loop) return false;
+  if (!f || !frame || !loop || film !== id) return false;
   loop = to; sent = 0; seek(frame); frame.title = title; f.querySelector('b')!.textContent = title; f.querySelector('small')!.textContent = note;
   return true;
 }
