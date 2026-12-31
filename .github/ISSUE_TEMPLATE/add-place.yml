@@ -1,0 +1,25 @@
+name: Add a place
+description: Send something missing from the map
+title: "Add: "
+labels: [data]
+body:
+  - type: input
+    id: name
+    attributes: { label: Name as shown in the game }
+    validations: { required: true }
+  - type: input
+    id: category
+    attributes: { label: Category, placeholder: "Easter eggs, clothing pickups..." }
+    validations: { required: true }
+  - type: textarea
+    id: where
+    attributes: { label: Where is it?, description: "Drag a screenshot of the in-game map with a marker. Add the town and what is around it" }
+    validations: { required: true }
+  - type: textarea
+    id: needs
+    attributes: { label: Does it need something?, placeholder: "Chapter, character, time of day, edition" }
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Origin
+      options: [{ label: "I found this in the game myself and did not copy it from another map or guide", required: true }]

@@ -38,7 +38,7 @@ body[data-view=map].filters:not(.searching) #panel { display: block; z-index: 40
 .tools button { background: var(--panel); box-shadow: 0 3px 12px #000a; font-size: .9rem; min-height: 44px; } .tools [aria-pressed=true] { background: var(--amber); color: var(--deep); }
 .zoom { position: absolute; z-index: 10; right: 12px; top: calc(var(--top) + 4px); display: none; flex-direction: column; gap: 6px; } .zoom button { width: 44px; padding: 0; background: var(--panel); }
 .estimate { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 6px; font-size: .72rem; color: var(--soft); text-shadow: 0 1px 3px var(--deep), 0 0 6px var(--deep); } .has-card .estimate { display: none; }
-.area span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: 750 .76rem 'Anybody Variable', sans-serif; font-stretch: 115%; color: var(--text); text-shadow: 0 0 4px var(--deep), 0 0 8px var(--deep), 0 1px 2px var(--deep); } .near .area { opacity: .35; }
+.area span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: 'Anybody Variable', sans-serif; font-size: .72rem; font-weight: 750; font-stretch: 110%; color: var(--text); text-shadow: 0 0 4px var(--deep), 0 0 8px var(--deep), 0 1px 2px var(--deep); } .near .area { opacity: .35; }
 
 /* Place card */
 #card { position: absolute; z-index: 15; left: 8px; right: 8px; bottom: 8px; padding: 14px; border-radius: 18px; background: var(--panel); box-shadow: 0 6px 30px #000c; }
