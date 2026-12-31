@@ -4,7 +4,7 @@ import './style.css';
 import { GROUPS, byCategory, categories, category, goals, hundred, load, place, places, sources, trophies, wiki, wikiHtml, type Goal, type Place, type Trophy } from './data';
 import { LANGS, lang, num, setLang, t, tx, type Key, type Lang } from './i18n';
 import { createMap, drawPins, repaintAll, resize, select, zoom } from './map';
-import { countOf, doneIn, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone } from './store';
+import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally } from './store';
 import { esc, fold, icon, toast } from './ui';
 import { lookbookView, mountLookbook } from './lookbook';
 
@@ -39,16 +39,38 @@ const shell = () => `
 const ART = new URL('./art/', location.href.split('#')[0]).href;
 const bar = (n: number, max: number) => `<span class="bar"><i style="width:${max ? Math.min(100, (n / max) * 100) : 0}%"></i></span>`;
 
+/* ---------- Offline ---------- */
+let offline: 'offlineWait' | 'offlineYes' | 'offlineNo' = 'offlineWait';
+function setOffline(s: typeof offline) { offline = s; const el = document.getElementById('offline'); if (el) el.textContent = t(s); }
+async function enableOffline() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return setOffline('offlineNo');
+  // The first try can fail while the server is being updated, so there is a second one.
+  for (const wait of [0, 5000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      const w = reg.active ?? reg.waiting ?? reg.installing!;
+      if (w.state === 'activated') return setOffline('offlineYes');
+      return w.addEventListener('statechange', () => { if (w.state === 'activated') setOffline('offlineYes'); else if (w.state === 'redundant') setOffline('offlineNo'); });
+    } catch (err) { console.warn('Offline use is not ready:', err); }
+  }
+  setOffline('offlineNo');
+}
+
 /* ---------- Map filters ---------- */
 const presets: [Key, string[]][] = [['p_hundred', hundred], ...GROUPS.map((g) => [`g_${g}` as Key, categories.filter((c) => c.group === g).map((c) => c.id)] as [Key, string[]])];
 const same = (a: string[]) => a.length === cats.size && a.every((c) => cats.has(c));
+const tallyText = (id: string) => { const n = tally(category.get(id)!); return `${num(n.done)}/${num(n.total)}`; };
+function tallyNote(id: string) {
+  const n = tally(category.get(id)!);
+  return n.extra ? `<br><small>${num(n.extra)} ${t('extraPins')}</small>` : n.missing ? `<br><small>${num(n.missing)} ${t('missingPins')}</small>` : '';
+}
 function filtersView() {
   return `<div class="sheet-head only-phone"><h2>${t('filters')}</h2><button data-close aria-label="${t('close')}">${icon('x')}</button></div>
   <div class="chips">${presets.map(([k, c], i) => `<button data-preset="${i}" aria-pressed="${same(c)}">${t(k)}</button>`).join('')}
   <button data-preset="all" aria-pressed="${cats.size === categories.length}">${t('showAll')}</button><button data-preset="none" aria-pressed="${cats.size === 0}">${t('showNone')}</button></div>
-  ${GROUPS.map((g) => `<section><h3>${t(`g_${g}` as Key)}</h3><ul class="cats">${categories.filter((c) => c.group === g).map((c) => {
-    const n = byCategory.get(c.id)?.length ?? 0;
-    return `<li><button data-cat="${c.id}" aria-pressed="${cats.has(c.id)}" style="--c:${c.color}"><span class="dot">${icon(c.icon)}</span><span class="grow">${esc(tx(c.name))}</span><small data-n="${c.id}">${num(doneIn(c.id))}/${num(n)}</small></button></li>`; }).join('')}</ul></section>`).join('')}`;
+  ${GROUPS.map((g) => `<section><h3>${t(`g_${g}` as Key)}</h3>${g === 'style' ? `<p class="note">${t('styleNote')}</p>` : ''}<ul class="cats">${categories.filter((c) => c.group === g).map((c) => {
+    return `<li><button data-cat="${c.id}" aria-pressed="${cats.has(c.id)}" style="--c:${c.color}"><span class="dot">${icon(c.icon)}</span><span class="grow">${esc(tx(c.name))}${tallyNote(c.id)}</span><small data-n="${c.id}">${tallyText(c.id)}</small></button></li>`; }).join('')}</ul></section>`).join('')}`;
 }
 function setCats(next: Iterable<string>) {
   cats = new Set(next);
@@ -113,7 +135,7 @@ function goalRow(g: Goal) {
 }
 function goalsView() {
   const n = goalsMet();
-  return `${tabs()}<div class="hero" style="--art:url(${ART}coast.svg)"><strong>${n}</strong><span>${t('goalsMet')}</span>${bar(n, goals.length)}</div><p class="note">${t('goalsNote')}</p>
+  return `${tabs()}<div class="hero" style="--art:url(${ART}coast.svg)"><strong>${n}</strong><span>${t('goalsMet')}</span>${bar(n, goals.length)}</div><p class="note">${t('goalsNote')}</p><p class="note">${t('styleNote')}</p>
   ${['story', 'explore', 'discover'].map((s) => `<section><h3>${t(`s_${s}` as Key)}</h3><ul class="list">${goals.filter((g) => g.section === s).map(goalRow).join('')}</ul></section>`).join('')}`;
 }
 function trophyRow(x: Trophy) {
@@ -143,6 +165,7 @@ function moreView() {
   <section><h3>${t('language')}</h3><div class="chips">${LANGS.map(([l, n]) => `<button data-lang="${l}" lang="${l}" aria-pressed="${l === lang()}">${n}</button>`).join('')}</div></section>
   <section><label class="switch"><span class="grow"><b>${t('screen')}</b><small>${t('screenNote')}</small></span><input type="checkbox" role="switch" id="awake" ${prefs.awake ? 'checked' : ''}></label></section>
   <section><h3>${t('progress')}</h3><p class="note">${t('progressNote')}</p><div class="actions"><button id="export">${icon('download')}${t('export')}</button><label class="button">${icon('upload')}${t('import')}<input type="file" id="import" accept="application/json,.json"></label></div></section>
+  <section><h3>${t('offline')}</h3><p class="note" id="offline">${t(offline)}</p></section>
   <section><h3>${t('about')}</h3><p>${t('aboutText')}</p></section>
   <section><h3>${t('sources')}</h3><ul class="sources">${sources.map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a><small>${t(`imp_${s.use}`)} · ${esc(s.license)}</small></li>`).join('')}</ul></section>`;
 }
@@ -166,7 +189,7 @@ function searchView(q: string) {
   // Names that match come before places that only match by category or area.
   const pl = (hits.filter((h) => h.kind === 'place').map((h) => h.ref) as Place[]).sort((a, b) => Number(words.every((w) => fold(b.n).includes(w))) - Number(words.every((w) => fold(a.n).includes(w)))).slice(0, 40);
   return group('wiki', of('wiki', 5).map((w) => row(`#/wiki/${w.slug}`, tx(w.title), tx(w.summary))))
-    + group('categories', of('cat', 8).map((c) => row(`#/map?c=${c.id}`, tx(c.name), num(byCategory.get(c.id)?.length ?? 0))))
+    + group('categories', of('cat', 8).map((c) => row(`#/map?c=${c.id}`, tx(c.name), tallyText(c.id))))
     + group('hundred', of('goal', 6).map((g) => row(`#/goals?at=${g.id}`, tx(g.name), `${t('need')} ${money(g, g.required)}`)))
     + group('trophies', of('trophy', 6).map((x) => row('#/trophies', x.name, tx(x.how))))
     + group('places', pl.map((p) => row(`#/map?p=${encodeURIComponent(p.id)}`, p.n, `${tx(category.get(p.c)!.name)}${p.a ? ` · ${p.a}` : ''}`)))
@@ -215,6 +238,9 @@ function start() {
   app.innerHTML = shell();
   createMap($('#map'), (p) => { if (p) openPlace(p, false); else { closeCard(); openFilters(false); } });
   drawPins(cats); buildIndex(); route();
+  // Only now is there something on screen for these to act on.
+  addEventListener('hashchange', route);
+  desktop.addEventListener('change', () => { openFilters(false); resize(); });
   if (prefs.awake) keepAwake(true);
 }
 function changeLang(l: Lang) {
@@ -275,20 +301,20 @@ app.addEventListener('change', async (e) => {
   } else if (el.id === 'import' && el.files?.[0]) { toast(t(importJson(await el.files[0].text()) ? 'imported' : 'importBad')); el.value = ''; }
 });
 addEventListener('keydown', (e) => {
+  if (!document.getElementById('panel')) return;
   const typing = (e.target as HTMLElement).tagName === 'INPUT';
   if (e.key === '/' && !typing) { e.preventDefault(); $('#q')?.focus(); }
   if (e.key === 'Escape') { if (query()) { clearSearch(); render(); } else if (document.body.classList.contains('filters')) openFilters(false); else if (current) closeCard(); }
 });
-addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && prefs.awake) keepAwake(true); });
-desktop.addEventListener('change', () => { openFilters(false); resize(); });
 
 onSaveError(() => toast(t('saveFail')));
 onChange(() => {
+  if (!document.getElementById('panel')) return;
   drawPins(cats);
   repaintAll();
-  if (current) { $('#card').innerHTML = cardView(current); }
-  if (view === 'map' && !query()) for (const s of document.querySelectorAll<HTMLElement>('[data-n]')) s.textContent = `${num(doneIn(s.dataset.n!))}/${num(byCategory.get(s.dataset.n!)?.length ?? 0)}`;
+  if (current) $('#card').innerHTML = cardView(current);
+  if (view === 'map' && !query()) for (const s of document.querySelectorAll<HTMLElement>('[data-n]')) s.textContent = tallyText(s.dataset.n!);
   else {
     // Keep keyboard focus on the control that was just used.
     const a = document.activeElement as HTMLElement | null, g = a?.closest<HTMLElement>('[data-goal]')?.dataset.goal;
@@ -304,4 +330,4 @@ async function boot() {
   catch (err) { console.error(err); app.innerHTML = `<div class="fail"><p>${t('loadFail')}</p><button>${t('retry')}</button></div>`; app.querySelector('button')!.onclick = () => location.reload(); }
 }
 boot();
-if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+enableOffline();

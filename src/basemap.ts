@@ -6,36 +6,55 @@ export interface Basemap { step: number; routes: { ref: string; x: number; y: nu
 interface Shape { path: Path2D; x0: number; y0: number; x1: number; y1: number }
 
 const U = 100;
-const layers = new Map<string, Shape[]>();
+type Layers = Map<string, Shape[]>;
 const AREAS = ['land', 'shallow', 'park', 'urban', 'sand', 'paved', 'building'];
 const LINES = ['street', 'minor', 'main', 'highway', 'rail'];
 export const bounds = { x0: 0, y0: 0, x1: 0, y1: 0 };
+let data: Basemap, coarse: Layers, fine: Layers | null = null;
 
-function shape(lines: number[][], step: number, close: boolean): Shape {
+/** `gap` drops points closer than that many units: at the overview, 25 metres is one pixel. */
+function shape(lines: number[][], step: number, close: boolean, gap: number): Shape {
   const path = new Path2D(), s = { path, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   for (const l of lines) {
-    let x = 0, y = 0;
+    let x = 0, y = 0, lx = 0, ly = 0;
     for (let i = 0; i < l.length; i += 2) {
       x += l[i]; y += l[i + 1];
       const px = (x * step) / U, py = (y * step) / U;
+      if (i && i < l.length - 2 && Math.abs(px - lx) + Math.abs(py - ly) < gap) continue;
       i ? path.lineTo(px, py) : path.moveTo(px, py);
+      lx = px; ly = py;
       s.x0 = Math.min(s.x0, px); s.y0 = Math.min(s.y0, py); s.x1 = Math.max(s.x1, px); s.y1 = Math.max(s.y1, py);
     }
     if (close) path.closePath();
   }
   return s;
 }
-export function prepare(b: Basemap) {
-  for (const k of AREAS) layers.set(k, (b[k] as number[][][]).map((p) => shape(p, b.step, true)));
+const size = (s: Shape) => Math.hypot(s.x1 - s.x0, s.y1 - s.y0);
+function build(b: Basemap, gap: number): Layers {
+  const layers: Layers = new Map(), overview = gap > 0;
+  const make = (lines: number[][], close: boolean) => shape(lines, b.step, close, gap);
+  for (const k of AREAS) if (!overview || k !== 'building') layers.set(k, (b[k] as number[][][]).map((p) => make(p, true)).filter((s) => !overview || size(s) > gap * 2));
+  for (const k of LINES) if (!overview || k !== 'rail') layers.set(k, (b[k] as number[][]).map((l) => make([l], false)));
   // Only outer rings of real islands glow; lakes and mangrove specks get a quiet line.
-  const outer = (b.land as number[][][]).map((p) => shape([p[0]], b.step, true));
-  layers.set('coast', outer.filter((s) => Math.hypot(s.x1 - s.x0, s.y1 - s.y0) > 9));
-  layers.set('islet', outer.filter((s) => Math.hypot(s.x1 - s.x0, s.y1 - s.y0) <= 9));
-  layers.set('lake', (b.land as number[][][]).filter((p) => p.length > 1).map((p) => shape(p.slice(1), b.step, true)));
-  for (const k of LINES) layers.set(k, (b[k] as number[][]).map((l) => shape([l], b.step, false)));
-  const land = layers.get('land')!;
+  const outer = (b.land as number[][][]).map((p) => make([p[0]], true)).filter((s) => !overview || size(s) > gap * 2);
+  layers.set('coast', outer.filter((s) => size(s) > 9));
+  layers.set('islet', outer.filter((s) => size(s) <= 9));
+  layers.set('lake', (b.land as number[][][]).filter((p) => p.length > 1).map((p) => make(p.slice(1), true)));
+  return layers;
+}
+export function prepare(b: Basemap) {
+  data = b; coarse = build(b, 0.3); fine = null;
+  const land = coarse.get('land')!;
   bounds.x0 = Math.min(...land.map((s) => s.x0)); bounds.y0 = Math.min(...land.map((s) => s.y0));
   bounds.x1 = Math.max(...land.map((s) => s.x1)); bounds.y1 = Math.max(...land.map((s) => s.y1));
+}
+// One tile per task keeps taps responsive while the ground is being drawn.
+const queue: (() => void)[] = [];
+let busy = false;
+function next() {
+  const job = queue.shift();
+  busy = !!job;
+  if (job) { job(); setTimeout(next); }
 }
 
 const INK = {
@@ -43,9 +62,15 @@ const INK = {
   street: '#3a3a43', minor: '#2f2f36', main: '#6a6a78', rail: '#50505b',
 };
 export const Ground = L.GridLayer.extend({
-  createTile(this: any, c: L.Coords) {
+  createTile(this: any, c: L.Coords, done: L.DoneCallback) {
     const px = this.getTileSize().x, dpr = Math.min(2, devicePixelRatio || 1), tile = document.createElement('canvas');
     tile.width = tile.height = px * dpr;
+    queue.push(() => { if (tile.width) this.paint(tile, c, px, dpr); done(undefined, tile); });
+    if (!busy) { busy = true; setTimeout(next); }
+    return tile;
+  },
+  paint(tile: HTMLCanvasElement, c: L.Coords, px: number, dpr: number) {
+    const layers = c.z < 4 ? coarse : (fine ??= build(data, 0));
     const ctx = tile.getContext('2d', { alpha: false })!, z = 2 ** c.z, k = z * dpr, zoom = c.z;
     const x0 = (c.x * px) / z, y0 = (c.y * px) / z, span = px / z, pad = 14 / z;
     ctx.fillStyle = INK.sea; ctx.fillRect(0, 0, tile.width, tile.height);
@@ -63,7 +88,7 @@ export const Ground = L.GridLayer.extend({
     const coast = near('coast'), glow = ramp(['#4aa8ff', '#22dff2', '#22dff2', '#8a6bff']);
     fill('shallow', INK.shallow);
     // Glow: wide faint strokes under the land, so only the sea side shows.
-    for (const [w, a] of [[22, 0.05], [13, 0.09], [7, 0.16]]) line(coast, glow, w, a);
+    for (const [w, a] of [[20, 0.07], [9, 0.18]]) line(coast, glow, w, a);
     ctx.fillStyle = INK.land; for (const s of near('land')) ctx.fill(s.path, 'evenodd');
     fill('urban', INK.urban); fill('park', INK.park); fill('sand', INK.sand); fill('paved', INK.paved);
     line(near('lake'), '#2b6470', zoom < 4 ? 0.4 : 1, zoom < 4 ? 0.6 : 1); line(near('islet'), glow, zoom < 4 ? 0.5 : 1.3, 0.6);
@@ -76,6 +101,5 @@ export const Ground = L.GridLayer.extend({
     const roads = near('highway'), hot = ramp(['#ffa04d', '#ff4d7d', '#ff2e93', '#ff6fb5']);
     const w = zoom < 3 ? 1.1 : zoom < 5 ? 1.8 : zoom < 6 ? 3.6 : 6;
     line(roads, hot, w * 4.5, 0.09); line(roads, hot, w * 2.3, 0.17); line(roads, hot, w);
-    return tile;
   },
 });

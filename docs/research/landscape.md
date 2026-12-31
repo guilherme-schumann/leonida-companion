@@ -40,4 +40,8 @@ The field is **crowded**. Six weeks after launch there are dozens of maps, and s
 3. **Honest data.** Each pin says where it comes from and how far it was checked. Totals that do not add up are shown, not hidden.
 4. **Portuguese and Spanish from day one**, including the wiki, not only the buttons.
 
-**Alternative worth considering:** contribute to Open GTA 6 Map instead of competing with its map. Data fixes found here should go there anyway.
+## Decision
+
+The research raised an alternative: contribute to Open GTA 6 Map instead of building another map. On 2026-12-30 the project owner decided to **keep an independent project, focused on platinum, style and wiki**. Those are the parts we found less served.
+
+Data fixes found here should still be offered to Open GTA 6 Map: we use their data, and they should benefit from ours.

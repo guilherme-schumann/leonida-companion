@@ -4,6 +4,17 @@
 
 Leonida is huge, and what you need to know about it is spread over dozens of tabs. This project puts the map, the 100% checklist, the trophies and a small wiki in one place that works on a phone beside the console.
 
+## Focus
+
+Decided by the project owner on 2026-12-30, after the research showed how many maps exist: **this stays an independent project, focused on platinum, style and wiki.**
+
+| Priority | What it means |
+| --- | --- |
+| 1. Platinum | 55 trophies and the 35 goals of the 100% list, with progress. Pins for these are verified first |
+| 2. Style | Every look of Jason and Lucia. A goal of the project: the game does not count clothes, hair, beard, nails or makeup towards the 100%, and the app says so |
+| 3. Wiki | Leonida explained, each page linked to the map |
+| Support | All other categories are layers. They stay, but do not lead the roadmap |
+
 ## First version
 
 In:
@@ -52,6 +63,7 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 | Looks are the player's own captures, kept on the device | We know of no open set of images of every haircut, and copying one from a guide is not ours to do |
 | MIT for code, CC BY 4.0 for data and writing | Easy to reuse, and it matches the licence of the places we import |
 | Import a selection of an open dataset | Starting from zero would repeat public work. Credit is visible in the app |
+| Show the game's total, not the number of pins | 132 pins exist for 125 flamingos. The extra ones may be repeats or other spots. We have no evidence to delete them, so the app explains the difference |
 | Auto count only when pins match the game's count | 596 card pins for 480 cards would show a false percentage. Those use a manual counter |
 | Progress in localStorage | No account, no personal data. Export covers a change of phone |
 | Dark theme only | It sits beside a TV at night |
@@ -59,9 +71,10 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 ## Roadmap
 
 1. **0.1** (now): this version, local.
-2. **0.2**: verify pins in game, starting with the 100% ones; tattoo parlours; bigger wiki.
-3. **0.3**: open item lists for hair, beard, nails, makeup and clothes.
-4. **0.4**: move progress between phone and desktop by QR code.
-5. **1.0**: public domain, all 100% categories verified.
+2. **0.2, platinum**: verify in game the pins of the 100% goals and trophies; settle the extra pins.
+3. **0.3, style**: open item lists for hair, beard, nails, makeup and clothes; tattoo parlours.
+4. **0.4, wiki**: districts, wildlife, characters, shops and their real-world references.
+5. **0.5**: move progress between phone and desktop by QR code.
+6. **1.0**: public domain, all 100% categories verified.
 
 Later, if wanted: other games of the series.

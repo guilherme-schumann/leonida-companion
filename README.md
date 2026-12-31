@@ -92,12 +92,12 @@ You do not need to code. The most useful things right now:
 
 ## Roadmap
 
-- [x] Map, checklist, trophies, wiki and lookbook in three languages
-- [ ] Verify the 100% pins in the game
-- [ ] Open item lists for hair, beards, nails, make-up and clothes
-- [ ] More wiki: neighbourhoods, wildlife, radio, brands
-- [ ] Move progress between phone and desktop by QR code
-- [ ] Public website
+- [x] **0.1** Map, checklist, trophies, wiki and lookbook in three languages
+- [ ] **0.2 Platinum**: verify the pins of the 100% goals and trophies in the game
+- [ ] **0.3 Style**: open item lists for hair, beards, nails, make-up and clothes
+- [ ] **0.4 Wiki**: districts, wildlife, characters, shops and their real-world references
+- [ ] **0.5** Move progress between phone and desktop by QR code
+- [ ] **1.0** Public website, all 100% categories verified
 
 Details in the [plan](docs/PLAN.md). Progress is told in the [devlog](docs/devlog/).
 
