@@ -37,6 +37,7 @@ export const tickedAnimals = () => Object.keys(data.done).filter((k) => k.starts
 export const countOf = (g: Goal): number => g.id === 'animals' ? Math.max(data.counts.animals ?? 0, tickedAnimals()) : g.auto ? g.categories.reduce((a, c) => a + doneIn(c), 0) : data.counts[g.id] ?? 0;
 export const goalsMet = () => goals.filter((g) => countOf(g) >= g.required).length;
 export const exportJson = () => JSON.stringify({ app: 'leonida-companion', exported: new Date().toISOString(), ...data }, null, 1);
+export const snapshot = () => ({ done: Object.keys(data.done), counts: Object.entries(data.counts) });
 /** Adds to what is here. Never removes a mark. */
 export function importJson(text: string): boolean {
   let p: Progress | null = null;

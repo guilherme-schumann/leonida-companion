@@ -1,4 +1,5 @@
 import { animalIndex, animalTab, animalTile, animalsView, openAnimal, setTab } from './animals';
+import { carry, carryView, forget, receive } from './carry';
 import { peopleTile, peopleView } from './people';
 import { setSells, shopsView, shopTile } from './shops';
 import { loadReal, realTile, realView } from './real';
@@ -178,6 +179,7 @@ function moreView() {
   <section><h3>${t('language')}</h3><div class="chips">${LANGS.map(([l, n]) => `<button data-lang="${l}" lang="${l}" aria-pressed="${l === lang()}">${n}</button>`).join('')}</div></section>
   <section><label class="switch"><span class="grow"><b>${t('screen')}</b><small>${t('screenNote')}</small></span><input type="checkbox" role="switch" id="awake" ${prefs.awake ? 'checked' : ''}></label></section>
   <section><h3>${t('progress')}</h3><p class="note">${t('progressNote')}</p><div class="actions"><button id="export">${icon('download')}${t('export')}</button><label class="button">${icon('upload')}${t('import')}<input type="file" id="import" accept="application/json,.json"></label></div></section>
+  ${carryView()}
   <section><h3>${t('offline')}</h3><p class="note" id="offline">${t(offline)}</p></section>
   <section><h3>${t('about')}</h3><p>${t('aboutText')}</p></section>
   <section><h3>${t('sources')}</h3><ul class="sources">${sources.map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a><small>${t(`imp_${s.use}`)} · ${esc(s.license)}</small></li>`).join('')}</ul></section>`;
@@ -245,6 +247,9 @@ function route() {
   if (slug === 'animals') openAnimal(params.get('find'));
   render();
   resize();
+  const add = view === 'more' ? params.get('add') : null;
+  if (add) receive(add).then(() => { if (view === 'more') { render(); $('#carry').scrollIntoView({ block: 'center' }); } });
+  else if (view !== 'more') forget();
   const town = params.get('d');
   if (town) loadDistricts().then(() => { closeCard(); frame(pinsOf(town).filter((x) => !c?.length || c.includes(x.c))); });
   if (view === 'wiki') Promise.all([loadDistricts(), loadClothes(), loadReal()]).then(() => { if (view === 'wiki' && ['districts', 'real', 'shops'].includes(slug)) render(true); });
@@ -301,6 +306,7 @@ app.addEventListener('click', async (e) => {
   else if (d.eggFilm) eggFilm(d.eggFilm);
   else if (d.eggStep) { const [id, i] = d.eggStep.split(':'); tickStep(id, Number(i)); }
   else if (d.wild) setDone(d.wild, !isDone(d.wild));
+  else if (d.carry) { await carry(d.carry); if (view === 'more') { render(true); document.querySelector<HTMLElement>('#carry button')?.focus({ preventScroll: true }); document.querySelector('.qr')?.scrollIntoView({ block: 'end' }); } }
   else if (d.sells !== undefined) { setSells(d.sells); render(true); showChip(`[data-sells="${d.sells}"]`); }
   else if (d.tab !== undefined) { setTab(d.tab); render(true); showChip(`[data-tab="${d.tab}"]`); }
   else if (d.trophy) setDone(d.trophy, !isDone(d.trophy));

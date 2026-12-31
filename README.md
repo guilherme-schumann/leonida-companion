@@ -105,7 +105,7 @@ You do not need to code. The most useful things right now:
 - [ ] **0.3 Style**: ~~open lists for hair, beards, nails and make-up~~ done; ~~tattoos, piercings, grillz and clothes~~ done; ~~found and earned clothes~~ done; prices checked in the game next
 - [x] **Easter eggs**: 13 step-by-step tutorials, linked to the map. More to come
 - [x] **0.4 Wiki**: districts, wildlife, characters, shops and their real-world references
-- [ ] **0.5** Move progress between phone and desktop by QR code
+- [x] **0.5** Move progress between phone and desktop by QR code
 - [ ] **1.0** Public website, all 100% categories verified
 
 Details in the [plan](docs/PLAN.md). Progress is told in the [devlog](docs/devlog/).
@@ -144,7 +144,7 @@ This project stands on work that others chose to share.
 - [The Click GG](https://www.theclick.gg/gta-6-hair-salon-locations/): salons and their services
 - [Wikipedia](https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI): release, setting and real-world counterparts
 
-**Software and design**: [Leaflet](https://leafletjs.com) (BSD-2-Clause), [Lucide](https://lucide.dev) icons (ISC), [Anybody](https://fontsource.org/fonts/anybody) and [Figtree](https://fontsource.org/fonts/figtree) fonts (OFL 1.1). The illustrations are original, drawn by [code in this repository](tools/make-art.mjs).
+**Software and design**: [Leaflet](https://leafletjs.com) (BSD-2-Clause), [Lucide](https://lucide.dev) icons (ISC), [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), [Anybody](https://fontsource.org/fonts/anybody) and [Figtree](https://fontsource.org/fonts/figtree) fonts (OFL 1.1). The illustrations are original, drawn by [code in this repository](tools/make-art.mjs).
 
 Access dates and terms for each source are in [`data/sources.json`](data/sources.json). Something missing or wrong? Please open an issue.
 
