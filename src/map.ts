@@ -195,5 +195,10 @@ export function select(p: Place | null, offset: [number, number] = [0, 0], move 
   const z = Math.max(Math.round(map.getZoom()), 6);
   map.setView(map.unproject(map.project(at(p), z).add(offset), z), z, { animate: !still() });
 }
+/** Shows all these places at once. */
+export function frame(list: Place[]) {
+  if (!list.length) return;
+  map.fitBounds(L.latLngBounds(list.map((p) => at(p))), { animate: !still(), padding: [30, 70], maxZoom: 7 });
+}
 export const zoom = (d: number) => map.setZoom(Math.round(map.getZoom()) + d);
 export const resize = () => map?.invalidateSize({ pan: false });

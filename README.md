@@ -43,7 +43,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 - **Trophies**: all 55. Story ones stay hidden until you ask.
 - **Style**: 3,580 looks for Jason and Lucia with price, shop and how to unlock them: hair, colours, beards, make-up, nails, 737 tattoos and 1,701 clothes, shoes, piercings and accessories in 3,759 colours, plus 689 that no store sells one by one: found, earned or taken from people in the street. Filter by salon, tick what you have done, watch the salon menu in the game without leaving the app, save the exact scene of each look and keep your own captures on your device.
 - **Easter eggs**: 13 tutorials with steps to tick, their places on the map and a video of the game, all inside the app. Endings stay closed until you ask.
-- **Wiki**: 4 complete pages so far, linked to the map.
+- **Wiki**: 39 districts and towns, each with its own progress, shops, landmarks and the clothes people wear there, plus 4 complete pages, all linked to the map.
 - **One search** for all of it, and one progress you can export.
 - **Works offline** after the first visit, and can keep the screen on.
 - **English, Portuguese and Spanish**, including the wiki.
@@ -104,7 +104,7 @@ You do not need to code. The most useful things right now:
 - [ ] **0.2 Platinum**: verify the pins of the 100% goals and trophies in the game
 - [ ] **0.3 Style**: ~~open lists for hair, beards, nails and make-up~~ done; ~~tattoos, piercings, grillz and clothes~~ done; ~~found and earned clothes~~ done; prices checked in the game next
 - [x] **Easter eggs**: 13 step-by-step tutorials, linked to the map. More to come
-- [ ] **0.4 Wiki**: districts, wildlife, characters, shops and their real-world references
+- [ ] **0.4 Wiki**: ~~districts~~ done; wildlife, characters, shops and their real-world references
 - [ ] **0.5** Move progress between phone and desktop by QR code
 - [ ] **1.0** Public website, all 100% categories verified
 
@@ -137,7 +137,7 @@ This project stands on work that others chose to share.
 
 **Used to compare or check facts.** Nothing was copied from these.
 
-- [GTA 6 Leonida Data](https://github.com/clientswebynite-blip/gta6-leonida-data) (GTA6Help), with [GTAVIMap](https://jeanropke.github.io/GTAVIMap/) by jeanropke: position checks
+- [GTA 6 Leonida Data](https://github.com/clientswebynite-blip/gta6-leonida-data) (GTA6Help), with [GTAVIMap](https://jeanropke.github.io/GTAVIMap/) by jeanropke: position checks, and the district of each pin from GTA6Help's own rows (CC BY 4.0)
 - [PowerPyx](https://www.powerpyx.com/gta-6-100-completion-checklist/): 100% requirements and [trophies](https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/)
 - [Game Checklists](https://game-checklists.com/gta6/achievements-checklist/): trophy names and tiers
 - [GTA6Maps data](https://github.com/duanhesen/gta6-leonida-map-data): second source for the requirements

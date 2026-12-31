@@ -128,6 +128,9 @@ export async function openLook(id: string | null) {
   kind = l.k; opened = l.id; find = salon = part = how = ''; left = false; shown = 1e9; reveal = true;
   if (late) draw();
 }
+/** From a district page: the clothes people wear there. */
+export function openArea(area: string) { kind = 'found'; salon = area; opened = find = part = how = ''; left = false; shown = PAGE; }
+export const wornIn = (area: string) => styles.filter((l) => l.k === 'found' && areasOf(l).includes(area)).length;
 export const lookbookView = () => `<div id="lookbook"></div>`;
 export async function mountLookbook() {
   shots = await run('readonly', (s) => s.getAll() as IDBRequest<Shot[]>).catch(() => [] as Shot[]);

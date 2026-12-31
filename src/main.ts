@@ -1,20 +1,21 @@
+import { districtTile, districtsView, loadDistricts, pinsOf } from './districts';
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/figtree';
 import './style.css';
-import { GROUPS, byCategory, categories, category, eggs, goals, hundred, load, place, places, sources, styles, trophies, wiki, wikiHtml, type Goal, type Place, type Style, type Trophy } from './data';
+import { loadClothes, GROUPS, byCategory, categories, category, eggs, goals, hundred, load, place, places, sources, styles, trophies, wiki, wikiHtml, type Goal, type Place, type Style, type Trophy } from './data';
 import { LANGS, lang, num, setLang, t, tx, type Key, type Lang } from './i18n';
-import { createMap, drawPins, repaintAll, resize, select, zoom } from './map';
+import { frame, createMap, drawPins, repaintAll, resize, select, zoom } from './map';
 import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally } from './store';
 import { esc, fold, icon, toast, tick, coverArt, heroArt, official } from './ui';
 import { closeFilm } from './film';
 import { eggAt, eggFilm, eggsView, tickStep } from './eggs';
-import { draw, kindName, lookbookView, mountLookbook, openLook } from './lookbook';
+import { draw, kindName, lookbookView, openArea, wornIn, mountLookbook, openLook } from './lookbook';
 
 type View = 'map' | 'goals' | 'trophies' | 'eggs' | 'style' | 'wiki' | 'more';
 const app = document.getElementById('app')!;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const desktop = matchMedia('(min-width: 900px)');
-let view: View = 'map', slug = '', current: Place | null = null;
+let view: View = 'map', slug = '', sub = '', current: Place | null = null;
 let cats = new Set((prefs.cats ?? hundred).filter((c) => category.has(c)));
 let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look' | 'egg'; ref: any }[] = [];
 
@@ -157,8 +158,9 @@ const COVER: Record<string, string> = { leonida: 'coast', 'hundred-percent': 'hi
 const cover = (s: string) => { const c = COVER[s] ?? 'coast'; return coverArt(c === 'style' ? 'style-lucia' : c, c); };
 const sourceList = (ids: string[]) => `<ul class="sources">${ids.map((i) => sources.find((s) => s.id === i)!).map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>`;
 function wikiView() {
+  if (slug === 'districts') return districtsView(sub, wornIn);
   const p = wiki.find((w) => w.slug === slug);
-  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
+  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${districtTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
   return `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><article class="prose"><div class="cover">${cover(p.slug)}<h1>${esc(tx(p.title))}</h1></div>${wikiHtml(p.slug, lang())}</article>
   <section><h3>${t('onMap')}</h3><div class="chips">${p.categories.map((c) => `<a href="#/map?c=${c}">${esc(tx(category.get(c)!.name))}</a>`).join('')}</div></section>
   <section><h3>${t('sources')}</h3>${sourceList(p.sources)}<p class="note">${t('checked')} ${new Date(p.checked + 'T12:00').toLocaleDateString(lang())}</p></section>`;
@@ -221,17 +223,20 @@ function render(keepScroll = false) {
 function route() {
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?');
   $('#toast').classList.remove('on');
-  const [v, s] = path.split('/'), params = new URLSearchParams(qs);
+  const [v, s, rest] = path.split('/'), params = new URLSearchParams(qs);
   const was = view;
   view = (['map', 'goals', 'trophies', 'eggs', 'style', 'wiki', 'more'].includes(v) ? v : 'map') as View;
-  slug = s ?? '';
+  slug = s ?? ''; sub = rest ?? '';
   clearSearch(); openFilters(false);
   const c = params.get('c')?.split(',').filter((x) => category.has(x));
   if (c?.length) { closeCard(); setCats(c); }
-  if (view === 'style') openLook(params.get('look'));
+  if (view === 'style') { const area = params.get('area'); if (area) openArea(area); openLook(params.get('look')); }
   if (view !== was || view === 'eggs') closeFilm();
   render();
   resize();
+  const town = params.get('d');
+  if (town) loadDistricts().then(() => { closeCard(); frame(pinsOf(town).filter((x) => !c?.length || c.includes(x.c))); });
+  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes()]).then(() => { if (view === 'wiki' && slug === 'districts') render(); });
   const p = place.get(params.get('p') ?? '');
   if (p) openPlace(p);
   const goal = params.get('at');

@@ -7,7 +7,7 @@ Rules are enforced in code: [`tools/fetcher.mjs`](../../tools/fetcher.mjs) reads
 | Source | Licence | What we take |
 | --- | --- | --- |
 | [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) | CC BY 4.0, invites reuse | Id, name, category, position, area of selected categories. Coast, surface, roads, railways and route numbers, restyled (see [BASEMAP.md](../BASEMAP.md)). No descriptions, images or tiles |
-| [GTA6Help data](https://github.com/clientswebynite-blip/gta6-leonida-data) | Mixed, per row | Nothing copied. Positions are only compared |
+| [GTA6Help data](https://github.com/clientswebynite-blip/gta6-leonida-data) | Mixed, per row | No row copied. Positions are compared, and its own rows (CC BY 4.0) tell which district each of our pins is in |
 
 Both are files published on GitHub for reuse, pinned to a commit.
 

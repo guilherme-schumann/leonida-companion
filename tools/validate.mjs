@@ -57,6 +57,8 @@ const found = await read('data/found.json'), WAYS = ['street', 'map', 'activity'
 unique(found.items.map((i) => i.id), 'found clothes');
 for (const [n, x] of found.tips.entries()) if (x) { for (const l of LANGS) if (!x.t[l]?.trim()) bad(`tip ${n}: missing ${l}`); for (const p of x.p ?? []) if (!P.has(p)) bad(`tip ${n}: unknown pin ${p}`); }
 for (const i of found.items) if (!i.n?.trim() || !KINDS.includes(i.z) || !['jason', 'lucia', 'both'].includes(i.w) || !i.ways.length || i.ways.some((x) => !WAYS.includes(x.k) || (x.tip !== undefined && !found.tips[x.tip]) || x.s?.some((s) => !wear.shops[s]))) bad(`found ${i.id}: bad entry`);
+const towns = await read('data/districts.json'); unique(towns.map((d) => d.id), 'districts'); unique(towns.flatMap((d) => d.p), 'pins in districts');
+for (const d of towns) for (const p of d.p) if (!P.has(p)) bad(`district ${d.id}: unknown pin ${p}`);
 const eggs = await read('data/eggs.json');
 unique(eggs.map((e) => e.id), 'eggs');
 for (const e of eggs) {

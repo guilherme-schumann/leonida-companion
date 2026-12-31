@@ -103,6 +103,14 @@ const jobs = [
     await page.tap('.look-more .chips a'); await page.waitForSelector('#card:not([hidden])');
     await look('found-jason-headwear-j-baseball-cap'); await page.tap('.look-more a[href="#/eggs/mario-block"]'); await page.waitForFunction(() => location.hash === '#/eggs/mario-block'); await ctx.close();
   }),
+  test('districts: list, progress, map of one place, clothes worn there', async (open) => {
+    const { ctx, page, shot } = await open(phone), all = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/districts.json', import.meta.url), 'utf8')), d = all.find((x) => x.id === 'little-cuba');
+    await page.goto(URL_ + '#/wiki'); await page.tap('a[href="#/wiki/districts"]'); await page.waitForSelector('.towns'); assert.equal(await page.locator('.towns li').count(), all.length); await noOverflow(page); await shot('phone-districts');
+    await page.tap('a[href="#/wiki/districts/little-cuba"]'); await page.waitForSelector('a[href="#/map?d=little-cuba"]'); assert.equal(await page.textContent('h1'), d.n); await noOverflow(page); await shot('phone-district');
+    const n = +/\d+/.exec(await page.textContent('a[href^="#/style?area="]'))[0]; assert.ok(n > 10);
+    const chip = page.locator('.towns a').first(); assert.match(await chip.textContent(), /0\/\d+/); await chip.tap(); await page.waitForFunction(() => location.hash.startsWith('#/map?d=little-cuba&c=')); await page.waitForTimeout(700); await shot('phone-district-map');
+    await page.goto(`${URL_}#/style?area=Little%20Cuba`); await page.waitForSelector('#salon'); await page.waitForFunction(() => document.querySelector('#salon')?.value === 'Little Cuba' && document.querySelectorAll('.menu > li').length > 5); await ctx.close();
+  }),
   test('tattoos: every design, filters, film of each character, unlocks and the checkbox', async (open) => {
     const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count();
     await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));
