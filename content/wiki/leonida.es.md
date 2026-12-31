@@ -20,7 +20,9 @@ Estas relaciones vienen de la prensa y de los jugadores. Rockstar no publica una
 
 ## Cómo leer nuestro mapa
 
-Los hexágonos de color **no** son la línea de costa. Marcan zonas donde los datos públicos muestran algo en tierra, así que la forma es una estimación. Los puntos usan las coordenadas del propio juego, en metros, por lo que las distancias entre ellos tienen sentido.
+La costa, las calles, los parques y las vías siguen el trazado del juego. Los vectores vienen de Open GTA 6 Map (CC BY 4.0), trazados por su autor y rediseñados por nosotros: cian es la costa, rosa las autopistas. Las islas pequeñas y los caminos menores pueden tener ligeras diferencias. Los puntos usan las coordenadas del propio juego, en metros, por lo que las distancias entre ellos tienen sentido.
+
+Un círculo con número agrupa puntos cercanos y muestra cuántos quedan. Tócalo para acercarte.
 
 [Ver ciudades y lugares en el mapa](#/map?c=landmark,safehouse)
 

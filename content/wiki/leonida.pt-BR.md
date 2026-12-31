@@ -20,7 +20,9 @@ Essas relações vêm da imprensa e dos jogadores. A Rockstar não publica uma l
 
 ## Como ler o nosso mapa
 
-Os hexágonos coloridos **não** são o contorno do litoral. Eles marcam áreas onde os dados públicos mostram algo em terra, então a forma é uma estimativa. Os pontos usam as coordenadas do próprio jogo, em metros, por isso as distâncias entre eles fazem sentido.
+O litoral, as ruas, os parques e as ferrovias seguem o traçado do jogo. Os vetores vêm do Open GTA 6 Map (CC BY 4.0), traçados pelo autor e redesenhados por nós: ciano é o litoral, rosa são as rodovias. Ilhas pequenas e estradas menores podem ter pequenas diferenças. Os pontos usam as coordenadas do próprio jogo, em metros, por isso as distâncias entre eles fazem sentido.
+
+Um círculo com número junta pontos próximos e mostra quantos ainda faltam. Toque nele para aproximar.
 
 [Ver cidades e marcos no mapa](#/map?c=landmark,safehouse)
 

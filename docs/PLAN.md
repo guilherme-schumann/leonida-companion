@@ -10,6 +10,7 @@ In:
 - Map with zoom, touch, filters, one search, "done" marks, next nearest item
 - 100% checklist (35) and trophies (55)
 - Four complete wiki pages linked to the map
+- Lookbook: your own captures of hair, beards, make-up, nails, clothes and tattoos
 - English, Brazilian Portuguese and Spanish
 - Progress on the device, export and import, offline use
 
@@ -46,7 +47,10 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 | --- | --- |
 | Leaflet, not MapLibre | About 5,000 pins fit a canvas. Leaflet is around a quarter of the size and has no WebGL to drain a phone kept on for hours |
 | No UI framework | Few screens; the app stays small and easy to join |
-| Own base map made of hexagons | No open base map is free of game art. We draw land where public points show something stands. It is an estimate and says so. See [BASEMAP.md](BASEMAP.md) |
+| Open vectors with our own style | Players need the real coast and roads to find their way. No image of the game's map is used. See [BASEMAP.md](BASEMAP.md) |
+| Nearby pins become one circle | 1,500 dots on a phone are noise. A number says how much is left there |
+| Looks are the player's own captures, kept on the device | We know of no open set of images of every haircut, and copying one from a guide is not ours to do |
+| MIT for code, CC BY 4.0 for data and writing | Easy to reuse, and it matches the licence of the places we import |
 | Import a selection of an open dataset | Starting from zero would repeat public work. Credit is visible in the app |
 | Auto count only when pins match the game's count | 596 card pins for 480 cards would show a false percentage. Those use a manual counter |
 | Progress in localStorage | No account, no personal data. Export covers a change of phone |

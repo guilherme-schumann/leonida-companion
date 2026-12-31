@@ -20,7 +20,9 @@ These matches come from press and players. Rockstar does not publish an official
 
 ## How to read our map
 
-The coloured hexagons are **not** the coastline. They mark areas where public data shows something standing on land, so the shape is an estimate. Pins use the game's own coordinates in metres, which makes distances between them meaningful.
+The coast, roads, parks and railways follow the game's layout. The vectors come from Open GTA 6 Map (CC BY 4.0), traced by its author and restyled by us: cyan is the coast, pink the highways. Small islands and minor roads may be slightly off. Pins use the game's own coordinates in metres, which makes distances between them meaningful.
+
+A circle with a number groups nearby pins and shows how many are still to do. Tap it to zoom in.
 
 [Show towns and landmarks on the map](#/map?c=landmark,safehouse)
 

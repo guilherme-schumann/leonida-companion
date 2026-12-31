@@ -1,47 +1,67 @@
+<div align="center">
+
+<img src="public/art/coast.svg" alt="Neon sunset behind a city skyline with palm trees" width="100%">
+
 # Leonida Companion
 
-*Working title.* An unofficial map, checklist and wiki for the state of Leonida, made to sit on your phone beside the console.
+**An unofficial map, 100% checklist, trophy tracker and wiki for the state of Leonida in GTA VI.**<br>
+Made to sit on your phone beside the console.
 
-**Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.** Free, no ads, no account.
+[![CI](https://github.com/guilherme-schumann/leonida-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/guilherme-schumann/leonida-companion/actions/workflows/ci.yml)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-ff2e93)](LICENSE)
+[![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-22dff2)](LICENSE-DATA.md)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff9a4d)](CONTRIBUTING.md)
 
-<p>
-<img src="docs/images/phone-map.webp" width="240" alt="Map of Leonida on a phone, with coloured pins over a land drawn in hexagons">
-<img src="docs/images/phone-goals.webp" width="240" alt="100% list with progress for each goal">
+[Features](#features) · [Run it](#run-it) · [Contribute](#contribute) · [Roadmap](#roadmap) · [Credits](#credits)
+
+</div>
+
+> [!NOTE]
+> Fan project. **Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.** Free, no ads, no account, no tracking.
+
+<img src="docs/images/desktop-card.webp" alt="Desktop view: filters on the left and a dark map with neon coast and highways, with a barber shop selected">
+
+<p align="center">
+<img src="docs/images/phone-map.webp" width="24%" alt="Map of Leonida on a phone, with numbered circles for groups of places">
+<img src="docs/images/phone-goals.webp" width="24%" alt="100% checklist with progress for each goal">
+<img src="docs/images/phone-style.webp" width="24%" alt="Lookbook for hair, make-up, nails, clothes and tattoos">
+<img src="docs/images/phone-wiki.webp" width="24%" alt="Wiki page about banks and vaults">
 </p>
-<img src="docs/images/desktop-card.webp" width="720" alt="Desktop view: filters on the left, map with a barber shop selected on the right">
 
 ## Why this exists
 
-It started with being torn between two things: building with AI and playing the game. And with a gap: no single place to look things up, a wiki for everything about it. So the goal is to understand Leonida down to its small details, and to reach 100% and the platinum along the way.
+I kept being torn between two things: building with AI and playing GTA VI. And there was no single place to look everything up. So this is both: a project to understand Leonida down to its small details, and to reach 100% and the platinum along the way.
 
-There are already good maps out there, and [we list them](docs/research/landscape.md). This one focuses on what we found missing:
+There are already good maps out there, and [we list them](docs/research/landscape.md). This one focuses on **platinum, style and wiki**.
 
-- **Map, 100% list, trophies and wiki in one place**, with one search and one progress.
-- **Made for a thumb.** Big "done" button, next nearest item, option to keep the screen on, works offline.
-- **Style counts.** Barbers, salons, clothes and style magazines for Jason and Lucia.
-- **Honest data.** Every pin says how far it was checked. When totals do not match, we show it.
+## Features
+
+- **Map**: 5,344 places in 59 categories, over the real coast and roads. Groups show how many are left.
+- **100% checklist**: the 35 requirements. The ones that match the map one to one count themselves.
+- **Trophies**: all 55. Story ones stay hidden until you ask.
+- **Style**: barbers, salons, clothes and style magazines for Jason and Lucia, plus a lookbook for your own captures. They stay on your device.
+- **Wiki**: 4 complete pages so far, linked to the map.
+- **One search** for all of it, and one progress you can export.
+- **Works offline** after the first visit, and can keep the screen on.
 - **English, Portuguese and Spanish**, including the wiki.
 
-## What is in it today
+### Honest data
 
-| | |
-| --- | --- |
-| Places | 5,344 in 59 categories |
-| 100% goals | 35 |
-| Trophies | 55, story ones hidden until you ask |
-| Wiki | 4 complete pages, each in 3 languages |
-| Verified in the game | **0 pins so far.** [You can change that](CONTRIBUTING.md) |
-
-The land on the map is an **estimate drawn from the pins**, not the real coast. [Here is why](docs/BASEMAP.md).
+Every pin says how far it was checked. **None has been verified in the game by this project yet**: 2,911 match a second public dataset, and the rest come from one. When the pins do not add up to the game's total, the app shows both numbers. See the [coverage matrix](docs/research/coverage-matrix.md).
 
 ## Run it
 
-Needs Node 22 or later.
+Needs [Node](https://nodejs.org) 22 or later.
 
 ```sh
+git clone https://github.com/guilherme-schumann/leonida-companion.git
+cd leonida-companion
 npm install
 npm run dev      # http://localhost:5173
 ```
+
+<details>
+<summary>All commands</summary>
 
 | Command | Does |
 | --- | --- |
@@ -50,33 +70,69 @@ npm run dev      # http://localhost:5173
 | `npm run e2e` | Tests the built app on phone and desktop sizes. Needs Chrome or Edge |
 | `npm run validate` | Checks only the data |
 | `npm run import` | Rebuilds the imported places from the pinned dataset |
+| `npm run basemap` | Rebuilds coast, roads and surface from the pinned dataset |
+| `npm run art` | Redraws the illustrations and the app icon |
+
+</details>
 
 To open it on your phone, run `npm run build`, then `npx vite preview --host`, and visit the address it prints from the same Wi-Fi. Offline use and "keep the screen on" need HTTPS or localhost.
+
+**Built with** TypeScript, [Leaflet](https://leafletjs.com) and [Vite](https://vite.dev). No UI framework and no server: the result is a folder of static files.
 
 ## Contribute
 
 You do not need to code. The most useful things right now:
 
 1. **Verify a pin** in the game.
-2. **Write down a salon or store menu**: name and price of each haircut, beard, makeup, nail or clothing item.
-3. **Fix a translation.**
+2. **Write down a salon or store menu**: name and price of each haircut, beard, make-up, nail or clothing item. We found no open list of these.
+3. **Write or fix a wiki page**: neighbourhoods, wildlife, radio, brands, characters.
+4. **Fix a translation.**
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+[Open an issue](https://github.com/guilherme-schumann/leonida-companion/issues/new/choose) or start with [CONTRIBUTING.md](CONTRIBUTING.md). If this helps your run, a star helps other players find it.
+
+## Roadmap
+
+- [x] Map, checklist, trophies, wiki and lookbook in three languages
+- [ ] Verify the 100% pins in the game
+- [ ] Open item lists for hair, beards, nails, make-up and clothes
+- [ ] More wiki: neighbourhoods, wildlife, radio, brands
+- [ ] Move progress between phone and desktop by QR code
+- [ ] Public website
+
+Details in the [plan](docs/PLAN.md). Progress is told in the [devlog](docs/devlog/).
 
 ## Documentation
 
-- [Plan and decisions](docs/PLAN.md)
-- [Research](docs/research/README.md): facts, existing maps, source rules, coverage
-- [Base map options](docs/BASEMAP.md)
-- [Deploy](docs/DEPLOY.md)
-- [Devlog](docs/devlog/)
+[Plan and decisions](docs/PLAN.md) · [Research](docs/research/README.md) · [Base map](docs/BASEMAP.md) · [Deploy](docs/DEPLOY.md) · [Rules for fan projects](docs/research/legal.md)
 
-## Credits and licence
+## Credits
 
-- Places: adapted from [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) by fbritoferreira and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected categories, converted coordinates and added confirmation levels.
-- Icons: [Lucide](https://lucide.dev), ISC. Fonts: Anybody and Figtree, OFL. Map engine: [Leaflet](https://leafletjs.com), BSD-2-Clause.
-- All sources, with dates: [`data/sources.json`](data/sources.json).
+This project stands on work that others chose to share.
 
-**The licence for our own code and data has not been chosen yet.** Until there is a LICENSE file, no reuse rights are granted for them.
+**Data in the app**
 
-Grand Theft Auto, its characters, places and names belong to Rockstar Games and Take-Two Interactive. No game art, logo, screenshot, font or file is used here.
+- **[Open GTA 6 Map](https://github.com/fbritoferreira/gta6)** by fbritoferreira and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): places, coast, roads, surface and railways. We selected categories, converted coordinates, simplified and restyled the lines, and added confirmation levels.
+
+**Used to compare or check facts.** Nothing was copied from these.
+
+- [GTA 6 Leonida Data](https://github.com/clientswebynite-blip/gta6-leonida-data) (GTA6Help), with [GTAVIMap](https://jeanropke.github.io/GTAVIMap/) by jeanropke: position checks
+- [PowerPyx](https://www.powerpyx.com/gta-6-100-completion-checklist/): 100% requirements and [trophies](https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/)
+- [Game Checklists](https://game-checklists.com/gta6/achievements-checklist/): trophy names and tiers
+- [GTA6Maps data](https://github.com/duanhesen/gta6-leonida-map-data): second source for the requirements
+- [The Click GG](https://www.theclick.gg/gta-6-hair-salon-locations/): salons and their services
+- [GameMapa](https://gamemapa.com/en/gta-6/tools/style/): totals of looks and clothes
+- [Wikipedia](https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI): release, setting and real-world counterparts
+
+**Software and design**: [Leaflet](https://leafletjs.com) (BSD-2-Clause), [Lucide](https://lucide.dev) icons (ISC), [Anybody](https://fontsource.org/fonts/anybody) and [Figtree](https://fontsource.org/fonts/figtree) fonts (OFL 1.1). The illustrations are original, drawn by [code in this repository](tools/make-art.mjs).
+
+Access dates and terms for each source are in [`data/sources.json`](data/sources.json). Something missing or wrong? Please open an issue.
+
+## Licence
+
+Code under [MIT](LICENSE). Data, wiki and illustrations under [CC BY 4.0](LICENSE-DATA.md).
+
+Grand Theft Auto, its characters, places and names belong to Rockstar Games and Take-Two Interactive. This repository contains no game files, official logo or screenshots. If you hold rights over something here and want it removed, open an issue and we will take it down first and talk after.
+
+---
+
+Made by [Guilherme Schumann](https://github.com/guilherme-schumann), with the help of an AI coding assistant.

@@ -1,6 +1,7 @@
 {
   "name": "leonida-companion",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "scripts": {
@@ -8,6 +9,8 @@
     "build": "npm run validate && tsc --noEmit && vite build",
     "preview": "vite preview",
     "icons": "node tools/make-icons.mjs",
+    "basemap": "node tools/make-basemap.mjs",
+    "art": "node tools/make-art.mjs",
     "import": "node tools/import-places.mjs && node tools/make-coverage-doc.mjs",
     "validate": "node tools/validate.mjs",
     "test": "node --test tests/*.test.mjs",

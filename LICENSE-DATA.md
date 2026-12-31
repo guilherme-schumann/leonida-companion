@@ -1,0 +1,14 @@
+# Licence for data, writing and illustrations
+
+The files in `data/`, `content/`, `docs/` and `public/art/`, and `public/icon.svg`, are available under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0).
+
+Suggested credit: "Leonida Companion by Guilherme Schumann and contributors, CC BY 4.0", with a link to this repository.
+
+## Third-party material
+
+| Files | From | Terms |
+| --- | --- | --- |
+| `data/places/openmap.json`, `data/basemap.json` | [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) by fbritoferreira and contributors | CC BY 4.0. Adapted: categories selected, coordinates converted, lines simplified, confirmation levels added. **Credit them too if you reuse these files** |
+| `src/icons.json` | [Lucide](https://lucide.dev) | ISC, with parts from Feather under MIT |
+
+This licence covers our work only. It gives no rights over Grand Theft Auto, its names, characters or map, which belong to Rockstar Games and Take-Two Interactive.

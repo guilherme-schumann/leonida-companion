@@ -17,7 +17,8 @@ There is precedent for enforcement: in 2025 a map mod built from leaked coordina
 | --- | --- |
 | Money | No ads, paid plans or affiliate links. A donation button needs thought first |
 | Name and domain | No "GTA", "Rockstar" or "Grand Theft Auto" in either |
-| Art | No logo, screenshots, map tiles or game fonts. Own drawing, Lucide icons (ISC), OFL fonts |
+| Art | No official logo, promotional art, map tiles or game fonts. Own illustrations, Lucide icons (ISC), OFL fonts. The base map uses open vectors traced from the game's map: see [BASEMAP.md](../BASEMAP.md) |
+| Screenshots | None from the game are shipped. Players add their own captures, which stay on their device |
 | Spoilers | Story trophies are hidden until the player asks |
 | Notice | Unofficial fan project notice in the app and README |
 | Removal | If a rights holder asks, we remove first and talk after |

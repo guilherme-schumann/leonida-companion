@@ -1,4 +1,4 @@
-// Builds data/places/openmap.json, data/land.json and data/coverage.json.
+// Builds data/places/openmap.json and data/coverage.json.
 // Input: two openly published datasets, pinned to a commit. Nothing is scraped from a live map.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { get } from './fetcher.mjs';
@@ -9,7 +9,6 @@ const root = new URL('../', import.meta.url);
 const read = async (p) => JSON.parse(await readFile(new URL(p, root), 'utf8'));
 const categories = await read('data/categories.json');
 const upstream = JSON.parse(await get(`${RAW}/fbritoferreira/gta6/${PIN.openmap}/public/data/locations.json`));
-const named = JSON.parse(await get(`${RAW}/fbritoferreira/gta6/${PIN.openmap}/public/data/places.json`));
 const otherCsv = await get(`${RAW}/clientswebynite-blip/gta6-leonida-data/${PIN.gta6help}/data/map/places.csv`);
 
 function parseCsv(text) {
@@ -56,24 +55,6 @@ await writeFile(new URL('data/places/openmap.json', root), JSON.stringify({
   changes: 'Selected categories, renamed fields, coordinates converted to game metres, names trimmed. Confirmation level added by this project.',
   fields: { c: 'category', n: 'name', x: 'metres east', y: 'metres north', a: 'area', e: 'edition', v: 'bank with a vault', k: 'confirmation: 1 listed, 2 cross-checked, 3 verified in game' },
 }, null, 1).replace(/\n}$/, ',\n "places": [\n' + places.map((p) => '  ' + JSON.stringify(p)).join(',\n') + '\n ]\n}\n'));
-
-// Our own base map: hexagons that contain something standing on land. It is an
-// estimate made from points, NOT the coastline, and the UI says so.
-const WATER = new Set(['underwater', 'doubloon', 'treasure', 'bottle', 'fishing', 'basejump', 'bridge', 'meteorite', 'other', 'playlist']);
-const S = 170, W = Math.sqrt(3) * S, H = 1.5 * S; // pointy-top hexagon, metres
-const cellOf = (x, y) => { let best, bd = Infinity; const r0 = Math.round(y / H);
-  for (let r = r0 - 1; r <= r0 + 1; r++) { const off = r & 1 ? W / 2 : 0; const q0 = Math.round((x - off) / W);
-    for (let q = q0 - 1; q <= q0 + 1; q++) { const d = Math.hypot(q * W + off - x, r * H - y); if (d < bd) { bd = d; best = `${q},${r}`; } } } return best; };
-const around = (k) => { const [q, r] = k.split(',').map(Number); const o = r & 1 ? 1 : 0;
-  return [[q - 1, r], [q + 1, r], [q - 1 + o, r - 1], [q + o, r - 1], [q - 1 + o, r + 1], [q + o, r + 1]].map(String); };
-const count = new Map();
-for (const l of [...upstream.filter((l) => !WATER.has(l.kind)), ...named]) { const k = cellOf(gx(l.x), gy(l.y)); count.set(k, (count.get(k) ?? 0) + 1); }
-let land = new Set(count.keys());
-for (let i = 0; i < 6; i++) { const next = new Set(land);
-  for (const k of land) for (const n of around(k)) if (!land.has(n) && around(n).filter((m) => land.has(m)).length >= 3) next.add(n);
-  land = next; }
-const hexes = [...land].map((k) => [...k.split(',').map(Number), Math.min(3, Math.ceil(Math.log2(1 + (count.get(k) ?? 0))))]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
-await writeFile(new URL('data/land.json', root), JSON.stringify({ note: 'Land estimated from the position of public points. Not a coastline.', size: S, hexes }));
 
 const coverage = categories.map((c) => { const p = places.filter((x) => x.c === c.id);
   return { id: c.id, name: c.name.en, total: c.total ?? null, pins: p.length, crossChecked: p.filter((x) => x.k === 2).length }; });

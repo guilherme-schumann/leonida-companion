@@ -70,4 +70,4 @@ npm test && npm run build && npm run e2e
 - Test at phone width first. Touch targets are at least 44 px.
 - Collectors must go through `tools/fetcher.mjs`, which obeys `robots.txt`. Do not work around a block.
 
-By contributing you confirm that you have the right to share what you send. The project licence is still being chosen; larger contributions will be merged after that.
+By contributing you confirm that you have the right to share what you send. Code is accepted under the [MIT licence](LICENSE); data, wiki pages and illustrations under [CC BY 4.0](LICENSE-DATA.md).
