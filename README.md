@@ -28,6 +28,8 @@ Made to sit on your phone beside the console.
 <img src="docs/images/phone-wiki.webp" width="24%" alt="Wiki page about banks and vaults">
 </p>
 
+**[See the site](https://guilherme-schumann.github.io/leonida-companion/)** · **[Open the map](https://guilherme-schumann.github.io/leonida-companion/app/)**
+
 ## Why this exists
 
 I kept being torn between two things: building with AI and playing GTA VI. And there was no single place to look everything up. So this is both: a project to understand Leonida down to its small details, and to reach 100% and the platinum along the way.
