@@ -58,5 +58,8 @@
  {"id":"safehouse","name":"Safehouses","total":null,"pins":6,"crossChecked":5},
  {"id":"uniqueweapon","name":"Unique weapons","total":null,"pins":118,"crossChecked":0},
  {"id":"weaponpickup","name":"Weapon pickups","total":null,"pins":269,"crossChecked":0},
- {"id":"gunstore","name":"Gun stores","total":null,"pins":24,"crossChecked":23}
+ {"id":"gunstore","name":"Gun stores","total":null,"pins":24,"crossChecked":23},
+ {"id":"electronics","name":"Electronics stores","total":null,"pins":20,"crossChecked":19},
+ {"id":"gym","name":"Gyms and weight benches","total":null,"pins":25,"crossChecked":10},
+ {"id":"stall","name":"Stalls and small shops with clothes","total":null,"pins":15,"crossChecked":14}
 ]

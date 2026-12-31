@@ -40,7 +40,7 @@ for (const c of categories) for (const f of c.from) rule.set(f, c);
 
 const places = [];
 for (const l of upstream) {
-  const c = rule.get(`${l.kind}:${l.type}`) ?? rule.get(l.kind);
+  const c = rule.get(`id:${l.id}`) ?? rule.get(`${l.kind}:${l.type}`) ?? rule.get(l.kind);
   if (!c) continue;
   const x = gx(l.x), y = gy(l.y);
   const peers = c.compare.flatMap((k) => k.endsWith('*') ? [...other.keys()].filter((o) => o.startsWith(k.slice(0, -1))).flatMap((o) => other.get(o)) : other.get(k) ?? []);

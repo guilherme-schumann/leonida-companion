@@ -51,7 +51,7 @@ for (const l of looks) {
 }
 const wear = await read('data/clothes.json'), KINDS = ['top', 'jacket', 'bottom', 'onepiece', 'shoes', 'headwear', 'eyewear', 'mask', 'jewelry', 'swim', 'underwear', 'piercing', 'other'];
 unique(wear.items.map((i) => i.id), 'clothes');
-for (const s of wear.shops) { for (const p of s.pins) if (!P.has(p)) bad(`shop ${s.n}: unknown pin ${p}`); for (const v of Object.values(s.film ?? {})) if (!/^[\w-]{11}$/.test(v)) bad(`shop ${s.n}: bad video`); }
+for (const s of wear.shops) { for (const p of s.pins) if (!P.has(p)) bad(`shop ${s.n}: unknown pin ${p}`); if (s.near && !P.has(s.near[0])) bad(`shop ${s.n}: unknown neighbour`); for (const [v, at = 0] of Object.values(s.film ?? {})) if (!/^[\w-]{11}$/.test(v) || !Number.isInteger(at)) bad(`shop ${s.n}: bad video`); }
 for (const i of wear.items) if (!i.n?.trim() || !KINDS.includes(i.z) || !['jason', 'lucia', 'both'].includes(i.w) || !(Number.isInteger(i.p) && i.p > 0) || !i.s.length || i.s.some((s) => !wear.shops[s])) bad(`clothes ${i.id}: bad entry`);
 const eggs = await read('data/eggs.json');
 unique(eggs.map((e) => e.id), 'eggs');

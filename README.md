@@ -38,7 +38,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 
 ## Features
 
-- **Map**: 5,355 places in 60 categories, over the real coast and roads. Groups show how many are left.
+- **Map**: 5,415 places in 63 categories, over the real coast and roads. Groups show how many are left.
 - **100% checklist**: the 35 requirements. The ones that match the map one to one count themselves.
 - **Trophies**: all 55. Story ones stay hidden until you ask.
 - **Style**: 2,891 looks for Jason and Lucia with price, shop and how to unlock them: hair, colours, beards, make-up, nails, 737 tattoos and 1,701 clothes, shoes, piercings and accessories in 3,759 colours. Filter by salon, tick what you have done, watch the salon menu in the game without leaving the app, save the exact scene of each look and keep your own captures on your device.
@@ -50,7 +50,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 
 ### Honest data
 
-Every pin says how far it was checked. **None has been verified in the game by this project yet**: 2,911 match a second public dataset, and the rest come from one. When the pins do not add up to the game's total, the app shows both numbers. See the [coverage matrix](docs/research/coverage-matrix.md).
+Every pin says how far it was checked. **None has been verified in the game by this project yet**: 2,965 match a second public dataset, and the rest come from one. When the pins do not add up to the game's total, the app shows both numbers. See the [coverage matrix](docs/research/coverage-matrix.md).
 
 ## Run it
 
@@ -127,6 +127,7 @@ This project stands on work that others chose to share.
 - [GTA 6 Guides](https://gta6guides.cc/clothing/): the base list
 - [HowToVideoGame](https://howtovideogame.com/gta-6-lucia-makeup/) and [GameMapa](https://gamemapa.com/en/gta-6/tools/style/): photos taken in the game, and Jason's shaved designs
 - [Dragonsubmann](https://www.youtube.com/@Dragonsubmann) on YouTube: tours of the clothing stores, one by one, for Jason and for Lucia
+- [LoveDOEKOE](https://www.youtube.com/@LoveDOEKOE), [EPICTREASURE](https://www.youtube.com/@EPICTREASURE) and Gaming Guides on YouTube: more store tours, and the piercing menu
 - [AllThings.How](https://allthings.how/gta-6-tattoo-list-prices/): names and prices of Jason's tattoos, to confirm ours
 - [TJRH](https://www.youtube.com/watch?v=-7LEnUihniM) and [ItsLauraBear](https://www.youtube.com/watch?v=3NHv3ohDn6w) on YouTube: every tattoo parlor on video, for Jason and for Lucia
 - [SpookyFairy](https://www.youtube.com/watch?v=Afojpp3WoTU) and [vanijelli](https://www.youtube.com/watch?v=d237Ogs3ovw) on YouTube: the salon menus on video, in YouTube's own player and only after a tap

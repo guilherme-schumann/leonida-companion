@@ -78,13 +78,13 @@ const jobs = [
       await page.waitForSelector('.menu'); await page.tap(`[data-who=${w}]`); await page.waitForFunction((n) => document.querySelector('[data-kind=clothes] small')?.textContent === `0/${n}`, of(w)); await page.tap('[data-kind=clothes]');
       assert.equal(await rows(), 120); await page.locator('[data-more]').scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await page.tap('[data-more]'); await page.waitForFunction(() => document.querySelectorAll('.menu > li').length === 360); await noOverflow(page);
       const slinger = shops.findIndex((s) => s.n === 'Slinger'); await page.selectOption('#salon', `shop-${slinger}`); await page.selectOption('#part', 'shoes'); assert.equal(await rows(), Math.min(120, of(w, (l) => l.z === 'shoes' && l.s.includes(slinger))));
-      await page.tap('.salon-film [data-watch]'); assert.ok((await page.getAttribute('#film iframe', 'src')).includes(shops[slinger].film[w])); await page.tap('#film [data-stop]'); await page.selectOption('#salon', ''); await page.selectOption('#part', '');
+      await page.tap('.salon-film [data-watch]'); assert.ok((await page.getAttribute('#film iframe', 'src')).includes(shops[slinger].film[w][0])); await page.tap('#film [data-stop]'); await page.selectOption('#salon', ''); await page.selectOption('#part', '');
     }
     const one = items.find((i) => i.w === 'jason' && i.c?.length > 2 && shops[i.s[0]].film?.jason && shops[i.s[0]].pins.length); await page.goto(`${URL_}#/style?look=${one.id}`); await page.reload(); await page.waitForSelector(`[data-look="${one.id}"].on`);
     assert.ok((await page.textContent('.look-more')).includes(one.c[0])); await noOverflow(page); await page.tap('.on .tick'); assert.equal(await page.getAttribute('.on .tick', 'aria-pressed'), 'true'); await shot('phone-clothes');
-    await page.tap('.look-more [data-watch]'); assert.ok((await page.getAttribute('#film iframe', 'src')).includes(shops[one.s[0]].film.jason)); await page.tap('#film [data-stop]');
+    await page.tap('.look-more [data-watch]'); assert.ok((await page.getAttribute('#film iframe', 'src')).includes(shops[one.s[0]].film.jason[0])); await page.tap('#film [data-stop]');
     await page.tap('.look-more .chips a'); await page.waitForSelector('#card:not([hidden])');
-    const off = items.find((i) => i.s.every((s) => !shops[s].pins.length && !shops[s].film)); await page.goto(`${URL_}#/style?look=${off.id}`); await page.waitForSelector(`[data-look="${off.id}"].on`); assert.match(await page.textContent('.look-more'), /not on our map yet/); await noOverflow(page); await ctx.close();
+    const off = items.find((i) => i.s.some((s) => shops[s].near)); await page.goto(`${URL_}#/style?look=${off.id}`); await page.waitForSelector(`[data-look="${off.id}"].on`); assert.match(await page.textContent('.look-more'), /not on our map yet: .*about \d+ m from/); assert.ok(await page.locator('.look-more small a').count()); await noOverflow(page); await ctx.close();
   }),
   test('tattoos: every design, filters, film of each character, unlocks and the checkbox', async (open) => {
     const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count();

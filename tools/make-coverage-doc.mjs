@@ -19,8 +19,8 @@ ${rows.map((r) => `| ${r.name} | ${r.total ?? '?'} | ${r.pins} | ${r.crossChecke
 | --- | --- | --- | --- |
 | Hairstyles, beards, hair colours, makeup | 453 looks with nails, in [\`styles.json\`](../../data/styles.json); 319 confirmed by a second guide | The 18 places that sell them | Contributors check each menu in the game |
 | Nails | 54 designs, in the same list | Same 18 places | Contributors note which salons have a nail technician |
-| Clothes for Jason and Lucia | 884 items (GameMapa) | 67 clothing and 17 shoe stores, 123 pickups | Contributors list each store |
-| Tattoos and piercings | 464 (GameMapa) | 16 of 17 tattoo magazines | Tattoo parlours are not in the imported data |
+| Clothes for Jason and Lucia | 1,701 models on sale, in [\`clothes.json\`](../../data/clothes.json), from one guide | 133 of their 136 shops | Contributors confirm prices, and list the clothes found or earned |
+| Tattoos | 737 designs by body part, in [\`tattoos.json\`](../../data/tattoos.json); 161 confirmed by a second guide | All 11 parlours, and 16 of 17 magazines | Contributors confirm Lucia's designs |
 | Side quests | Unknown | 16 pins | Many quests start by phone, not at a place |
 | Armoured trucks, random events | n/a | Not imported | They move or repeat: a pin would mislead |
 

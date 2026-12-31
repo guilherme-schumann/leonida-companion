@@ -28,7 +28,7 @@ const TYPES: Record<string, Text> = {
 const PAGE = 120;
 const S = {
   types: w('Any type', 'Qualquer tipo', 'Cualquier tipo'), store: w('Any store', 'Qualquer loja', 'Cualquier tienda'), stores: w('stores', 'lojas', 'tiendas'), colours: w('Colours', 'Cores', 'Colores'), more: w('Show more', 'Mostrar mais', 'Mostrar más'),
-  noFilm: w('No video of this store yet.', 'Ainda não temos vídeo desta loja.', 'Aún no hay vídeo de esta tienda.'), noPin: w('This store is not on our map yet:', 'Esta loja ainda não está no nosso mapa:', 'Esta tienda aún no está en nuestro mapa:'),
+  noFilm: w('No video of this store yet.', 'Ainda não temos vídeo desta loja.', 'Aún no hay vídeo de esta tienda.'), near: (m: number) => w(`about ${m} m from`, `a cerca de ${m} m de`, `a unos ${m} m de`), noPin: w('This store is not on our map yet:', 'Esta loja ainda não está no nosso mapa:', 'Esta tienda aún no está en nuestro mapa:'),
   parts: w('Any body part', 'Qualquer parte do corpo', 'Cualquier parte del cuerpo'), parlor: w('Any parlor', 'Qualquer estúdio', 'Cualquier estudio'), parlors: w('parlors', 'estúdios', 'estudios'),
   every10: w('Every parlor except Electric Fang', 'Todos os estúdios, menos o Electric Fang', 'Todos los estudios menos Electric Fang'), shared: w('designs sold everywhere', 'desenhos vendidos em todos', 'diseños que venden todos'),
   t_reward: w('Reward', 'Recompensa', 'Recompensa'), magT: w('Scan its tattoo magazine first. Then ask for it at a parlor.', 'Escaneie primeiro a revista de tatuagem. Depois, peça em um estúdio.', 'Escanea primero su revista de tatuajes. Luego pídelo en un estudio.'),
@@ -96,8 +96,8 @@ const film = (): Film => (wear() ? { id: '', by: 'Dragonsubmann', at: {} } : ink
 /** Repeated looks are shown at the first salons of the film. */
 const filmed = (l: Style) => (wear() ? [salon, ...l.s].find((s) => l.s.includes(s) && shops.get(s)?.film?.[who]) ?? '' : ink() && l.s.length > 1 ? 'all' : salon && l.s.includes(salon) ? salon : [...l.s].sort((a, b) => film().at[a] - film().at[b])[0] ?? '');
 function playFilm(at: string, look?: string) {
-  const v = film(), n = spot(at), l = styles.find((x) => x.id === look), start = (look ? prefs.scenes?.[look] : undefined) ?? (wear() ? 0 : at === 'all' ? INK[who].all : v.at[at]);
-  const on = openFilm({ id: shops.get(at)?.film?.[who] ?? v.id, by: v.by, start, title: l ? l.n : n, note: l ? n : '', keep: l && ((second) => { prefs.scenes = { ...prefs.scenes, [l.id]: second }; savePrefs(); draw(); toast(tx(S.kept)); }) });
+  const v = film(), tour = shops.get(at)?.film?.[who], n = spot(at), l = styles.find((x) => x.id === look), start = (look ? prefs.scenes?.[look] : undefined) ?? (wear() ? tour?.[1] ?? 0 : at === 'all' ? INK[who].all : v.at[at]);
+  const on = openFilm({ id: tour?.[0] ?? v.id, by: tour?.[2] ?? v.by, start, title: l ? l.n : n, note: l ? n : '', keep: l && ((second) => { prefs.scenes = { ...prefs.scenes, [l.id]: second }; savePrefs(); draw(); toast(tx(S.kept)); }) });
   if (on) here()?.querySelector('.menu .on')?.scrollIntoView({ block: 'start' });
 }
 const named = (id: string) => shops.get(id)?.n ?? place.get(id)?.n ?? id;
@@ -131,8 +131,8 @@ const shotItem = (s: Shot, named: boolean) => { const u = URL.createObjectURL(s.
 const adder = (label: Text, look = '') => `<label class="button add">${icon('image-plus')}${tx(label)}<input type="file" accept="image/*" multiple data-for="${look}"></label>`;
 
 function sellers(l: Style) {
-  const all = l.s.map((id) => shops.get(id)!), pins = all.flatMap((s) => s.pins), off = all.filter((s) => !s.pins.length).map((s) => s.n);
-  return `${filmed(l) ? '' : `<small>${tx(S.noFilm)}</small>`}${pins.length ? `<div class="chips">${pins.slice(0, 12).map((id) => `<a href="#/map?p=${id}">${icon('map-pin')}${esc(place.get(id)!.n)}</a>`).join('')}</div>` : ''}${off.length ? `<small>${tx(S.noPin)} ${esc(off.join(', '))}</small>` : ''}`;
+  const all = l.s.map((id) => shops.get(id)!), pins = all.flatMap((s) => s.pins), off = all.filter((s) => !s.pins.length);
+  return `${filmed(l) ? '' : `<small>${tx(S.noFilm)}</small>`}${pins.length ? `<div class="chips">${pins.slice(0, 12).map((id) => `<a href="#/map?p=${id}">${icon('map-pin')}${esc(place.get(id)!.n)}</a>`).join('')}</div>` : ''}${off.length ? `<small>${tx(S.noPin)} ${off.map((s) => esc(s.n) + (s.near ? ` (${tx(S.near(s.near[1]))} <a href="#/map?p=${s.near[0]}">${esc(place.get(s.near[0])!.n)}</a>)` : '')).join(', ')}</small>` : ''}`;
 }
 function details(l: Style, mine: Shot[]) {
   const pic = photos[l.id];

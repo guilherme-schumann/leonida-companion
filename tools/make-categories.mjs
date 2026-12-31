@@ -1,7 +1,9 @@
 // Source of truth for categories. Run: node tools/make-categories.mjs
-// Row: id | group | colour | lucide icon | en | pt-BR | es | upstream "kind" or "kind:type" list | comparison categories | total in game | total source
+// Row: id | group | colour | lucide icon | en | pt-BR | es | upstream "kind", "kind:type" or "id:…" list | comparison categories | total in game | total source
 import { writeFile } from 'node:fs/promises';
 const P = 'powerpyx-100';
+// Food stalls, a bar, a deli, a boutique and two yard sales: only the ones that sell something to wear, by upstream id.
+const STALLS = ['food-and-drink-002', 'cafe-takeout-015', 'street-food-041', 'street-food-042', 'street-food-048', 'street-food-053', 'street-food-054', 'street-food-117', 'street-food-119', 'street-food-176', 'street-food-179', 'street-food-187', 'clothing-souvenir-001', 'random-event-028', 'random-event-088'].map((i) => `id:${i}`);
 const rows = `
 flamingo|collect|#ff6fae|bird|Cocaine flamingos|Flamingos de cocaína|Flamencos de cocaína|flamingo|cocaine-flamingos|125|${P}
 card|collect|#ffd166|spade|Collectible cards|Cartas colecionáveis|Cartas coleccionables|card|cards-*|480|${P}
@@ -44,6 +46,7 @@ shoes|style|#ff9ecb|footprints|Shoe stores|Lojas de calçados|Zapaterías|shop:S
 salon|style|#ff9ecb|scissors|Barbers and salons|Barbearias e salões|Barberías y salones|shop:Hair salon|barbers|18|theclick-salons
 stylejason|style|#ffd166|sparkles|Jason's style magazines|Revistas de estilo do Jason|Revistas de estilo de Jason|magazine:Jason's Magazine Style|style-magazines|13|${P}
 stylelucia|style|#ffd166|sparkles|Lucia's style magazines|Revistas de estilo da Lucia|Revistas de estilo de Lucia|magazine:Lucia's Magazine Style|style-magazines|15|${P}
+tattoo|style|#c77dff|pen-tool|Tattoo parlors|Estúdios de tatuagem|Estudios de tatuajes|shop:Tattoo parlour|tattoos|11|allthings-tattoos
 tattoomag|style|#ffd166|pen-tool|Tattoo magazines|Revistas de tatuagem|Revistas de tatuajes|magazine:Magazine Tattoo|tattoo-magazines|17|${P}
 watch|style|#f2b84b|watch|Luxury watches|Relógios de luxo|Relojes de lujo|watch|luxury-watches|34|${P}
 pickup|style|#ff9ecb|glasses|Clothing pickups|Roupas encontradas|Ropa encontrada|clothing|clothing-pickups||
@@ -62,6 +65,9 @@ safehouse|world|#fff0dc|house|Safehouses|Esconderijos|Pisos francos|safehouse:Sa
 uniqueweapon|world|#ff6b6b|swords|Unique weapons|Armas únicas|Armas únicas|weapon:Unique Weapon|unique-weapons||
 weaponpickup|world|#ff6b6b|bomb|Weapon pickups|Armas encontradas|Armas encontradas|weapon:Weapon pickup|||
 gunstore|world|#ff6b6b|shield|Gun stores|Lojas de armas|Armerías|shop:Ammu-Nation|gun-stores||
+electronics|world|#6fd3ff|smartphone|Electronics stores|Lojas de eletrônicos|Tiendas de electrónica|shop:Electronics,shop:Phone Store|electronics||
+gym|world|#8be28b|dumbbell|Gyms and weight benches|Academias e bancos de musculação|Gimnasios y bancos de pesas|leisure:Gym|gyms||
+stall|style|#ff9ecb|store|Stalls and small shops with clothes|Barracas e lojinhas com roupas|Puestos y tiendas pequeñas con ropa|${STALLS}|street-food,cafes,bars-clubs,easter-eggs||
 `.trim().split('\n').map((r) => r.split('|'));
 // Extra words the search understands for a category.
 const ALSO = {

@@ -31,7 +31,9 @@ export const eggs = eggsJson as unknown as Egg[];
 /** Photos of the looks that live in public/looks, by look. Only our own, permitted or openly licensed ones. */
 export const photos = photosJson as Record<string, { by: string; license: string; proof?: string }>;
 /** A shop that sells clothes: its pins, and a tour of it in the game for each character. */
-export interface Shop { n: string; pins: string[]; film?: { jason?: string; lucia?: string } }
+export interface Shop { n: string; pins: string[]; near?: [string, number]; film?: { jason?: Tour; lucia?: Tour } }
+/** Video, second and author. */
+export type Tour = [string, number?, string?];
 export const shops = new Map<string, Shop>();
 let clothes: Promise<void> | undefined;
 /** The clothes are a long list, so they load with the Style page only. */
