@@ -32,7 +32,9 @@ export function tally(c: Category) {
   const pins = byCategory.get(c.id)?.length ?? 0, total = c.total ?? pins;
   return { done: Math.min(doneIn(c.id), total), total, extra: Math.max(0, pins - total), missing: Math.max(0, total - pins) };
 }
-export const countOf = (g: Goal) => g.auto ? g.categories.reduce((a, c) => a + doneIn(c), 0) : data.counts[g.id] ?? 0;
+/** Animals ticked in the wiki. A higher number typed by hand still counts. */
+export const tickedAnimals = () => Object.keys(data.done).filter((k) => k.startsWith('wild-')).length;
+export const countOf = (g: Goal): number => g.id === 'animals' ? Math.max(data.counts.animals ?? 0, tickedAnimals()) : g.auto ? g.categories.reduce((a, c) => a + doneIn(c), 0) : data.counts[g.id] ?? 0;
 export const goalsMet = () => goals.filter((g) => countOf(g) >= g.required).length;
 export const exportJson = () => JSON.stringify({ app: 'leonida-companion', exported: new Date().toISOString(), ...data }, null, 1);
 /** Adds to what is here. Never removes a mark. */

@@ -59,6 +59,10 @@ for (const [n, x] of found.tips.entries()) if (x) { for (const l of LANGS) if (!
 for (const i of found.items) if (!i.n?.trim() || !KINDS.includes(i.z) || !['jason', 'lucia', 'both'].includes(i.w) || !i.ways.length || i.ways.some((x) => !WAYS.includes(x.k) || (x.tip !== undefined && !found.tips[x.tip]) || x.s?.some((s) => !wear.shops[s]))) bad(`found ${i.id}: bad entry`);
 const towns = await read('data/districts.json'); unique(towns.map((d) => d.id), 'districts'); unique(towns.flatMap((d) => d.p), 'pins in districts');
 for (const d of towns) for (const p of d.p) if (!P.has(p)) bad(`district ${d.id}: unknown pin ${p}`);
+const wild = await read('data/animals.json'), real = await read('data/real.json'), townIds = new Set(towns.map((d) => d.id)); unique(wild.map((a) => a.id), 'animals');
+if (wild.length !== goals.find((g) => g.id === 'animals').total) bad(`animals: ${wild.length} in the list`);
+for (const a of wild) for (const p of a.p ?? []) if (!P.has(p)) bad(`animal ${a.id}: unknown pin ${p}`);
+for (const r of real) if (!r.n || !r.r || (r.d && !townIds.has(r.d))) bad(`real place ${r.n}: bad entry`);
 const eggs = await read('data/eggs.json');
 unique(eggs.map((e) => e.id), 'eggs');
 for (const e of eggs) {

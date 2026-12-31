@@ -3,6 +3,7 @@ import { category, place, type Place } from './data';
 import { num, t, tx, type Text } from './i18n';
 import { isDone } from './store';
 import { coverArt, esc, icon } from './ui';
+import { realIn } from './real';
 
 export interface District { id: string; n: string; g: string; x: number; y: number; p: string[] }
 const w = (en: string, pt: string, es: string): Text => ({ en, 'pt-BR': pt, es });
@@ -40,5 +41,5 @@ export function districtsView(id: string, worn: (area: string) => number) {
   <a class="button primary wide" href="#/map?d=${d.id}">${icon('map-pin')}${tx(S.map)}</a>
   <section><h3>${tx(S.collect)}</h3><ul class="towns">${[...by].sort((a, b) => b[1].length - a[1].length).map(([k, l]) => { const q = tally(l), cat = category.get(k)!; return `<li><a href="#/map?d=${d.id}&c=${k}" style="--c:${cat.color}"><span class="dot">${icon(cat.icon)}</span><b>${esc(tx(cat.name))}</b><small>${q.done}/${q.total}</small></a></li>`; }).join('')}</ul></section>
   ${shops.length ? `<section><h3>${tx(S.shops)}</h3>${chips(shops)}</section>` : ''}${marks.length ? `<section><h3>${tx(S.marks)}</h3>${chips(marks)}</section>` : ''}
-  ${n ? `<section><h3>${tx(S.street)}</h3><div class="chips"><a href="#/style?area=${encodeURIComponent(d.n)}">${icon('gift')}${num(n)} ${tx(S.models)}</a></div></section>` : ''}<p class="note">${tx(S.note)}</p>`;
+  ${n ? `<section><h3>${tx(S.street)}</h3><div class="chips"><a href="#/style?area=${encodeURIComponent(d.n)}">${icon('gift')}${num(n)} ${tx(S.models)}</a></div></section>` : ''}${realIn(d.id)}<p class="note">${tx(S.note)}</p>`;
 }

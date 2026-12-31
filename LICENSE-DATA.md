@@ -8,7 +8,7 @@ Suggested credit: "Leonida Companion by Guilherme Schumann and contributors, CC 
 
 | Files | From | Terms |
 | --- | --- | --- |
-| `data/places/openmap.json`, `data/basemap.json` | [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) by fbritoferreira and contributors | CC BY 4.0. Adapted: categories selected, coordinates converted, lines simplified, confirmation levels added. **Credit them too if you reuse these files** |
+| `data/places/openmap.json`, `data/basemap.json`, `data/real.json` | [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) by fbritoferreira and contributors | CC BY 4.0. Adapted: categories selected, coordinates converted, lines simplified, confirmation levels added. **Credit them too if you reuse these files** |
 | `data/districts.json` | [GTA 6 Leonida Data](https://github.com/clientswebynite-blip/gta6-leonida-data) by GTA6Help, its own rows only | CC BY 4.0. Adapted: used to tell which district each of our pins is in. **Credit them too if you reuse this file** |
 | `src/icons.json` | [Lucide](https://lucide.dev) | ISC, with parts from Feather under MIT |
 

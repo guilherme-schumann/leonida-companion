@@ -1,3 +1,5 @@
+import { animalIndex, animalTab, animalTile, animalsView, openAnimal, setTab } from './animals';
+import { loadReal, realTile, realView } from './real';
 import { districtTile, districtsView, loadDistricts, pinsOf } from './districts';
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/figtree';
@@ -5,7 +7,7 @@ import './style.css';
 import { loadClothes, GROUPS, byCategory, categories, category, eggs, goals, hundred, load, place, places, sources, styles, trophies, wiki, wikiHtml, type Goal, type Place, type Style, type Trophy } from './data';
 import { LANGS, lang, num, setLang, t, tx, type Key, type Lang } from './i18n';
 import { frame, createMap, drawPins, repaintAll, resize, select, zoom } from './map';
-import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally } from './store';
+import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally, tickedAnimals } from './store';
 import { esc, fold, icon, toast, tick, coverArt, heroArt, official } from './ui';
 import { closeFilm } from './film';
 import { eggAt, eggFilm, eggsView, tickStep } from './eggs';
@@ -17,7 +19,7 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const desktop = matchMedia('(min-width: 900px)');
 let view: View = 'map', slug = '', sub = '', current: Place | null = null;
 let cats = new Set((prefs.cats ?? hundred).filter((c) => category.has(c)));
-let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look' | 'egg'; ref: any }[] = [];
+let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look' | 'egg' | 'animal'; ref: any }[] = [];
 
 const shell = () => `
 <header>
@@ -133,9 +135,9 @@ const money = (g: Goal, n: number) => (g.unit ?? '') + num(n);
 function goalRow(g: Goal) {
   const n = countOf(g), met = n >= g.required;
   return `<li class="goal ${met ? 'met' : ''}" data-goal="${g.id}"><div class="grow"><b>${esc(tx(g.name))}</b><small>${t('need')} ${money(g, g.required)}${g.total && g.total !== g.required ? ` · ${num(g.total)} ${t('exist')}` : ''}</small>${bar(n, g.required)}
-  <span class="row">${g.auto ? `<small>${t('auto')}</small>` : ''}${mapLink(g.categories)}</span></div>
+  <span class="row">${g.auto ? `<small>${t('auto')}</small>` : ''}${g.id === 'animals' ? `<a class="text" href="#/wiki/animals">${icon('list-checks')}${t('openList')}</a>` : ''}${mapLink(g.categories)}</span></div>
   ${g.auto ? `<output>${num(n)}</output>` : g.required === 1 ? tick(`data-tick="${g.id}"`, met, tx(g.name))
-    : `<div class="step"><button data-step="-1" aria-label="${t('less')}: ${esc(tx(g.name))}">${icon('minus')}</button><input inputmode="numeric" value="${n}" aria-label="${t('amount')}: ${esc(tx(g.name))}"><button data-step="1" aria-label="${t('plus')}: ${esc(tx(g.name))}">${icon('plus')}</button></div>`}</li>`;
+    : `<div class="step"><button data-step="-1" ${g.id === 'animals' && n <= tickedAnimals() ? 'disabled' : ''} aria-label="${t('less')}: ${esc(tx(g.name))}">${icon('minus')}</button><input inputmode="numeric" value="${n}" aria-label="${t('amount')}: ${esc(tx(g.name))}"><button data-step="1" aria-label="${t('plus')}: ${esc(tx(g.name))}">${icon('plus')}</button></div>`}</li>`;
 }
 function goalsView() {
   const n = goalsMet();
@@ -159,8 +161,10 @@ const cover = (s: string) => { const c = COVER[s] ?? 'coast'; return coverArt(c 
 const sourceList = (ids: string[]) => `<ul class="sources">${ids.map((i) => sources.find((s) => s.id === i)!).map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>`;
 function wikiView() {
   if (slug === 'districts') return districtsView(sub, wornIn);
+  if (slug === 'animals') return animalsView();
+  if (slug === 'real') return realView();
   const p = wiki.find((w) => w.slug === slug);
-  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${districtTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
+  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${animalTile()}${districtTile()}${realTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
   return `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><article class="prose"><div class="cover">${cover(p.slug)}<h1>${esc(tx(p.title))}</h1></div>${wikiHtml(p.slug, lang())}</article>
   <section><h3>${t('onMap')}</h3><div class="chips">${p.categories.map((c) => `<a href="#/map?c=${c}">${esc(tx(category.get(c)!.name))}</a>`).join('')}</div></section>
   <section><h3>${t('sources')}</h3>${sourceList(p.sources)}<p class="note">${t('checked')} ${new Date(p.checked + 'T12:00').toLocaleDateString(lang())}</p></section>`;
@@ -182,6 +186,7 @@ function buildIndex() {
     ...categories.map((c) => ({ key: fold(`${tx(c.name)} ${c.name.en} ${c.also ? tx(c.also) : ''}`), kind: 'cat' as const, ref: c })),
     ...goals.map((g) => ({ key: fold(`${tx(g.name)} ${g.name.en}`), kind: 'goal' as const, ref: g })),
     ...trophies.map((x) => ({ key: fold(`${x.name} ${tx(x.how)}`), kind: 'trophy' as const, ref: x })),
+    ...animalIndex(),
     ...eggs.map((x) => ({ key: fold(`${tx(x.n)} ${x.n.en} ${tx(x.gift)} easter egg`), kind: 'egg' as const, ref: x })),
     ...styles.map((l) => ({ key: fold(`${l.n} ${l.w === 'both' ? 'Jason Lucia' : l.w} ${kindName(l.k)}`), kind: 'look' as const, ref: l })),
     ...places.map((p) => ({ key: fold(`${p.n} ${p.a ?? ''} ${tx(category.get(p.c)!.name)} ${category.get(p.c)!.name.en}`), kind: 'place' as const, ref: p })),
@@ -198,6 +203,7 @@ function searchView(q: string) {
   return group('wiki', of('wiki', 5).map((w) => row(`#/wiki/${w.slug}`, tx(w.title), tx(w.summary))))
     + group('categories', of('cat', 8).map((c) => row(`#/map?c=${c.id}`, tx(c.name), tallyText(c.id))))
     + group('hundred', of('goal', 6).map((g) => row(`#/goals?at=${g.id}`, tx(g.name), `${t('need')} ${money(g, g.required)}`)))
+    + group('animals', of('animal', 12).map((a) => row(`#/wiki/animals?find=${encodeURIComponent(a.n)}`, a.n, animalTab(a))))
     + group('eggs', of('egg', 13).map((x) => row(`#/eggs/${x.id}`, tx(x.n), tx(x.when))))
     + group('style', (of('look', 999) as Style[]).sort((a, b) => a.n.length - b.n.length).slice(0, 12).map((l) => row(`#/style?look=${l.id}`, l.n, `${kindName(l.k)} · ${l.w === 'both' ? 'Jason, Lucia' : l.w === 'jason' ? 'Jason' : 'Lucia'}`)))
     + group('trophies', of('trophy', 6).map((x) => row('#/trophies', x.name, tx(x.how))))
@@ -232,11 +238,12 @@ function route() {
   if (c?.length) { closeCard(); setCats(c); }
   if (view === 'style') { const area = params.get('area'); if (area) openArea(area); openLook(params.get('look')); }
   if (view !== was || view === 'eggs') closeFilm();
+  if (slug === 'animals') openAnimal(params.get('find'));
   render();
   resize();
   const town = params.get('d');
   if (town) loadDistricts().then(() => { closeCard(); frame(pinsOf(town).filter((x) => !c?.length || c.includes(x.c))); });
-  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes()]).then(() => { if (view === 'wiki' && slug === 'districts') render(); });
+  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes(), loadReal()]).then(() => { if (view === 'wiki' && ['districts', 'real'].includes(slug)) render(true); });
   const p = place.get(params.get('p') ?? '');
   if (p) openPlace(p);
   const goal = params.get('at');
@@ -287,6 +294,8 @@ app.addEventListener('click', async (e) => {
   }
   else if (d.eggFilm) eggFilm(d.eggFilm);
   else if (d.eggStep) { const [id, i] = d.eggStep.split(':'); tickStep(id, Number(i)); }
+  else if (d.wild) setDone(d.wild, !isDone(d.wild));
+  else if (d.tab !== undefined) { setTab(d.tab); render(true); document.querySelector<HTMLElement>(`[data-tab="${d.tab}"]`)?.focus({ preventScroll: true }); }
   else if (d.trophy) setDone(d.trophy, !isDone(d.trophy));
   else if (d.tick) setCount(d.tick, el.getAttribute('aria-pressed') === 'true' ? 0 : 1);
   else if (d.step) { const g = goals.find((x) => x.id === el.closest<HTMLElement>('[data-goal]')!.dataset.goal)!; setCount(g.id, Math.max(0, countOf(g) + Number(d.step) * (g.unit ? 5000 : 1))); }
@@ -336,7 +345,7 @@ onChange(() => {
   else {
     // Keep keyboard focus on the control that was just used.
     const a = document.activeElement as HTMLElement | null, g = a?.closest<HTMLElement>('[data-goal]')?.dataset.goal;
-    const again = a?.dataset.eggStep ? `[data-egg-step="${a.dataset.eggStep}"]` : a?.dataset.trophy ? `[data-trophy="${a.dataset.trophy}"]` : a?.dataset.tick ? `[data-tick="${a.dataset.tick}"]` : g && a?.dataset.step ? `[data-goal="${g}"] [data-step="${a.dataset.step}"]` : '';
+    const again = a?.dataset.eggStep ? `[data-egg-step="${a.dataset.eggStep}"]` : a?.dataset.wild ? `[data-wild="${a.dataset.wild}"]` : a?.dataset.trophy ? `[data-trophy="${a.dataset.trophy}"]` : a?.dataset.tick ? `[data-tick="${a.dataset.tick}"]` : g && a?.dataset.step ? `[data-goal="${g}"] [data-step="${a.dataset.step}"]` : '';
     render(true);
     if (again) document.querySelector<HTMLElement>(again)?.focus({ preventScroll: true });
   }

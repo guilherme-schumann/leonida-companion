@@ -11,7 +11,7 @@
     "build:site": "npm run build && vite build -c site/vite.config.ts",
     "preview:site": "vite preview -c site/vite.config.ts",
     "clothes": "node tools/import-clothes.mjs && node tools/import-found.mjs",
-    "districts": "node tools/import-districts.mjs",
+    "wiki": "node tools/import-districts.mjs && node tools/import-animals.mjs && node tools/import-real.mjs",
     "styles": "node tools/import-styles.mjs",
     "photos": "node tools/add-photos.mjs",
     "icons": "node tools/make-icons.mjs",
