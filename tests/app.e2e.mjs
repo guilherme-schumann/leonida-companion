@@ -22,7 +22,7 @@ async function open(browser, options) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(URL_); await page.waitForSelector('.leaflet-tile-loaded');
-  return { ctx, page, shot: async (n) => { if (SHOTS) { await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${n}.png` }); } } };
+  return { ctx, page, shot: async (n) => { if (SHOTS) { await page.waitForFunction(() => !document.querySelector('.leaflet-tile:not(.leaflet-tile-loaded)')); await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${n}.png` }); } } };
 }
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const run = async (name, f, browser) => { try { await f((o) => open(browser, o)); console.log('ok   ', name); } catch (e) { failed++; console.log('FAIL ', name, '\n', e.message.split('\n').slice(0, 14).join('\n')); } };

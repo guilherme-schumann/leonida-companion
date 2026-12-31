@@ -68,10 +68,14 @@ npm run dev      # http://localhost:5173
 | `npm run build` | Checks the data and types, then writes `dist/` |
 | `npm test` | Unit tests |
 | `npm run e2e` | Tests the built app on phone and desktop sizes. Needs Chrome or Edge |
+| `npm run build:site` | Builds the presentation site with the app at `/app/` into `dist-site/` |
+| `npm run preview:site` | Opens the built site |
+| `npm run e2e:site` | Tests the site on three sizes |
 | `npm run validate` | Checks only the data |
 | `npm run import` | Rebuilds the imported places from the pinned dataset |
 | `npm run basemap` | Rebuilds coast, roads and surface from the pinned dataset |
 | `npm run art` | Redraws the illustrations and the app icon |
+| `npm run shots` | Retakes the pictures of this README and the site |
 
 </details>
 

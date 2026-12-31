@@ -13,3 +13,5 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run e2e # Chrome comes with the runner
+      - run: npm run build:site
+      - run: npm run e2e:site

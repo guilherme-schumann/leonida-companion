@@ -2,6 +2,10 @@
 
 `npm run build` writes a static site to `dist/`. Any web server or static host works, in any folder: all paths are relative.
 
+## With the presentation site
+
+`npm run build:site` writes `dist-site/`: the presentation page at `/` and the app at `/app/`. Publish that folder instead of `dist/`. Replace the relative `og:image` with a full URL once the domain is known, because social networks need it. In the rules below, put `/app/` in front of the app's paths.
+
 ## Rules for the server
 
 | Path | Cache |
