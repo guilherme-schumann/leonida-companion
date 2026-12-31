@@ -1,0 +1,146 @@
+// End-to-end check of the built app. Needs Chrome or Edge installed.
+// npm run build && npm run e2e
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+
+const server = await preview({ preview: { port: 4399, strictPort: true }, logLevel: 'error' });
+const URL_ = 'http://localhost:4399/';
+const SHOTS = process.env.SHOTS; // folder for screenshots, optional
+if (SHOTS) await mkdir(SHOTS, { recursive: true });
+async function launch() {
+  for (const channel of ['chrome', 'msedge']) try { return await chromium.launch({ channel }); } catch {}
+  throw new Error('Install Chrome or Edge to run this test');
+}
+let failed = 0;
+const errors = [];
+async function open(browser, options) {
+  const ctx = await browser.newContext({ locale: 'en-US', serviceWorkers: 'block', ...options });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(URL_); await page.waitForSelector('.leaflet-tile-loaded');
+  return { ctx, page, shot: async (n) => { if (SHOTS) { await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${n}.png` }); } } };
+}
+const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
+const run = async (name, f, browser) => { try { await f((o) => open(browser, o)); console.log('ok   ', name); } catch (e) { failed++; console.log('FAIL ', name, '\n', e.message.split('\n').slice(0, 14).join('\n')); } };
+const noOverflow = async (p) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#panel')].every((e) => !e.offsetParent && getComputedStyle(e).position !== 'fixed' || e.scrollWidth <= e.clientWidth + 1)), 'horizontal overflow');
+
+const test = (name, f) => (browser) => run(name, f, browser);
+const jobs = [
+  test('style: a capture is saved, named, kept after a reload, deleted and restored', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await page.goto(URL_ + '#/style'); await page.waitForSelector('#lookbook .add'); await noOverflow(page); await shot('phone-style-empty');
+    const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 3840; c.height = 2160; const x = c.getContext('2d'); x.fillStyle = '#ff2e93'; x.fillRect(0, 0, 3840, 2160); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+    await page.setInputFiles('#lookbook input[type=file]', [{ name: 'capture.png', mimeType: 'image/png', buffer: png }]);
+    await page.waitForSelector('.looks li'); await page.fill('.looks input', 'Test look'); await page.locator('.looks input').blur(); await page.waitForTimeout(200);
+    await page.reload(); await page.waitForSelector('.looks li'); assert.equal(await page.inputValue('.looks input'), 'Test look');
+    assert.equal(await page.evaluate(async () => { const i = document.querySelector('.looks img'); await i.decode(); return i.naturalWidth; }), 1400);
+    await page.tap('[data-who=jason]'); await page.waitForSelector('.blank'); await page.tap('[data-who=lucia]'); await page.waitForSelector('.looks li');
+    await page.tap('.looks [data-drop]'); await page.waitForSelector('.blank'); await page.tap('#toast button'); await page.waitForSelector('.looks li');
+    await ctx.close();
+  }),
+  test('phone: filter, open, mark, undo, survive a reload', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await shot('phone-map');
+    await page.tap('#filters'); await shot('phone-filters'); await noOverflow(page);
+    await page.tap('[data-preset=none]'); await page.tap('[data-cat=salon]'); await page.tap('.sheet-head [data-close]');
+    await page.goto(URL_ + '#/map?p=haircut-001'); await page.waitForSelector('#card:not([hidden])');
+    assert.match(await page.textContent('#card'), /Sara's Unisex Salon/); assert.match(await page.textContent('#card'), /Ultimate Edition/);
+    await page.tap('[data-done]'); assert.equal(await page.getAttribute('[data-done]', 'aria-pressed'), 'true'); await shot('phone-card-done');
+    await page.tap('#toast button'); assert.equal(await page.getAttribute('[data-done]', 'aria-pressed'), 'false');
+    await page.tap('[data-done]'); await page.tap('[data-next]');
+    assert.doesNotMatch(await page.textContent('#card h2'), /Sara/); await shot('phone-card-next');
+    await page.reload(); await page.waitForSelector('.leaflet-tile-loaded'); await page.tap('#filters');
+    assert.equal(await page.textContent('[data-n=salon]'), '1/18');
+    await ctx.close();
+  }),
+  test('phone: tapping a pin on the canvas opens it', async (open) => {
+    const { ctx, page } = await open(phone);
+    await page.goto(URL_ + '#/map?c=salon&p=haircut-001'); await page.waitForTimeout(700);
+    const at = await page.evaluate(() => { const h = document.querySelector('#map').getBoundingClientRect(); return { x: h.x + h.width / 2, y: h.y + h.height / 2 - 90 }; });
+    await page.tap('#card [data-close]'); assert.ok(await page.isHidden('#card'));
+    await page.touchscreen.tap(at.x, at.y); await page.waitForSelector('#card:not([hidden])');
+    assert.match(await page.textContent('#card h2'), /Sara/);
+    await ctx.close();
+  }),
+  test('goals: automatic from the map, manual by hand, total goes up', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await page.goto(URL_ + '#/map?p=bank-001'); await page.waitForSelector('#card:not([hidden])'); await page.tap('[data-done]');
+    await page.tap('nav [data-v=goals]');
+    assert.equal(await page.textContent('[data-goal=bank] output'), '1');
+    assert.equal(await page.textContent('.hero strong'), '0');
+    await page.fill('[data-goal=cards] input', '15'); await page.press('[data-goal=cards] input', 'Tab');
+    assert.equal(await page.textContent('.hero strong'), '1');
+    await page.tap('[data-goal=cards] [data-step="-1"]'); assert.equal(await page.inputValue('[data-goal=cards] input'), '14');
+    await page.tap('[data-tick=story]'); assert.equal(await page.textContent('.hero strong'), '1');
+    await noOverflow(page); await shot('phone-goals'); await ctx.close();
+  }),
+  test('trophies: 55, story ones hidden until asked', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await page.goto(URL_ + '#/trophies'); await page.waitForSelector('.trophy');
+    assert.equal(await page.locator('.trophy').count(), 55);
+    assert.doesNotMatch(await page.textContent('#panel'), /Operation Savage Glory/);
+    await page.tap('[data-trophy=t01]'); assert.equal(await page.textContent('.hero strong'), '1'); await shot('phone-trophies');
+    await page.tap('#spoil'); assert.match(await page.textContent('#panel'), /Operation Savage Glory/);
+    await noOverflow(page); await ctx.close();
+  }),
+  test('languages: detected, switched, wiki complete in the three', async (open) => {
+    for (const [locale, word] of [['pt-BR', 'Mapa'], ['es-MX', 'Mapa'], ['en-GB', 'Map'], ['de-DE', 'Map']]) {
+      const { ctx, page } = await open({ ...phone, locale });
+      assert.equal((await page.textContent('nav [data-v=map]')).trim(), word); await ctx.close();
+    }
+    const { ctx, page, shot } = await open(phone);
+    for (const l of ['pt-BR', 'es', 'en']) {
+      await page.goto(URL_ + '#/more'); await page.tap(`[data-lang="${l}"]`);
+      assert.equal(await page.getAttribute('html', 'lang'), l);
+      for (const s of ['leonida', 'hundred-percent', 'style', 'banks']) { await page.goto(`${URL_}#/wiki/${s}`); await page.waitForSelector('.prose h2'); assert.ok((await page.textContent('.prose')).length > 700); await noOverflow(page); }
+      await shot('phone-wiki-' + l);
+    }
+    await page.goto(URL_ + '#/more'); await shot('phone-more');
+    await page.goto(URL_ + '#/map'); await page.waitForTimeout(300);
+    assert.ok(await page.isVisible('.leaflet-tile-loaded'), 'map survives a language change'); await ctx.close();
+  }),
+  test('search: one box finds places, trophies, goals and wiki, without accents', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await page.fill('#q', 'salon perez'); assert.match(await page.textContent('#panel'), /Salon Pérez/); await shot('phone-search');
+    await page.fill('#q', 'bank'); const r = await page.textContent('#panel');
+    for (const w of ['Wiki', 'Categories', '100% list', 'Trophies', 'Places']) assert.match(r, new RegExp(w));
+    await page.fill('#q', 'zzzz'); assert.match(await page.textContent('#panel'), /Nothing found/);
+    await page.fill('#q', 'salon perez'); await page.tap('#panel a[href*="p="]'); await page.waitForSelector('#card:not([hidden])');
+    assert.match(await page.textContent('#card h2'), /Pérez/); await ctx.close();
+  }),
+  test('progress: export, import into a clean device, refuse a wrong file', async (open) => {
+    const a = await open(phone);
+    await a.page.goto(URL_ + '#/map?p=bank-001'); await a.page.waitForSelector('#card:not([hidden])'); await a.page.tap('[data-done]');
+    await a.page.goto(URL_ + '#/more'); const [d] = await Promise.all([a.page.waitForEvent('download'), a.page.tap('#export')]);
+    const file = await d.path(); const b = await open(phone);
+    await b.page.goto(URL_ + '#/more'); await b.page.setInputFiles('#import', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"v":1,"done":[]}') });
+    await b.page.waitForFunction(() => /not a progress/.test(document.querySelector('#toast').textContent));
+    await b.page.setInputFiles('#import', { name: 'p.json', mimeType: 'application/json', buffer: await (await import('node:fs/promises')).readFile(file) });
+    await b.page.waitForFunction(() => /Progress added/.test(document.querySelector('#toast').textContent));
+    await b.page.goto(URL_ + '#/goals'); assert.equal(await b.page.textContent('[data-goal=bank] output'), '1');
+    await a.ctx.close(); await b.ctx.close();
+  }),
+  test('offline: opens and works with no network after the first visit', async (open) => {
+    const { ctx, page } = await open({ ...phone, serviceWorkers: 'allow' });
+    await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(800);
+    await ctx.setOffline(true); await page.reload(); await page.waitForSelector('.leaflet-tile-loaded');
+    await page.goto(URL_ + '#/wiki/style'); await page.waitForSelector('.prose h2'); await ctx.close();
+  }),
+  test('desktop: panel beside the map, keyboard search, small phone and landscape', async (open) => {
+    const { ctx, page, shot } = await open({ viewport: { width: 1440, height: 900 } });
+    await shot('desktop-map'); await page.keyboard.press('/'); await page.keyboard.type('kurt');
+    await page.click('#panel a[href*="p="]'); await page.waitForSelector('#card:not([hidden])'); await shot('desktop-card');
+    await page.click('nav [data-v=goals]'); assert.ok(await page.isVisible('#map')); await shot('desktop-goals');
+    await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#card')); await noOverflow(page); await ctx.close();
+    for (const [n, w, h] of [['small', 320, 568], ['landscape', 844, 390]]) { const s = await open({ ...phone, viewport: { width: w, height: h } }); await s.page.goto(URL_ + '#/map?p=haircut-004'); await s.page.waitForSelector('#card:not([hidden])'); await noOverflow(s.page); await s.shot(n + '-card'); await s.page.goto(URL_ + '#/goals'); await noOverflow(s.page); await s.shot(n + '-goals'); await s.ctx.close(); }
+  }),
+];
+// One browser per queue: windows that share a browser stop drawing when covered.
+await Promise.all([0, 1, 2].map(async () => { const browser = await launch(); while (jobs.length) await jobs.shift()(browser); await browser.close(); }));
+await run('no errors in the console', () => assert.deepEqual([...new Set(errors)].filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e)), []));
+await server.close();
+process.exit(failed ? 1 : 0);

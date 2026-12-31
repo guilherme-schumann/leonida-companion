@@ -112,7 +112,7 @@ export function createMap(el: HTMLElement, onPick: (p: Place | null) => void) {
       let best = Infinity, dx = 0, dy = 0;
       for (const y of [0, -16, 16, -30, 30, -44, 44, -58, 58]) for (const x of big ? [0, -w * 0.45, w * 0.45, -w * 0.8, w * 0.8] : [0, -w * 0.4, w * 0.4]) {
         const over = (ax: number, ay: number, rx: number, ry: number) => Math.max(0, rx - Math.abs(ax - q.x - x)) * Math.max(0, ry - Math.abs(ay - q.y - y));
-        const cost = taken.reduce((s, o) => s + 9 * over(o.x, o.y, (o.w + w) / 2, 24), 0) + circles.reduce((s, c) => s + over(c.x, c.y, w / 2 + c.r, h + c.r), 0) + (Math.abs(x) + Math.abs(y)) * 0.4;
+        const cost = taken.reduce((s, o) => s + 9 * over(o.x, o.y, (o.w + w) / 2, 24), 0) + circles.reduce((s, c) => s + over(c.x, c.y, w / 2 + c.r, h + c.r), 0) + (Math.abs(x) + Math.abs(y)) * (big ? 5 : 1);
         if (cost < best) { best = cost; dx = x; dy = y; }
       }
       if (!big && best > 60) { labels.removeLayer(m); continue; }
@@ -192,8 +192,8 @@ export function select(p: Place | null, offset: [number, number] = [0, 0], move 
   marker = L.marker(at(p), { interactive: false, keyboard: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'drop', iconSize: [46, 58], iconAnchor: [23, 56],
     html: `<svg viewBox="0 0 46 58" style="--c:${c.color}"><path d="M23 56C17 45 4 36 4 22a19 19 0 0 1 38 0c0 14-13 23-19 34z"/><g transform="translate(11.500 10.500) scale(.96)">${icons[c.icon] ?? ''}</g></svg>` }) }).addTo(map);
   if (!move) return;
-  const z = Math.max(map.getZoom(), 6);
+  const z = Math.max(Math.round(map.getZoom()), 6);
   map.setView(map.unproject(map.project(at(p), z).add(offset), z), z, { animate: !still() });
 }
-export const zoom = (d: number) => map.setZoom(map.getZoom() + d);
+export const zoom = (d: number) => map.setZoom(Math.round(map.getZoom()) + d);
 export const resize = () => map?.invalidateSize({ pan: false });
