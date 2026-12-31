@@ -31,6 +31,20 @@ for (const g of goals) {
   const pins = open.places.filter((p) => g.categories.includes(p.c)).length;
   if (g.auto && pins !== g.total) bad(`goal ${g.id}: auto needs pins (${pins}) equal to total (${g.total})`);
 }
+const looks = await read('data/styles.json'), P = new Map(open.places.map((p) => [p.id, p.c]));
+unique(looks.map((l) => l.id), 'styles');
+for (const l of looks) {
+  const w = `style ${l.id}`;
+  if (!l.n?.trim()) bad(`${w}: no name`);
+  if (!['hair', 'haircolor', 'beard', 'beardcolor', 'makeup', 'nails'].includes(l.k) || !['jason', 'lucia', 'both'].includes(l.w)) bad(`${w}: bad kind or character`);
+  if (!/^[\w-]+\/#[\w-]+$/.test(l.at)) bad(`${w}: bad guide link`);
+  if (l.u && !['magazine', 'ultimate', 'pack', 'locked'].includes(l.u)) bad(`${w}: bad unlock`);
+  if (!l.s.length && l.u !== 'locked') bad(`${w}: no salon`);
+  for (const s of l.s) if (P.get(s) !== 'salon') bad(`${w}: ${s} is not a salon`);
+  if (l.m && !/^style/.test(P.get(l.m) ?? '')) bad(`${w}: ${l.m} is not a style magazine`);
+  for (const p of [l.price, l.long, l.short]) if (p !== undefined && !(Number.isInteger(p) && p > 0 && p < 1000)) bad(`${w}: strange price ${p}`);
+  for (const s of l.by) if (!S.has(s)) bad(`${w}: unknown source ${s}`);
+}
 const files = new Set(await readdir(new URL('content/wiki/', root)));
 for (const w of wiki) {
   texts(w.title, `wiki ${w.slug}`); texts(w.summary, `wiki ${w.slug}`);
@@ -41,4 +55,4 @@ for (const w of wiki) {
     else for (const m of (await readFile(new URL(`content/wiki/${w.slug}.${l}.md`, root), 'utf8')).matchAll(/#\/map\?c=([\w,]+)/g)) for (const c of m[1].split(',')) if (!C.has(c)) bad(`wiki ${w.slug}.${l}: link to unknown category ${c}`);
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`OK: ${open.places.length} imported and ${community.places.length} community places, ${cats.length} categories, ${goals.length} goals, ${trophies.length} trophies, ${wiki.length} wiki pages in ${LANGS.length} languages`);
+console.log(`OK: ${open.places.length} imported and ${community.places.length} community places, ${cats.length} categories, ${looks.length} looks, ${goals.length} goals, ${trophies.length} trophies, ${wiki.length} wiki pages in ${LANGS.length} languages`);

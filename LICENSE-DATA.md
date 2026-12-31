@@ -12,3 +12,5 @@ Suggested credit: "Leonida Companion by Guilherme Schumann and contributors, CC 
 | `src/icons.json` | [Lucide](https://lucide.dev) | ISC, with parts from Feather under MIT |
 
 This licence covers our work only. It gives no rights over Grand Theft Auto, its names, characters or map, which belong to Rockstar Games and Take-Two Interactive.
+
+`data/styles.json` gathers facts (names, prices, shops) read from the guides credited in the README. The licence covers our selection and arrangement. The pictures those guides show are theirs and are only linked.

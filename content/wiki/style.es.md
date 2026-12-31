@@ -34,6 +34,11 @@ Nuestro mapa tiene 67 tiendas de ropa, 17 zapaterías y 123 prendas repartidas p
 
 [Ver ropa y calzado](#/map?c=clothes,shoes,pickup)
 
-## La lista que falta
+## Todos los looks de los salones
 
-Otra guía cuenta 259 looks en los salones y 884 prendas. No existe una lista abierta con el nombre de cada uno. Marca las tiendas que ya completaste y, si apuntas un menú, envíanoslo: hoy es la contribución más útil para el proyecto.
+La [página Estilo](#/style) lista 398 looks por nombre, con precio y salón: 158 cortes, 74 colores de pelo, 43 barbas, 6 colores de barba, 63 maquillajes y 54 diseños de uñas. Cada uno enlaza a una guía con su imagen, o a una muestra de color cuando no conocemos foto.
+
+- **28 salen de revistas de estilo**: escanea la revista y luego compra el look.
+- **31 necesitan la Ultimate Edition**, la mayoría en Sara's Unisex Salon.
+
+Aún no comprobamos ninguno en el juego. La ropa y los tatuajes siguen sin lista aquí: si apuntas una, envíanosla.

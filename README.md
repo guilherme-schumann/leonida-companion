@@ -41,7 +41,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 - **Map**: 5,344 places in 59 categories, over the real coast and roads. Groups show how many are left.
 - **100% checklist**: the 35 requirements. The ones that match the map one to one count themselves.
 - **Trophies**: all 55. Story ones stay hidden until you ask.
-- **Style**: barbers, salons, clothes and style magazines for Jason and Lucia, plus a lookbook for your own captures. They stay on your device.
+- **Style**: 398 looks for Jason and Lucia with price, salon and how to unlock them: hair, colours, beards, make-up and nails. Filter by salon, tick what you have done, open a picture in one tap and keep your own captures on your device.
 - **Wiki**: 4 complete pages so far, linked to the map.
 - **One search** for all of it, and one progress you can export.
 - **Works offline** after the first visit, and can keep the screen on.
@@ -90,7 +90,7 @@ To open it on your phone, run `npm run build`, then `npx vite preview --host`, a
 You do not need to code. The most useful things right now:
 
 1. **Verify a pin** in the game.
-2. **Write down a salon or store menu**: name and price of each haircut, beard, make-up, nail or clothing item. We found no open list of these.
+2. **Write down a salon or store menu**: name and price of each haircut, beard, make-up, nail or clothing item. Our [list of looks](data/styles.json) comes from guides: the game menu settles it. Clothes and tattoos have no list yet.
 3. **Write or fix a wiki page**: neighbourhoods, wildlife, radio, brands, characters.
 4. **Fix a translation.**
 
@@ -100,7 +100,8 @@ You do not need to code. The most useful things right now:
 
 - [x] **0.1** Map, checklist, trophies, wiki and lookbook in three languages
 - [ ] **0.2 Platinum**: verify the pins of the 100% goals and trophies in the game
-- [ ] **0.3 Style**: open item lists for hair, beards, nails, make-up and clothes
+- [ ] **0.3 Style**: ~~open lists for hair, beards, nails and make-up~~ done; clothes and tattoos next
+- [ ] **Easter eggs**: a section with a step-by-step tutorial for each one, its place on the map and real captures
 - [ ] **0.4 Wiki**: districts, wildlife, characters, shops and their real-world references
 - [ ] **0.5** Move progress between phone and desktop by QR code
 - [ ] **1.0** Public website, all 100% categories verified
@@ -119,6 +120,12 @@ This project stands on work that others chose to share.
 
 - **[Open GTA 6 Map](https://github.com/fbritoferreira/gta6)** by fbritoferreira and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): places, coast, roads, surface and railways. We selected categories, converted coordinates, simplified and restyled the lines, and added confirmation levels.
 
+**Names, prices and salons of the looks.** Facts only: their pictures are linked, never copied.
+
+- [GTA 6 Guides](https://gta6guides.cc/clothing/): the list, and pictures of hair and beards
+- [HowToVideoGame](https://howtovideogame.com/gta-6-lucia-makeup/) and [GameMapa](https://gamemapa.com/en/gta-6/tools/style/): photos of make-up and nails
+- [Game World](https://shopgameworld.com/guides/gta-6-all-lucia-jason-hairstyles-salon-barbershop-locations/), [GAMINGbible](https://www.gamingbible.com/news/gta-6-hairstyle-beauty-options-guide-098503-20261125) and [gta6.house](https://gta6.house/guides/gta-6-lucia-makeup-nails-salons): second opinions
+
 **Used to compare or check facts.** Nothing was copied from these.
 
 - [GTA 6 Leonida Data](https://github.com/clientswebynite-blip/gta6-leonida-data) (GTA6Help), with [GTAVIMap](https://jeanropke.github.io/GTAVIMap/) by jeanropke: position checks
@@ -126,7 +133,6 @@ This project stands on work that others chose to share.
 - [Game Checklists](https://game-checklists.com/gta6/achievements-checklist/): trophy names and tiers
 - [GTA6Maps data](https://github.com/duanhesen/gta6-leonida-map-data): second source for the requirements
 - [The Click GG](https://www.theclick.gg/gta-6-hair-salon-locations/): salons and their services
-- [GameMapa](https://gamemapa.com/en/gta-6/tools/style/): totals of looks and clothes
 - [Wikipedia](https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI): release, setting and real-world counterparts
 
 **Software and design**: [Leaflet](https://leafletjs.com) (BSD-2-Clause), [Lucide](https://lucide.dev) icons (ISC), [Anybody](https://fontsource.org/fonts/anybody) and [Figtree](https://fontsource.org/fonts/figtree) fonts (OFL 1.1). The illustrations are original, drawn by [code in this repository](tools/make-art.mjs).

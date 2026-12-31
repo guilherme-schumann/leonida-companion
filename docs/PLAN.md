@@ -21,6 +21,7 @@ In:
 - Map with zoom, touch, filters, one search, "done" marks, next nearest item
 - 100% checklist (35) and trophies (55)
 - Four complete wiki pages linked to the map
+- Looks: 398 salon looks with price, salon, unlock and a link to a picture
 - Lookbook: your own captures of hair, beards, make-up, nails, clothes and tattoos
 - English, Brazilian Portuguese and Spanish
 - Progress on the device, export and import, offline use
@@ -60,7 +61,7 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 | No UI framework | Few screens; the app stays small and easy to join |
 | Open vectors with our own style | Players need the real coast and roads to find their way. No image of the game's map is used. See [BASEMAP.md](BASEMAP.md) |
 | Nearby pins become one circle | 1,500 dots on a phone are noise. A number says how much is left there |
-| Looks are the player's own captures, kept on the device | We know of no open set of images of every haircut, and copying one from a guide is not ours to do |
+| Looks are the player's own captures, kept on the device | We know of no open set of images of every haircut, and copying one from a guide is not ours to do. So each look links to the guide that shows it. A shared set needs permission from whoever took the pictures |
 | MIT for code, CC BY 4.0 for data and writing | Easy to reuse, and it matches the licence of the places we import |
 | Import a selection of an open dataset | Starting from zero would repeat public work. Credit is visible in the app |
 | Show the game's total, not the number of pins | 132 pins exist for 125 flamingos. The extra ones may be repeats or other spots. We have no evidence to delete them, so the app explains the difference |
@@ -72,7 +73,7 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 
 1. **0.1** (now): this version, local.
 2. **0.2, platinum**: verify in game the pins of the 100% goals and trophies; settle the extra pins.
-3. **0.3, style**: open item lists for hair, beard, nails, makeup and clothes; tattoo parlours.
+3. **0.3, style**: lists for hair, beard, nails and makeup are in. Next: clothes, tattoos and photos we may publish.
 4. **0.4, wiki**: districts, wildlife, characters, shops and their real-world references.
 5. **0.5**: move progress between phone and desktop by QR code.
 6. **1.0**: public domain, all 100% categories verified.

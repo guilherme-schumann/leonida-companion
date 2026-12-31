@@ -2,6 +2,7 @@ import type { Text } from './i18n';
 import categoriesJson from '../data/categories.json';
 import trophiesJson from '../data/trophies.json';
 import completionJson from '../data/completion.json';
+import stylesJson from '../data/styles.json';
 import sourcesJson from '../data/sources.json';
 import wikiJson from '../content/wiki/index.json';
 import placesUrl from '../data/places/openmap.json?url';
@@ -17,6 +18,10 @@ export interface Goal { id: string; section: string; required: number; total?: n
 export interface Source { id: string; title: string; url: string; license: string; accessed: string; use: 'imported' | 'comparison' | 'facts' }
 export interface WikiPage { slug: string; categories: string[]; sources: string[]; checked: string; title: Text; summary: Text }
 
+/** One look sold at the salons. `s` are salon pins, `m` the pin of its magazine, `at` its page in the guide with the photo, `by` the other guides that list it, `f` the guide that shows this makeup on a face. */
+export interface Style { id: string; k: string; w: 'jason' | 'lucia' | 'both'; n: string; at: string; by: string[]; s: string[]; price?: number; long?: number; short?: number; u?: 'magazine' | 'ultimate' | 'pack' | 'locked'; m?: string; f?: 'h' | 'g' }
+
+export const styles = stylesJson as unknown as Style[];
 export const categories = categoriesJson as unknown as Category[];
 export const trophies = trophiesJson as unknown as Trophy[];
 export const goals = completionJson as unknown as Goal[];

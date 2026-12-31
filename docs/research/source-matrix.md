@@ -1,6 +1,6 @@
 # Source matrix
 
-Rules are enforced in code: [`tools/fetcher.mjs`](../../tools/fetcher.mjs) reads the whole `robots.txt`, obeys groups for AI crawlers too, waits between requests, caches, and stops on a refusal.
+Rules are enforced in code: [`tools/fetcher.mjs`](../../tools/fetcher.mjs) reads the whole `robots.txt`, obeys groups for AI crawlers too, waits between requests, caches, and stops on a refusal. A person reads the terms of a site too: `robots.txt` alone does not settle it.
 
 ## Collected automatically
 
@@ -21,7 +21,9 @@ Both are files published on GitHub for reuse, pinned to a commit.
 | Game Checklists | robots allows these pages | Trophy names, tiers, scores |
 | GTA6Maps dataset | CC BY 4.0 | Second opinion on totals |
 | The Click GG | robots allows | Salon list and services |
-| GameMapa | Quote with link; **no automated bulk download** | Totals only |
+| GameMapa | Quote with link; **no automated bulk download** | Totals, and links to photos of make-up and nails |
+| [GTA 6 Guides](https://gta6guides.cc/clothing/) | robots invites assistants by name; no terms page found | List of looks: names, prices, salons, unlocks |
+| Game World, GAMINGbible, gta6.house, HowToVideoGame | robots allows; no ban on reading found in their terms | Second opinion on looks |
 | Wikipedia | CC BY-SA 4.0 | Setting, counties, inspirations |
 | Rockstar support | Read once | Fan content policy |
 
@@ -31,7 +33,9 @@ Both are files published on GitHub for reuse, pinned to a commit.
 | --- | --- |
 | gta.wiki | `robots.txt` disallows `api.php` for everyone and blocks ClaudeBot and Claude-SearchBot from the site. People are welcome to read it and contribute facts by hand |
 | MapGenie | Terms forbid scraping and building datasets |
-| Game8, ExploreGTA6, MeowDB, sidqol | Block AI crawlers |
+| gameta.gg, games.gg, maggta.com | Terms forbid automated access |
+| [deya420/gta6-map](https://github.com/deya420/gta6-map) | No licence; its looks and photos come from sites that do not allow it |
+| Game8, ExploreGTA6, MeowDB, sidqol, gtafits.com, Game Rant, KeenGamer, Dexerto | Block AI crawlers |
 | Fandom, Push Square | Answered 403 |
 | [vi-data](https://github.com/ragetools/vi-data) | Dump of game files, no licence |
 | Any map's tiles, screenshots, icons | Game art or someone else's work |

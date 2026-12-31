@@ -32,15 +32,37 @@ const test = (name, f) => (browser) => run(name, f, browser);
 const jobs = [
   test('style: a capture is saved, named, kept after a reload, deleted and restored', async (open) => {
     const { ctx, page, shot } = await open(phone);
-    await page.goto(URL_ + '#/style'); await page.waitForSelector('#lookbook .add'); await noOverflow(page); await shot('phone-style-empty');
+    await page.goto(URL_ + '#/style'); await page.waitForSelector('.menu'); await page.tap('[data-kind=clothes]'); await page.waitForSelector('#lookbook .add'); await noOverflow(page);
     const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 3840; c.height = 2160; const x = c.getContext('2d'); x.fillStyle = '#ff2e93'; x.fillRect(0, 0, 3840, 2160); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
     await page.setInputFiles('#lookbook input[type=file]', [{ name: 'capture.png', mimeType: 'image/png', buffer: png }]);
     await page.waitForSelector('.looks li'); await page.fill('.looks input', 'Test look'); await page.locator('.looks input').blur(); await page.waitForTimeout(200);
-    await page.reload(); await page.waitForSelector('.looks li'); assert.equal(await page.inputValue('.looks input'), 'Test look');
+    await page.reload(); await page.waitForSelector('.menu'); await page.tap('[data-kind=clothes]'); await page.waitForSelector('.looks li'); assert.equal(await page.inputValue('.looks input'), 'Test look');
     assert.equal(await page.evaluate(async () => { const i = document.querySelector('.looks img'); await i.decode(); return i.naturalWidth; }), 1400);
     await page.tap('[data-who=jason]'); await page.waitForSelector('.blank'); await page.tap('[data-who=lucia]'); await page.waitForSelector('.looks li');
     await page.tap('.looks [data-drop]'); await page.waitForSelector('.blank'); await page.tap('#toast button'); await page.waitForSelector('.looks li');
     await ctx.close();
+  }),
+  test('looks: find by name and salon, open the photo link, mark, keep a capture', async (open) => {
+    const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count();
+    await page.goto(URL_ + '#/style'); await page.waitForSelector('.menu'); await noOverflow(page); await shot('phone-style');
+    const list = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/styles.json', import.meta.url), 'utf8')), of = (k, w) => list.filter((l) => l.k === k && [w, 'both'].includes(l.w)).length;
+    for (const [w, kinds] of [['jason', ['hair', 'haircolor', 'beard', 'beardcolor']], ['lucia', ['nails', 'makeup', 'haircolor', 'hair']]]) { await page.tap(`[data-who=${w}]`); for (const k of kinds) { await page.tap(`[data-kind=${k}]`); assert.equal(await rows(), of(k, w), `${w} ${k}`); assert.match(await page.textContent(`[data-kind=${k}]`), new RegExp(`0/${of(k, w)}`)); await noOverflow(page); } }
+    await page.fill('#find', 'cecilia'); assert.equal(await rows(), 1); await page.fill('#find', 'zzz'); await page.tap('[data-clear]'); assert.equal(await rows(), of('hair', 'lucia'));
+    await page.selectOption('#salon', 'haircut-016'); assert.ok(await rows() < of('hair', 'lucia')); await page.selectOption('#salon', '');
+    await page.selectOption('#sort', 'price'); assert.match(await page.textContent('.menu > li'), /\$45/);
+    await page.goto(URL_ + '#/style?look=hair-lucia-90s-beachy-waves'); await page.waitForSelector('.look-more'); await noOverflow(page); await shot('phone-style-open');
+    assert.equal(await page.getAttribute('.look-more .primary', 'href'), 'https://gta6guides.cc/clothing/hairstyle/#90s-beachy-waves'); assert.match(await page.textContent('.look-more .chips'), /Barnacle Beauties/);
+    for (const [id, text, host] of [['nails-abstractsilver', /See nail photos.*See this pattern/s, 'gamemapa.com'], ['makeup-lucia-silver-cut', /See real photo.*See the colours/s, 'howtovideogame.com'], ['haircolor-ash-blonde', /See the colours/, 'gta6guides.cc']]) { await page.goto(URL_ + `#/style?look=${id}`); await page.waitForSelector(`[data-look="${id}"].on`); assert.match(await page.textContent('.look-more'), text); assert.ok((await page.getAttribute('.look-more .primary', 'href')).includes(host)); if (id === 'haircolor-ash-blonde') assert.doesNotMatch(await page.textContent('.look-more'), /photo/); }
+    await page.goto(URL_ + '#/style?look=hair-lucia-90s-beachy-waves'); await page.waitForSelector('[data-look="hair-lucia-90s-beachy-waves"].on');
+    const y = await page.evaluate(() => document.querySelector('#panel').scrollTop); await page.tap('.on [data-try]'); assert.equal(await page.getAttribute('.on [data-try]', 'aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => document.querySelector('#panel').scrollTop), y); assert.match(await page.textContent('[data-kind=hair]'), /1\/90/);
+    const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(0, 0, 300, 300); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+    await page.setInputFiles('.look-more input[type=file]', [{ name: 'c.png', mimeType: 'image/png', buffer: png }]); await page.waitForSelector('.on .pic img');
+    await page.reload(); await page.waitForSelector('.on .pic img'); assert.equal(await page.getAttribute('.on [data-try]', 'aria-pressed'), 'true');
+    await page.tap('[data-left]'); assert.equal(await rows(), 89);
+    await page.goto(URL_ + '#/goals'); assert.equal(await page.textContent('.hero strong'), '0');
+    await page.fill('#q', 'mutton chops'); await page.tap('#panel a[href*="look="]'); await page.waitForSelector('[data-look="beard-jason-mutton-chops"].on'); assert.equal(await page.getAttribute('[data-who=jason]', 'aria-current'), 'true');
+    await page.tap('.look-more a[href*="p="]'); await page.waitForSelector('#card:not([hidden])'); assert.match(await page.textContent('#card h2'), /Mutton Chops/); await ctx.close();
   }),
   test('phone: filter, open, mark, undo, survive a reload', async (open) => {
     const { ctx, page, shot } = await open(phone);

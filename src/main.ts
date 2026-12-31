@@ -1,12 +1,12 @@
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/figtree';
 import './style.css';
-import { GROUPS, byCategory, categories, category, goals, hundred, load, place, places, sources, trophies, wiki, wikiHtml, type Goal, type Place, type Trophy } from './data';
+import { GROUPS, byCategory, categories, category, goals, hundred, load, place, places, sources, styles, trophies, wiki, wikiHtml, type Goal, type Place, type Style, type Trophy } from './data';
 import { LANGS, lang, num, setLang, t, tx, type Key, type Lang } from './i18n';
 import { createMap, drawPins, repaintAll, resize, select, zoom } from './map';
 import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally } from './store';
 import { esc, fold, icon, toast } from './ui';
-import { lookbookView, mountLookbook } from './lookbook';
+import { draw, kindName, lookbookView, mountLookbook, openLook } from './lookbook';
 
 type View = 'map' | 'goals' | 'trophies' | 'style' | 'wiki' | 'more';
 const app = document.getElementById('app')!;
@@ -14,7 +14,7 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const desktop = matchMedia('(min-width: 900px)');
 let view: View = 'map', slug = '', current: Place | null = null;
 let cats = new Set((prefs.cats ?? hundred).filter((c) => category.has(c)));
-let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat'; ref: any }[] = [];
+let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look'; ref: any }[] = [];
 
 const shell = () => `
 <header>
@@ -177,6 +177,7 @@ function buildIndex() {
     ...categories.map((c) => ({ key: fold(`${tx(c.name)} ${c.name.en} ${c.also ? tx(c.also) : ''}`), kind: 'cat' as const, ref: c })),
     ...goals.map((g) => ({ key: fold(`${tx(g.name)} ${g.name.en}`), kind: 'goal' as const, ref: g })),
     ...trophies.map((x) => ({ key: fold(`${x.name} ${tx(x.how)}`), kind: 'trophy' as const, ref: x })),
+    ...styles.map((l) => ({ key: fold(`${l.n} ${l.w === 'both' ? 'Jason Lucia' : l.w} ${kindName(l.k)}`), kind: 'look' as const, ref: l })),
     ...places.map((p) => ({ key: fold(`${p.n} ${p.a ?? ''} ${tx(category.get(p.c)!.name)} ${category.get(p.c)!.name.en}`), kind: 'place' as const, ref: p })),
   ];
 }
@@ -191,6 +192,7 @@ function searchView(q: string) {
   return group('wiki', of('wiki', 5).map((w) => row(`#/wiki/${w.slug}`, tx(w.title), tx(w.summary))))
     + group('categories', of('cat', 8).map((c) => row(`#/map?c=${c.id}`, tx(c.name), tallyText(c.id))))
     + group('hundred', of('goal', 6).map((g) => row(`#/goals?at=${g.id}`, tx(g.name), `${t('need')} ${money(g, g.required)}`)))
+    + group('style', (of('look', 999) as Style[]).sort((a, b) => a.n.length - b.n.length).slice(0, 12).map((l) => row(`#/style?look=${l.id}`, l.n, `${kindName(l.k)} · ${l.w === 'both' ? 'Jason, Lucia' : l.w === 'jason' ? 'Jason' : 'Lucia'}`)))
     + group('trophies', of('trophy', 6).map((x) => row('#/trophies', x.name, tx(x.how))))
     + group('places', pl.map((p) => row(`#/map?p=${encodeURIComponent(p.id)}`, p.n, `${tx(category.get(p.c)!.name)}${p.a ? ` · ${p.a}` : ''}`)))
     || `<p class="empty">${t('noResults')}</p>`;
@@ -220,6 +222,7 @@ function route() {
   clearSearch(); openFilters(false);
   const c = params.get('c')?.split(',').filter((x) => category.has(x));
   if (c?.length) { closeCard(); setCats(c); }
+  if (view === 'style') openLook(params.get('look'));
   render();
   resize();
   const p = place.get(params.get('p') ?? '');
@@ -315,6 +318,7 @@ onChange(() => {
   repaintAll();
   if (current) $('#card').innerHTML = cardView(current);
   if (view === 'map' && !query()) for (const s of document.querySelectorAll<HTMLElement>('[data-n]')) s.textContent = tallyText(s.dataset.n!);
+  else if (view === 'style' && !query()) draw();
   else {
     // Keep keyboard focus on the control that was just used.
     const a = document.activeElement as HTMLElement | null, g = a?.closest<HTMLElement>('[data-goal]')?.dataset.goal;

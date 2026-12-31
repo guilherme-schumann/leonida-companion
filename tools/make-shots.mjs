@@ -8,8 +8,9 @@ let browser; for (const channel of ['chrome', 'msedge']) try { browser ??= await
 const trophies = JSON.parse(await readFile(new URL('data/trophies.json', root), 'utf8')).filter((t) => !t.story && t.tier !== 'platinum').slice(0, 7);
 const places = JSON.parse(await readFile(new URL('data/places/openmap.json', root), 'utf8')).places;
 const some = (c, n) => places.filter((p) => p.c === c).slice(0, n);
+const looks = JSON.parse(await readFile(new URL('data/styles.json', root), 'utf8')).filter((l) => l.w === 'lucia').filter((_, i) => i % 6 === 1).map((l) => ({ id: `look:${l.id}` }));
 // An example run in progress, so the pictures show what the app looks like in use.
-const done = Object.fromEntries([...trophies, ...some('bank', 9), ...some('stuntjump', 31), ...some('salon', 5), ...some('flamingo', 40)].map((x) => [x.id, 1]));
+const done = Object.fromEntries([...trophies, ...some('bank', 9), ...some('stuntjump', 31), ...some('salon', 5), ...some('flamingo', 40), ...looks].map((x) => [x.id, 1]));
 async function open(options) {
   const ctx = await browser.newContext({ locale: 'en-US', serviceWorkers: 'block', reducedMotion: 'reduce', ...options }), page = await ctx.newPage();
   await page.addInitScript((d) => localStorage.setItem('leonida.progress', JSON.stringify({ v: 1, done: d, counts: { story: 1 } })), done);

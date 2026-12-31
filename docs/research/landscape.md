@@ -36,7 +36,7 @@ The field is **crowded**. Six weeks after launch there are dozens of maps, and s
 ## Where this project can be useful
 
 1. **One companion for the couch.** Map, 100% checklist, 55 trophies and wiki share one progress and one search, sized for a thumb while a controller is in the other hand.
-2. **Style as a first-class goal.** Barbers, salons, clothes and style magazines for Jason and Lucia. The open item list does not exist yet: this is the best place for contributions.
+2. **Style as a first-class goal.** Barbers, salons, clothes and style magazines for Jason and Lucia. We found no open item list, so we built one for the salons: [`data/styles.json`](../../data/styles.json).
 3. **Honest data.** Each pin says where it comes from and how far it was checked. Totals that do not add up are shown, not hidden.
 4. **Portuguese and Spanish from day one**, including the wiki, not only the buttons.
 

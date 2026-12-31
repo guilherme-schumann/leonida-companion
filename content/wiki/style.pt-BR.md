@@ -34,6 +34,11 @@ Nosso mapa tem 67 lojas de roupas, 17 de calçados e 123 peças espalhadas pelo 
 
 [Ver roupas e calçados](#/map?c=clothes,shoes,pickup)
 
-## A lista que ainda falta
+## Todos os visuais dos salões
 
-Outro guia conta 259 visuais nos salões e 884 peças de roupa. Não existe uma lista aberta com o nome de cada um. Marque as lojas que você já completou e, se anotar um menu, envie para nós: hoje, essa é a contribuição mais útil para o projeto.
+A [página Estilo](#/style) lista 398 visuais pelo nome, com preço e salão: 158 cortes, 74 cores de cabelo, 43 barbas, 6 cores de barba, 63 maquiagens e 54 desenhos de unha. Cada um tem link para um guia com a imagem, ou para uma amostra de cor quando não conhecemos foto.
+
+- **28 vêm de revistas de estilo**: escaneie a revista e depois compre o visual.
+- **31 precisam da Ultimate Edition**, a maioria no Sara's Unisex Salon.
+
+Ainda não conferimos nenhum no jogo. Roupas e tatuagens seguem sem lista aqui: se você anotar uma, envie para nós.
