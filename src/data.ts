@@ -22,7 +22,7 @@ export const goals = completionJson as unknown as Goal[];
 export const sources = sourcesJson as unknown as Source[];
 export const wiki = wikiJson as unknown as WikiPage[];
 export const icons = iconsJson as Record<string, string>;
-export const GROUPS = ['collect', 'activity', 'crime', 'style', 'vehicle', 'world'] as const;
+export const GROUPS = ['style', 'collect', 'activity', 'crime', 'vehicle', 'world'] as const;
 export const category = new Map(categories.map((c) => [c.id, c]));
 /** Categories that at least one 100% goal points to. */
 export const hundred = [...new Set(goals.flatMap((g) => g.categories))].filter((c) => c !== 'sidequest' && c !== 'hunting' && c !== 'gunstore');

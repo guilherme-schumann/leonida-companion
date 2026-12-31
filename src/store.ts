@@ -1,4 +1,4 @@
-import { byCategory, goals, type Goal } from './data';
+import { byCategory, goals, type Category, type Goal } from './data';
 import { detectLang, type Lang } from './i18n';
 
 const KEY = 'leonida.progress', PREFS = 'leonida.prefs';
@@ -27,6 +27,11 @@ export const isDone = (id: string) => id in data.done;
 export function setDone(id: string, on: boolean) { if (on) data.done[id] = Date.now(); else delete data.done[id]; commit(); }
 export function setCount(id: string, n: number) { if (n > 0) data.counts[id] = Math.min(Math.floor(n), 99999999); else delete data.counts[id]; commit(); }
 export const doneIn = (cat: string) => (byCategory.get(cat) ?? []).reduce((a, p) => a + (isDone(p.id) ? 1 : 0), 0);
+/** What to show for a category: the game's own total when we know it, not the number of pins. */
+export function tally(c: Category) {
+  const pins = byCategory.get(c.id)?.length ?? 0, total = c.total ?? pins;
+  return { done: Math.min(doneIn(c.id), total), total, extra: Math.max(0, pins - total), missing: Math.max(0, total - pins) };
+}
 export const countOf = (g: Goal) => g.auto ? g.categories.reduce((a, c) => a + doneIn(c), 0) : data.counts[g.id] ?? 0;
 export const goalsMet = () => goals.filter((g) => countOf(g) >= g.required).length;
 export const exportJson = () => JSON.stringify({ app: 'leonida-companion', exported: new Date().toISOString(), ...data }, null, 1);

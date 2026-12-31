@@ -14,12 +14,17 @@
 
 It started with being torn between two things: building with AI and playing the game. And with a gap: no single place to look things up, a wiki for everything about it. So the goal is to understand Leonida down to its small details, and to reach 100% and the platinum along the way.
 
-There are already good maps out there, and [we list them](docs/research/landscape.md). This one focuses on what we found missing:
+There are already good maps out there, and [we list them](docs/research/landscape.md). This is its own project, with three priorities:
 
-- **Map, 100% list, trophies and wiki in one place**, with one search and one progress.
+1. **Platinum.** The 55 trophies and the 35 goals of the 100% list, with progress.
+2. **Style.** Clothes, hair, beard, nails and makeup for Jason and Lucia. The game does not count them towards the 100%; we do it because it is fun.
+3. **Wiki.** Leonida explained, with every page linked to the map.
+
+Everything else on the map is a supporting layer. It also aims to be:
+
+- **One place**, with one search and one progress.
 - **Made for a thumb.** Big "done" button, next nearest item, option to keep the screen on, works offline.
-- **Style counts.** Barbers, salons, clothes and style magazines for Jason and Lucia.
-- **Honest data.** Every pin says how far it was checked. When totals do not match, we show it.
+- **Honest data.** Every pin says how far it was checked. Progress uses the game's own totals, and extra pins are explained, not hidden.
 - **English, Portuguese and Spanish**, including the wiki.
 
 ## What is in it today

@@ -118,6 +118,34 @@ const jobs = [
     await ctx.setOffline(true); await page.reload(); await page.waitForSelector('.leaflet-tile-loaded');
     await page.goto(URL_ + '#/wiki/style'); await page.waitForSelector('.prose h2'); await ctx.close();
   }),
+  test('totals: the game counts, extra pins are explained and never inflate the 100%', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await page.tap('#filters');
+    for (const [c, n] of [['card', 480], ['waink', 108], ['flamingo', 125], ['stylejason', 13], ['bank', 22]]) assert.equal(await page.textContent(`[data-n=${c}]`), `0/${n}`);
+    assert.match(await page.textContent('[data-cat=flamingo]'), /7 more pins than the game counts/); assert.match(await page.textContent('[data-cat=stylejason]'), /1 not located yet/);
+    assert.doesNotMatch(await page.textContent('[data-cat=bank]'), /more pins|not located/); await noOverflow(page); await shot('phone-totals');
+    // Mark every flamingo pin, repeats included.
+    const all = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/places/openmap.json', import.meta.url), 'utf8')).places.filter((p) => p.c === 'flamingo');
+    assert.equal(all.length, 132);
+    await page.goto(URL_ + '#/more');
+    await page.setInputFiles('#import', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ v: 1, done: Object.fromEntries(all.map((p) => [p.id, 1])), counts: {} })) });
+    await page.waitForFunction(() => /Progress added/.test(document.querySelector('#toast').textContent));
+    await page.goto(URL_ + '#/goals'); assert.equal(await page.textContent('.hero strong'), '0'); assert.equal(await page.inputValue('[data-goal=flamingo] input'), '0');
+    await page.goto(URL_ + '#/map'); await page.tap('#filters'); assert.equal(await page.textContent('[data-n=flamingo]'), '125/125'); await ctx.close();
+  }),
+  test('desktop: offline from the first visit', async (open) => {
+    const { ctx, page } = await open({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'allow' });
+    await page.goto(URL_ + '#/more'); await page.waitForFunction(() => /Ready/.test(document.querySelector('#offline').textContent));
+    await ctx.setOffline(true); await page.reload(); await page.waitForSelector('.leaflet-tile-loaded');
+    await page.goto(URL_ + '#/map?p=bank-001'); await page.waitForSelector('#card:not([hidden])'); await ctx.close();
+  }),
+  test('offline: a failed first try is retried', async (open) => {
+    const { ctx, page } = await open({ ...phone, serviceWorkers: 'allow' });
+    await page.evaluate(() => { const r = navigator.serviceWorker; localStorage.setItem('x', '1'); return r.ready; });
+    await page.addInitScript(() => { const real = ServiceWorkerContainer.prototype.register; let n = 0; ServiceWorkerContainer.prototype.register = function (...a) { return n++ ? real.apply(this, a) : Promise.reject(new TypeError('simulated')); }; });
+    await page.reload(); await page.goto(URL_ + '#/more'); assert.match(await page.textContent('#offline'), /Saving/);
+    await page.waitForFunction(() => /Ready/.test(document.querySelector('#offline').textContent), null, { timeout: 9000 }); await ctx.close();
+  }),
   test('desktop: panel beside the map, keyboard search, small phone and landscape', async (open) => {
     const { ctx, page, shot } = await open({ viewport: { width: 1440, height: 900 } });
     await shot('desktop-map'); await page.keyboard.press('/'); await page.keyboard.type('kurt');
@@ -128,7 +156,7 @@ const jobs = [
   }),
 ];
 // One browser per queue: windows that share a browser stop drawing when covered.
-await Promise.all([0, 1, 2].map(async () => { const browser = await launch(); while (jobs.length) await jobs.shift()(browser); await browser.close(); }));
+await Promise.all([0, 1, 2, 3].map(async () => { const browser = await launch(); while (jobs.length) await jobs.shift()(browser); await browser.close(); }));
 await run('no errors in the console', () => assert.deepEqual([...new Set(errors)].filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e)), []));
 await server.close();
 process.exit(failed ? 1 : 0);
