@@ -22,6 +22,7 @@ In:
 - 100% checklist (35) and trophies (55)
 - Four complete wiki pages linked to the map
 - Looks: 453 salon looks and 737 tattoos with price, shop, unlock and video of the menu
+- Clothes: 1,701 models on sale in 3,759 colours, with price, store and a tour of the store
 - Lookbook: your own captures of hair, beards, make-up, nails, clothes and tattoos
 - English, Brazilian Portuguese and Spanish
 - Progress on the device, export and import, offline use
@@ -73,7 +74,7 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 
 1. **0.1** (now): this version, local.
 2. **0.2, platinum**: verify in game the pins of the 100% goals and trophies; settle the extra pins.
-3. **0.3, style**: lists for hair, beard, nails and makeup are in. The app already shows photos of the looks when we have them: `npm run photos` adds our own captures. Images of other people only enter with an open licence or written permission. Tattoos are in too. Next: piercings, grillz and clothes.
+3. **0.3, style**: lists for hair, beard, nails and makeup are in. The app already shows photos of the looks when we have them: `npm run photos` adds our own captures. Images of other people only enter with an open licence or written permission. Tattoos, piercings, grillz and the clothes on sale are in too. Next: clothes that are found or earned.
 4. **0.4, wiki**: districts, wildlife, characters, shops and their real-world references.
 5. **0.5**: move progress between phone and desktop by QR code.
 6. **1.0**: public domain, all 100% categories verified.

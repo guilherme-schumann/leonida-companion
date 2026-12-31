@@ -49,6 +49,10 @@ for (const l of looks) {
   for (const p of [l.price, l.long, l.short]) if (p !== undefined && !(Number.isInteger(p) && p > 0 && p < (ink ? 20000 : 1000))) bad(`${w}: strange price ${p}`);
   for (const s of l.by) if (!S.has(s)) bad(`${w}: unknown source ${s}`);
 }
+const wear = await read('data/clothes.json'), KINDS = ['top', 'jacket', 'bottom', 'onepiece', 'shoes', 'headwear', 'eyewear', 'mask', 'jewelry', 'swim', 'underwear', 'piercing', 'other'];
+unique(wear.items.map((i) => i.id), 'clothes');
+for (const s of wear.shops) { for (const p of s.pins) if (!P.has(p)) bad(`shop ${s.n}: unknown pin ${p}`); for (const v of Object.values(s.film ?? {})) if (!/^[\w-]{11}$/.test(v)) bad(`shop ${s.n}: bad video`); }
+for (const i of wear.items) if (!i.n?.trim() || !KINDS.includes(i.z) || !['jason', 'lucia', 'both'].includes(i.w) || !(Number.isInteger(i.p) && i.p > 0) || !i.s.length || i.s.some((s) => !wear.shops[s])) bad(`clothes ${i.id}: bad entry`);
 const eggs = await read('data/eggs.json');
 unique(eggs.map((e) => e.id), 'eggs');
 for (const e of eggs) {
@@ -62,7 +66,7 @@ for (const e of eggs) {
   e.steps.forEach((s, i) => { texts(s.t, `${w} step ${i + 1}`); for (const p of s.p ?? []) if (!P.has(p)) bad(`${w}: unknown pin ${p}`); });
 }
 // A photo needs an author and a right to be here: ours, permitted in writing, or openly licensed.
-const photos = await read('data/photos.json'), lookIds = new Set(looks.map((l) => l.id)), stored = await readdir(new URL('public/looks/', root)).catch(() => []);
+const photos = await read('data/photos.json'), lookIds = new Set([...looks, ...wear.items].map((l) => l.id)), stored = await readdir(new URL('public/looks/', root)).catch(() => []);
 for (const [id, p] of Object.entries(photos)) {
   if (!lookIds.has(id)) bad(`photo ${id}: unknown look`);
   if (!stored.includes(`${id}.webp`)) bad(`photo ${id}: file missing`);
@@ -80,4 +84,4 @@ for (const w of wiki) {
     else for (const m of (await readFile(new URL(`content/wiki/${w.slug}.${l}.md`, root), 'utf8')).matchAll(/#\/map\?c=([\w,]+)/g)) for (const c of m[1].split(',')) if (!C.has(c)) bad(`wiki ${w.slug}.${l}: link to unknown category ${c}`);
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`OK: ${open.places.length} imported and ${community.places.length} community places, ${cats.length} categories, ${looks.length} looks, ${Object.keys(photos).length} photos, ${eggs.length} easter eggs, ${goals.length} goals, ${trophies.length} trophies, ${wiki.length} wiki pages in ${LANGS.length} languages`);
+console.log(`OK: ${open.places.length} imported and ${community.places.length} community places, ${cats.length} categories, ${looks.length} looks, ${wear.items.length} clothes, ${Object.keys(photos).length} photos, ${eggs.length} easter eggs, ${goals.length} goals, ${trophies.length} trophies, ${wiki.length} wiki pages in ${LANGS.length} languages`);

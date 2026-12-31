@@ -32,11 +32,11 @@ const test = (name, f) => (browser) => run(name, f, browser);
 const jobs = [
   test('style: a capture is saved, named, kept after a reload, deleted and restored', async (open) => {
     const { ctx, page, shot } = await open(phone);
-    await page.goto(URL_ + '#/style'); await page.waitForSelector('.menu'); await page.tap('[data-kind=clothes]'); await page.waitForSelector('#lookbook .add'); await noOverflow(page);
+    await page.goto(URL_ + '#/style'); await page.waitForSelector('.menu'); await page.tap('[data-kind=outfit]'); await page.waitForSelector('#lookbook .add'); await noOverflow(page);
     const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 3840; c.height = 2160; const x = c.getContext('2d'); x.fillStyle = '#ff2e93'; x.fillRect(0, 0, 3840, 2160); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
     await page.setInputFiles('#lookbook input[type=file]', [{ name: 'capture.png', mimeType: 'image/png', buffer: png }]);
     await page.waitForSelector('.looks li'); await page.fill('.looks input', 'Test look'); await page.locator('.looks input').blur(); await page.waitForTimeout(200);
-    await page.reload(); await page.waitForSelector('.menu'); await page.tap('[data-kind=clothes]'); await page.waitForSelector('.looks li'); assert.equal(await page.inputValue('.looks input'), 'Test look');
+    await page.reload(); await page.waitForSelector('.menu'); await page.tap('[data-kind=outfit]'); await page.waitForSelector('.looks li'); assert.equal(await page.inputValue('.looks input'), 'Test look');
     assert.equal(await page.evaluate(async () => { const i = document.querySelector('.looks img'); await i.decode(); return i.naturalWidth; }), 1400);
     await page.tap('[data-who=jason]'); await page.waitForSelector('.blank'); await page.tap('[data-who=lucia]'); await page.waitForSelector('.looks li');
     await page.tap('.looks [data-drop]'); await page.waitForSelector('.blank'); await page.tap('#toast button'); await page.waitForSelector('.looks li');
@@ -69,13 +69,30 @@ const jobs = [
     await page.fill('#q', 'mutton chops'); await page.tap('#panel a[href*="look="]'); await page.waitForSelector('[data-look="beard-jason-mutton-chops"].on'); assert.equal(await page.getAttribute('[data-who=jason]', 'aria-current'), 'true');
     await page.tap('.look-more a[href*="p="]'); await page.waitForSelector('#card:not([hidden])'); assert.match(await page.textContent('#card h2'), /Mutton Chops/); await ctx.close();
   }),
+  test('clothes: types, stores, colours, film of each character, map and deep link', async (open) => {
+    const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count();
+    await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));
+    const { shops, items } = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/clothes.json', import.meta.url), 'utf8')), of = (w, f = () => true) => items.filter((l) => [w, 'both'].includes(l.w) && f(l)).length;
+    await page.goto(URL_ + '#/style');
+    for (const w of ['jason', 'lucia']) {
+      await page.waitForSelector('.menu'); await page.tap(`[data-who=${w}]`); await page.waitForFunction((n) => document.querySelector('[data-kind=clothes] small')?.textContent === `0/${n}`, of(w)); await page.tap('[data-kind=clothes]');
+      assert.equal(await rows(), 120); await page.locator('[data-more]').scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await page.tap('[data-more]'); await page.waitForFunction(() => document.querySelectorAll('.menu > li').length === 360); await noOverflow(page);
+      const slinger = shops.findIndex((s) => s.n === 'Slinger'); await page.selectOption('#salon', `shop-${slinger}`); await page.selectOption('#part', 'shoes'); assert.equal(await rows(), Math.min(120, of(w, (l) => l.z === 'shoes' && l.s.includes(slinger))));
+      await page.tap('.salon-film [data-watch]'); assert.ok((await page.getAttribute('#film iframe', 'src')).includes(shops[slinger].film[w])); await page.tap('#film [data-stop]'); await page.selectOption('#salon', ''); await page.selectOption('#part', '');
+    }
+    const one = items.find((i) => i.w === 'jason' && i.c?.length > 2 && shops[i.s[0]].film?.jason && shops[i.s[0]].pins.length); await page.goto(`${URL_}#/style?look=${one.id}`); await page.reload(); await page.waitForSelector(`[data-look="${one.id}"].on`);
+    assert.ok((await page.textContent('.look-more')).includes(one.c[0])); await noOverflow(page); await page.tap('.on .tick'); assert.equal(await page.getAttribute('.on .tick', 'aria-pressed'), 'true'); await shot('phone-clothes');
+    await page.tap('.look-more [data-watch]'); assert.ok((await page.getAttribute('#film iframe', 'src')).includes(shops[one.s[0]].film.jason)); await page.tap('#film [data-stop]');
+    await page.tap('.look-more .chips a'); await page.waitForSelector('#card:not([hidden])');
+    const off = items.find((i) => i.s.every((s) => !shops[s].pins.length && !shops[s].film)); await page.goto(`${URL_}#/style?look=${off.id}`); await page.waitForSelector(`[data-look="${off.id}"].on`); assert.match(await page.textContent('.look-more'), /not on our map yet/); await noOverflow(page); await ctx.close();
+  }),
   test('tattoos: every design, filters, film of each character, unlocks and the checkbox', async (open) => {
     const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count();
     await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));
     const list = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/tattoos.json', import.meta.url), 'utf8')), of = (w, f = () => true) => list.filter((l) => [w, 'both'].includes(l.w) && f(l)).length;
     await page.goto(URL_ + '#/style'); await page.waitForSelector('.menu');
     for (const w of ['jason', 'lucia']) {
-      await page.tap(`[data-who=${w}]`); await page.tap('[data-kind=tattoo]'); assert.equal(await rows(), of(w)); await noOverflow(page);
+      await page.tap(`[data-who=${w}]`); await page.tap('[data-kind=tattoo]'); assert.equal(await rows(), 120); assert.equal(await page.textContent('[data-kind=tattoo] small'), `0/${of(w)}`); await noOverflow(page);
       await page.selectOption('#part', 'back'); assert.equal(await rows(), of(w, (l) => l.z === 'back')); await page.selectOption('#salon', 'tattoo-004'); assert.equal(await rows(), of(w, (l) => l.z === 'back' && l.s.includes('tattoo-004')));
       await page.tap('.salon-film [data-watch]'); assert.match(await page.getAttribute('#film iframe', 'src'), w === 'jason' ? /-7LEnUihniM\?start=392&/ : /3NHv3ohDn6w\?start=546&/); await page.tap('#film [data-stop]');
       await page.selectOption('#part', ''); await page.selectOption('#salon', '');
