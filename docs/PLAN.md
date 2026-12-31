@@ -21,7 +21,7 @@ In:
 - Map with zoom, touch, filters, one search, "done" marks, next nearest item
 - 100% checklist (35) and trophies (55)
 - Four complete wiki pages linked to the map
-- Looks: 453 salon looks with price, salon, unlock, video of the salon menu and photo links
+- Looks: 453 salon looks with price, salon, unlock and video of the salon menu
 - Lookbook: your own captures of hair, beards, make-up, nails, clothes and tattoos
 - English, Brazilian Portuguese and Spanish
 - Progress on the device, export and import, offline use
@@ -61,7 +61,7 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 | No UI framework | Few screens; the app stays small and easy to join |
 | Open vectors with our own style | Players need the real coast and roads to find their way. No image of the game's map is used. See [BASEMAP.md](BASEMAP.md) |
 | Nearby pins become one circle | 1,500 dots on a phone are noise. A number says how much is left there |
-| Looks are the player's own captures, kept on the device | We know of no open set of images of every haircut, and copying one from a guide is not ours to do. So each look links to the guide that shows it. A shared set needs permission from whoever took the pictures |
+| Looks are the player's own captures, kept on the device | We know of no open set of images of every haircut, and copying one from a guide is not ours to do. So each look plays a video of its salon, in the official player. A shared set needs permission from whoever took the pictures |
 | MIT for code, CC BY 4.0 for data and writing | Easy to reuse, and it matches the licence of the places we import |
 | Import a selection of an open dataset | Starting from zero would repeat public work. Credit is visible in the app |
 | Show the game's total, not the number of pins | 132 pins exist for 125 flamingos. The extra ones may be repeats or other spots. We have no evidence to delete them, so the app explains the difference |

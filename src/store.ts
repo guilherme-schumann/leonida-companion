@@ -3,7 +3,7 @@ import { detectLang, type Lang } from './i18n';
 
 const KEY = 'leonida.progress', PREFS = 'leonida.prefs';
 interface Progress { v: 1; done: Record<string, number>; counts: Record<string, number> }
-interface Prefs { lang: Lang; cats: string[] | null; hideDone: boolean; awake: boolean; spoilers: boolean }
+interface Prefs { /** Second of the film where the player found each look. */ scenes?: Record<string, number>; lang: Lang; cats: string[] | null; hideDone: boolean; awake: boolean; spoilers: boolean }
 
 const bus = new EventTarget();
 export const onChange = (f: () => void) => bus.addEventListener('change', f);
