@@ -145,3 +145,9 @@ p + .sift { margin-top: 16px; }
 .cover + .sift { margin-top: 0; } #shops .row { gap: 4px 14px; }
 @media (max-width: 899px) { .strip { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 4px 16px 10px; scrollbar-width: none; } .strip > * { flex: none; } }
 .qr { width: min(100%, 420px, 58vh); scroll-margin: 16px; margin: 12px 0; border-radius: 14px; overflow: hidden; background: #fff; } .qr svg { display: block; width: 100%; height: auto; }
+.shot { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--deep) center / cover; }
+.garage { grid-template-columns: 1fr 1fr; gap: 12px; } .garage a { position: relative; height: 100%; } .garage img.shot { height: auto; } .garage .met a { border-color: var(--ok); }
+.tag { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9px; background: #0b0b10d9; font-style: normal; font-size: .78rem; font-weight: 600; } .tag .i { width: 14px; height: 14px; color: var(--ok); }
+.scene { position: relative; display: block; width: 100%; padding: 0; margin: 8px 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); } .scene > .i { position: absolute; right: 10px; bottom: 10px; width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: var(--sunset); color: var(--deep); }
+.scene.big { margin: 12px 0 16px; } .scene.big span { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: var(--sunset); color: var(--deep); font-weight: 700; }
+.mini { flex: none; width: 96px; align-self: center; overflow: hidden; border-radius: 10px; }

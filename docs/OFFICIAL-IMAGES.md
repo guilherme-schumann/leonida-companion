@@ -34,6 +34,13 @@ Rules we follow: no profit, no ads, no spoilers, no official logo, and no licenc
 | `public/official/card-safehouse.webp` | Leonida_Keys_03 |
 | `public/official/card-easteregg.webp` | Grassrivers_08 |
 | `public/official/card-bank.webp` | Jason_and_Lucia_15 |
+| `public/official/set-luxe.webp` | Jason_and_Lucia_20 |
+| `public/official/set-mud.webp` | Ambrosia_06 |
+| `public/official/set-dirt.webp` | Mount_Kalaga_National_Park_01 |
+| `public/official/set-chopper.webp` | Ambrosia_01 |
+| `public/official/set-swamp.webp` | Grassrivers_03 |
+| `public/official/set-scooter.webp` | Leonida_Keys_02 |
+| `public/official/set-police.webp` | Jason_and_Lucia_09 |
 | `public/official/who-jason.webp` | Jason_Duval_02 |
 | `public/official/who-lucia.webp` | Lucia_Caminos_03 |
 | `public/official/who-cal.webp` | Cal_Hampton_01 |

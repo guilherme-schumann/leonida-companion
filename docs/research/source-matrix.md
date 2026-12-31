@@ -17,6 +17,7 @@ Both are files published on GitHub for reuse, pinned to a commit.
 
 | Source | Terms seen | Used for |
 | --- | --- | --- |
+| [The Click GG](https://www.theclick.gg/gta-6-standout-vehicles-locations/) and [Grand Theft Finder](https://grandtheftfinder.com/guides), vehicles | All rights reserved. Their robots.txt allows us | Facts only: names, collections, areas and how to get a vehicle, in our own words. No text, map or picture copied |
 | PowerPyx | robots allows all; no terms page found | Trophy and 100% numbers |
 | Game Checklists | robots allows these pages | Trophy names, tiers, scores |
 | GTA6Maps dataset | CC BY 4.0 | Second opinion on totals |

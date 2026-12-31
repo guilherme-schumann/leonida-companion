@@ -147,6 +147,30 @@ const jobs = [
     await open1((l) => l.w === 'lucia' && l.s.length === 1); await page.tap('.on .tick'); assert.equal(await page.getAttribute('.on .tick', 'aria-pressed'), 'true'); assert.equal(await page.locator('.tick.draw').count(), 1); await page.waitForTimeout(600); await shot('phone-tattoos');
     await page.tap('.look-more .chips a'); await page.waitForSelector('#card:not([hidden])'); assert.match(await page.textContent('#card'), /Tattoo parlors/); await ctx.close();
   }),
+  test('vehicles: guides with real frames, steps, collections, search, pins and languages', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));
+    if (!SHOTS) await ctx.route(/ytimg/, (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"/>' }));
+    const guides = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/car-guides.json', import.meta.url), 'utf8'));
+    await page.goto(URL_ + '#/wiki'); await page.tap('.covers a[href="#/wiki/vehicles"]'); await page.waitForSelector('.garage li'); assert.equal(await page.locator('.garage > li').count(), guides.length); await noOverflow(page); await shot('phone-cars');
+    for (const l of ['en', 'pt-BR', 'es']) {
+      await page.goto(URL_ + '#/more'); await page.waitForSelector('[data-lang]'); await page.tap(`[data-lang="${l}"]`);
+      for (const g of guides) { await page.goto(`${URL_}#/wiki/vehicles/${g.id}`); await page.waitForFunction((n) => document.querySelector('#panel h1')?.textContent === n, g.n[l]); assert.equal(await page.locator('.steps > li').count(), g.steps.length); await noOverflow(page); }
+    }
+    await page.goto(URL_ + '#/more'); await page.tap('[data-lang="en"]');
+    await page.goto(URL_ + '#/wiki/vehicles/smokescreen'); await page.waitForSelector('.scene.big'); await shot('phone-car-guide');
+    await page.tap('.scene.big'); await page.waitForSelector('#film iframe'); assert.match(await page.getAttribute('#film iframe', 'src'), /ePGZIMyvxkQ/);
+    await page.tap('[data-stop]'); await page.tap('[data-car-step="smokescreen:0"]'); await page.waitForSelector('.steps .met');
+    await page.goto(URL_ + '#/wiki/vehicles/randy'); await page.waitForSelector('.scene'); await page.locator('.steps .scene').first().scrollIntoViewIfNeeded(); await shot('phone-car-steps'); await page.tap('[data-car-film="randy:1"]'); await page.waitForSelector('#film iframe[src*="DKIBl014aj0"]');
+    await page.tap('.back'); await page.waitForSelector('.garage'); assert.equal(await page.locator('#film').count(), 0);
+    await page.tap('[data-cars="race-bikes"]'); await page.waitForSelector('#cars li'); assert.equal(await page.locator('#cars > li').count(), 11); await noOverflow(page); await shot('phone-car-set');
+    await page.tap('[data-car-film="race-bikes"]'); assert.match(await page.getAttribute('#film iframe', 'src'), /start=305/); await page.tap('[data-stop]');
+    await page.tap('[data-car="car-nagasaki-smokescreen-carbon-rs"]'); await page.waitForSelector('#cars .met'); assert.match(await page.textContent('.hero'), /1\/11/);
+    await page.reload(); await page.waitForSelector('.garage'); await page.tap('[data-cars="all"]'); await page.waitForSelector('#cars li'); assert.equal(await page.locator('#cars > li').count(), 281);
+    await page.fill('#car-find', 'big cat'); assert.equal(await page.locator('#cars > li').count(), 1);
+    await page.goto(URL_ + '#/map?p=standout-vehicle-317'); await page.tap('#card a.how'); await page.waitForFunction(() => location.hash === '#/wiki/vehicles/smokescreen');
+    await page.goto(URL_ + '#/wiki'); await page.fill('#q', 'rhino tank'); await page.tap('#panel a[href="#/wiki/vehicles/tank"]'); await page.waitForSelector('.steps'); await ctx.close();
+  }),
   test('easter eggs: list, steps, pins, video, search and languages', async (open) => {
     const { ctx, page, shot } = await open(phone);
     await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));

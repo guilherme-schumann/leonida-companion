@@ -43,6 +43,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 - **Trophies**: all 55. Story ones stay hidden until you ask.
 - **Style**: 3,580 looks for Jason and Lucia with price, shop and how to unlock them: hair, colours, beards, make-up, nails, 737 tattoos and 1,701 clothes, shoes, piercings and accessories in 3,759 colours, plus 689 that no store sells one by one: found, earned or taken from people in the street. Filter by salon, tick what you have done, watch the salon menu in the game without leaving the app, save the exact scene of each look and keep your own captures on your device.
 - **Easter eggs**: 13 tutorials with steps to tick, their places on the map and a video of the game, all inside the app. Endings stay closed until you ask.
+- **Vehicles**: 29 step-by-step guides on how to get the special ones (jobs, garage codes, hidden cars, tank, jet, helicopter), with frames and videos of the game inside the app, plus all 281 Standouts to tick in their 25 collections, 270 of them pinned on the map.
 - **Wiki**: 39 districts and towns, each with its own progress, shops, landmarks and the clothes people wear there, all 255 animals to tick (they feed the 100%), 307 places next to their real-life counterparts, 225 shops with what they sell, the main characters without spoilers, plus 4 complete pages.
 - **One search** for all of it, and one progress you can export.
 - **Works offline** after the first visit, and can keep the screen on.
@@ -104,6 +105,7 @@ You do not need to code. The most useful things right now:
 - [ ] **0.2 Platinum**: verify the pins of the 100% goals and trophies in the game
 - [ ] **0.3 Style**: ~~open lists for hair, beards, nails and make-up~~ done; ~~tattoos, piercings, grillz and clothes~~ done; ~~found and earned clothes~~ done; prices checked in the game next
 - [x] **Easter eggs**: 13 step-by-step tutorials, linked to the map. More to come
+- [x] **Vehicles**: 281 Standouts by collection and 29 guides, linked to the map
 - [x] **0.4 Wiki**: districts, wildlife, characters, shops and their real-world references
 - [x] **0.5** Move progress between phone and desktop by QR code
 - [ ] **1.0** Public website, all 100% categories verified
@@ -132,6 +134,8 @@ This project stands on work that others chose to share.
 - [TJRH](https://www.youtube.com/watch?v=-7LEnUihniM) and [ItsLauraBear](https://www.youtube.com/watch?v=3NHv3ohDn6w) on YouTube: every tattoo parlor on video, for Jason and for Lucia
 - [SpookyFairy](https://www.youtube.com/watch?v=Afojpp3WoTU) and [vanijelli](https://www.youtube.com/watch?v=d237Ogs3ovw) on YouTube: the salon menus on video, in YouTube's own player and only after a tap
 - [Game World](https://shopgameworld.com/guides/gta-6-all-lucia-jason-hairstyles-salon-barbershop-locations/), [GAMINGbible](https://www.gamingbible.com/news/gta-6-hairstyle-beauty-options-guide-098503-20261125) and [gta6.house](https://gta6.house/guides/gta-6-lucia-makeup-nails-salons): second opinions
+
+**Vehicles.** Names, collections, areas and steps rewritten in our own words from [The Click GG](https://www.theclick.gg/gta-6-standout-vehicles-locations/) and [Grand Theft Finder](https://grandtheftfinder.com/guides). The pictures are frames of the videos linked in each guide, loaded from YouTube and not stored here. The authors are named in the app.
 
 **Easter eggs.** Steps rewritten in our own words, in three languages, from [GTA 6 Guides](https://gta6guides.cc/guides/), [gta6.house](https://gta6.house/guides/gta-6-easter-eggs-hidden-references), [Leonida Hub](https://leonidahub.org/en/guides/easter-eggs), [The GTA 6 Map](https://thegta6map.com/easter-eggs), [Game World](https://shopgameworld.com/guides/gta6-easter-eggs/) and [The Click GG](https://www.theclick.gg/gta-6-scarface-easter-egg/). Videos, in YouTube's own player and only after a tap, by [Estinto](https://www.youtube.com/watch?v=pXq1O64MW0k), [LunarGaming](https://www.youtube.com/watch?v=dRZ3I-uP_AU), [RDKtutorials](https://www.youtube.com/watch?v=i68zczzk65U), [Walkwithmewalkthrough](https://www.youtube.com/watch?v=_rQhpVOivzo), [Postmode](https://www.youtube.com/watch?v=DHpqBx0ZBSc), [Leonida Knows](https://www.youtube.com/watch?v=FbWHUuvKJKo), [144Sonz](https://www.youtube.com/watch?v=cEVRg1hgfnI), [OutplayMode](https://www.youtube.com/watch?v=x31aTOVQBGI), [Gamerpillar](https://www.youtube.com/watch?v=AQuyUJgrrtU).
 

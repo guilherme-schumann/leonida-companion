@@ -12,6 +12,7 @@
     "preview:site": "vite preview -c site/vite.config.ts",
     "clothes": "node tools/import-clothes.mjs && node tools/import-found.mjs",
     "wiki": "node tools/import-districts.mjs && node tools/import-animals.mjs && node tools/import-real.mjs",
+    "cars": "node tools/import-cars.mjs",
     "styles": "node tools/import-styles.mjs",
     "photos": "node tools/add-photos.mjs",
     "icons": "node tools/make-icons.mjs",

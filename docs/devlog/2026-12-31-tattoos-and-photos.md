@@ -9,6 +9,7 @@
 - **All 255 animals.** The goal asked for 100 studied animals and we only had a counter. Now each one can be ticked, and 77 have spots on the map.
 - **Leonida in real life.** 307 places next to the real ones, from the open map. We kept only the ones with a name and left street addresses and homes out.
 - **Characters and shops.** Eight cards with official screenshots and no story spoilers, and 225 shops that lead to the map and to what they sell.
+- **Vehicles.** 281 Standouts to tick in 25 collections, and 29 guides on how to get the special ones, with steps that lead to the map. The picture of each guide is a frame of a video of the game, loaded from YouTube, not copied. Official screenshots only show the style of a collection. The two lists of ordinary models we found disagree, so that goal stays a manual counter.
 - **Progress by QR code.** There is no server, so the marks travel inside the link, after the `#`, which browsers never send. A long progress becomes several codes. Each one only adds marks, so the order does not matter.
 - **Two guides, two prices.** One was always 10% lower. The video explained it: the menu shows both, with the full price struck through. We list the full price.
 - **The checkbox was a big grey circle.** Now it is a small box with a pink and orange brush stroke.

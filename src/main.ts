@@ -13,6 +13,7 @@ import { frame, createMap, drawPins, repaintAll, resize, select, zoom } from './
 import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally, tickedAnimals } from './store';
 import { esc, fold, icon, toast, tick, coverArt, heroArt, official } from './ui';
 import { closeFilm } from './film';
+import { carFilm, carIndex, carsView, carTile, guideAt, loadCars, openCars, setCars, tickCar, tickCarStep } from './cars';
 import { eggAt, eggFilm, eggsView, tickStep } from './eggs';
 import { draw, kindName, lookbookView, openArea, openShop, openWho, wornIn, mountLookbook, openLook } from './lookbook';
 
@@ -22,7 +23,7 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const desktop = matchMedia('(min-width: 900px)');
 let view: View = 'map', slug = '', sub = '', current: Place | null = null;
 let cats = new Set((prefs.cats ?? hundred).filter((c) => category.has(c)));
-let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look' | 'egg' | 'animal'; ref: any }[] = [];
+let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look' | 'egg' | 'animal' | 'car'; ref: any }[] = [];
 
 const shell = () => `
 <header>
@@ -99,11 +100,11 @@ function openFilters(on: boolean) {
 
 /* ---------- Place card ---------- */
 function cardView(p: Place) {
-  const c = category.get(p.c)!, done = isDone(p.id), egg = eggAt(p.id);
+  const c = category.get(p.c)!, done = isDone(p.id), egg = eggAt(p.id), ride = egg ? undefined : guideAt(p.id);
   return `<div class="card-pic" style="background-image:url(${official(`card-${PIC[p.c] ?? c.group}`)})"></div><div class="card-head" style="--c:${c.color}"><span class="dot">${icon(c.icon)}</span><div class="grow"><small>${esc(tx(c.name))}${p.a ? ` · ${esc(p.a)}` : ''}</small><h2>${esc(p.n)}</h2></div><button data-close aria-label="${t('close')}">${icon('x')}</button></div>
   <p class="facts">${p.v ? `<b>${t('vault')}</b> · ` : ''}${p.e ? `<b>${t('ultimate')}</b> · ` : ''}${t(`k${p.k}`)}</p>
   <div class="actions"><button class="primary" data-done aria-pressed="${done}">${icon('check')}${t(done ? 'done' : 'markDone')}</button>
-  ${egg ? `<a class="button how" href="#/eggs/${egg.id}">${icon('list-checks')}${t('howTo')}</a>` : ''}<button data-next>${icon('navigation')}${t('next')}</button><button data-link aria-label="${t('copyLink')}">${icon('link')}</button></div>`;
+  ${egg ? `<a class="button how" href="#/eggs/${egg.id}">${icon('list-checks')}${t('howTo')}</a>` : ride ? `<a class="button how" href="#/wiki/vehicles/${ride.id}">${icon('list-checks')}${t('howTo')}</a>` : ''}<button data-next>${icon('navigation')}${t('next')}</button><button data-link aria-label="${t('copyLink')}">${icon('link')}</button></div>`;
 }
 const cardOffset = (): [number, number] => (desktop.matches ? [0, 0] : [0, 90]);
 function openPlace(p: Place, move = true) {
@@ -138,7 +139,7 @@ const money = (g: Goal, n: number) => (g.unit ?? '') + num(n);
 function goalRow(g: Goal) {
   const n = countOf(g), met = n >= g.required;
   return `<li class="goal ${met ? 'met' : ''}" data-goal="${g.id}"><div class="grow"><b>${esc(tx(g.name))}</b><small>${t('need')} ${money(g, g.required)}${g.total && g.total !== g.required ? ` · ${num(g.total)} ${t('exist')}` : ''}</small>${bar(n, g.required)}
-  <span class="row">${g.auto ? `<small>${t('auto')}</small>` : ''}${g.id === 'animals' ? `<a class="text" href="#/wiki/animals">${icon('list-checks')}${t('openList')}</a>` : ''}${mapLink(g.categories)}</span></div>
+  <span class="row">${g.auto ? `<small>${t('auto')}</small>` : ''}${g.id === 'vehicles' ? `<a class="text" href="#/wiki/vehicles">${icon('list-checks')}${t('openList')}</a>` : ''}${g.id === 'animals' ? `<a class="text" href="#/wiki/animals">${icon('list-checks')}${t('openList')}</a>` : ''}${mapLink(g.categories)}</span></div>
   ${g.auto ? `<output>${num(n)}</output>` : g.required === 1 ? tick(`data-tick="${g.id}"`, met, tx(g.name))
     : `<div class="step"><button data-step="-1" ${g.id === 'animals' && n <= tickedAnimals() ? 'disabled' : ''} aria-label="${t('less')}: ${esc(tx(g.name))}">${icon('minus')}</button><input inputmode="numeric" value="${n}" aria-label="${t('amount')}: ${esc(tx(g.name))}"><button data-step="1" aria-label="${t('plus')}: ${esc(tx(g.name))}">${icon('plus')}</button></div>`}</li>`;
 }
@@ -165,11 +166,12 @@ const sourceList = (ids: string[]) => `<ul class="sources">${ids.map((i) => sour
 function wikiView() {
   if (slug === 'districts') return districtsView(sub, wornIn);
   if (slug === 'animals') return animalsView();
+  if (slug === 'vehicles') return carsView(sub);
   if (slug === 'real') return realView();
   if (slug === 'people') return peopleView();
   if (slug === 'shops') return shopsView();
   const p = wiki.find((w) => w.slug === slug);
-  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${animalTile()}${districtTile()}${shopTile()}${peopleTile()}${realTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
+  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${carTile()}${animalTile()}${districtTile()}${shopTile()}${peopleTile()}${realTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
   return `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><article class="prose"><div class="cover">${cover(p.slug)}<h1>${esc(tx(p.title))}</h1></div>${wikiHtml(p.slug, lang())}</article>
   <section><h3>${t('onMap')}</h3><div class="chips">${p.categories.map((c) => `<a href="#/map?c=${c}">${esc(tx(category.get(c)!.name))}</a>`).join('')}</div></section>
   <section><h3>${t('sources')}</h3>${sourceList(p.sources)}<p class="note">${t('checked')} ${new Date(p.checked + 'T12:00').toLocaleDateString(lang())}</p></section>`;
@@ -192,7 +194,7 @@ function buildIndex() {
     ...categories.map((c) => ({ key: fold(`${tx(c.name)} ${c.name.en} ${c.also ? tx(c.also) : ''}`), kind: 'cat' as const, ref: c })),
     ...goals.map((g) => ({ key: fold(`${tx(g.name)} ${g.name.en}`), kind: 'goal' as const, ref: g })),
     ...trophies.map((x) => ({ key: fold(`${x.name} ${tx(x.how)}`), kind: 'trophy' as const, ref: x })),
-    ...animalIndex(),
+    ...carIndex(), ...animalIndex(),
     ...eggs.map((x) => ({ key: fold(`${tx(x.n)} ${x.n.en} ${tx(x.gift)} easter egg`), kind: 'egg' as const, ref: x })),
     ...styles.map((l) => ({ key: fold(`${l.n} ${l.w === 'both' ? 'Jason Lucia' : l.w} ${kindName(l.k)}`), kind: 'look' as const, ref: l })),
     ...places.map((p) => ({ key: fold(`${p.n} ${p.a ?? ''} ${tx(category.get(p.c)!.name)} ${category.get(p.c)!.name.en}`), kind: 'place' as const, ref: p })),
@@ -209,6 +211,7 @@ function searchView(q: string) {
   return group('wiki', of('wiki', 5).map((w) => row(`#/wiki/${w.slug}`, tx(w.title), tx(w.summary))))
     + group('categories', of('cat', 8).map((c) => row(`#/map?c=${c.id}`, tx(c.name), tallyText(c.id))))
     + group('hundred', of('goal', 6).map((g) => row(`#/goals?at=${g.id}`, tx(g.name), `${t('need')} ${money(g, g.required)}`)))
+    + group('vehicles', of('car', 10).map((c) => row(c.href, c.n, c.s)))
     + group('animals', of('animal', 12).map((a) => row(`#/wiki/animals?find=${encodeURIComponent(a.n)}`, a.n, animalTab(a))))
     + group('eggs', of('egg', 13).map((x) => row(`#/eggs/${x.id}`, tx(x.n), tx(x.when))))
     + group('style', (of('look', 999) as Style[]).sort((a, b) => a.n.length - b.n.length).slice(0, 12).map((l) => row(`#/style?look=${l.id}`, l.n, `${kindName(l.k)} · ${l.w === 'both' ? 'Jason, Lucia' : l.w === 'jason' ? 'Jason' : 'Lucia'}`)))
@@ -244,6 +247,7 @@ function route() {
   if (c?.length) { closeCard(); setCats(c); }
   if (view === 'style') { const area = params.get('area'); if (area) openArea(area); if (params.get('shop')) openShop(params.get('shop')!); openWho(params.get('who') ?? ''); openLook(params.get('look')); }
   if (view !== was || view === 'eggs') closeFilm();
+  if (slug === 'vehicles') { if (!sub) openCars(params.get('find')); closeFilm(); }
   if (slug === 'animals') openAnimal(params.get('find'));
   render();
   resize();
@@ -252,7 +256,7 @@ function route() {
   else if (view !== 'more') forget();
   const town = params.get('d');
   if (town) loadDistricts().then(() => { closeCard(); frame(pinsOf(town).filter((x) => !c?.length || c.includes(x.c))); });
-  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes(), loadReal()]).then(() => { if (view === 'wiki' && ['districts', 'real', 'shops'].includes(slug)) render(true); });
+  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes(), loadReal(), loadCars()]).then(() => { if (view === 'wiki' && ['districts', 'real', 'shops', 'vehicles'].includes(slug)) render(true); });
   const p = place.get(params.get('p') ?? '');
   if (p) openPlace(p);
   const goal = params.get('at');
@@ -269,6 +273,7 @@ function start() {
   app.innerHTML = shell();
   createMap($('#map'), (p) => { if (p) openPlace(p, false); else { closeCard(); openFilters(false); } });
   drawPins(cats); buildIndex(); route();
+  loadCars().then(() => { buildIndex(); if (current) openPlace(current, false); });
   // Only now is there something on screen for these to act on.
   addEventListener('hashchange', route);
   desktop.addEventListener('change', () => { openFilters(false); resize(); });
@@ -304,6 +309,10 @@ app.addEventListener('click', async (e) => {
     try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { location.hash = url.split('#')[1]; toast(t('copyFail')); }
   }
   else if (d.eggFilm) eggFilm(d.eggFilm);
+  else if (d.carFilm) carFilm(d.carFilm);
+  else if (d.car) { tickCar(d.car); render(true); }
+  else if (d.carStep) { const [id, i] = d.carStep.split(':'); tickCarStep(id, Number(i)); render(true); }
+  else if (d.cars) { setCars(d.cars); render(true); showChip(`[data-cars="${d.cars}"]`); }
   else if (d.eggStep) { const [id, i] = d.eggStep.split(':'); tickStep(id, Number(i)); }
   else if (d.wild) setDone(d.wild, !isDone(d.wild));
   else if (d.carry) { await carry(d.carry); if (view === 'more') { render(true); document.querySelector<HTMLElement>('#carry button')?.focus({ preventScroll: true }); document.querySelector('.qr')?.scrollIntoView({ block: 'end' }); } }
@@ -358,7 +367,7 @@ onChange(() => {
   else {
     // Keep keyboard focus on the control that was just used.
     const a = document.activeElement as HTMLElement | null, g = a?.closest<HTMLElement>('[data-goal]')?.dataset.goal;
-    const again = a?.dataset.eggStep ? `[data-egg-step="${a.dataset.eggStep}"]` : a?.dataset.wild ? `[data-wild="${a.dataset.wild}"]` : a?.dataset.trophy ? `[data-trophy="${a.dataset.trophy}"]` : a?.dataset.tick ? `[data-tick="${a.dataset.tick}"]` : g && a?.dataset.step ? `[data-goal="${g}"] [data-step="${a.dataset.step}"]` : '';
+    const again = a?.dataset.eggStep ? `[data-egg-step="${a.dataset.eggStep}"]` : a?.dataset.car ? `[data-car="${a.dataset.car}"]` : a?.dataset.carStep ? `[data-car-step="${a.dataset.carStep}"]` : a?.dataset.wild ? `[data-wild="${a.dataset.wild}"]` : a?.dataset.trophy ? `[data-trophy="${a.dataset.trophy}"]` : a?.dataset.tick ? `[data-tick="${a.dataset.tick}"]` : g && a?.dataset.step ? `[data-goal="${g}"] [data-step="${a.dataset.step}"]` : '';
     render(true);
     if (again) document.querySelector<HTMLElement>(again)?.focus({ preventScroll: true });
   }

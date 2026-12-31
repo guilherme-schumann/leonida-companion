@@ -63,6 +63,18 @@ const wild = await read('data/animals.json'), real = await read('data/real.json'
 if (wild.length !== goals.find((g) => g.id === 'animals').total) bad(`animals: ${wild.length} in the list`);
 for (const a of wild) for (const p of a.p ?? []) if (!P.has(p)) bad(`animal ${a.id}: unknown pin ${p}`);
 for (const r of real) if (!r.n || !r.r || (r.d && !townIds.has(r.d))) bad(`real place ${r.n}: bad entry`);
+const rides = await read('data/cars.json'), ways = await read('data/car-guides.json'), rideIds = new Set(rides.map((c) => c.id)); unique(rides.map((c) => c.id), 'vehicles'); unique(ways.map((g) => g.id), 'vehicle guides');
+if (rides.length !== 281) bad(`vehicles: ${rides.length} in the list`);
+for (const c of rides) for (const p of c.p ?? []) if (!P.has(p)) bad(`vehicle ${c.id}: unknown pin ${p}`);
+const film = (f, w) => { if (!/^[\w-]{11}$/.test(f.id) || !f.by || ![0, 1, 2, 3].includes(f.pic)) bad(`${w}: bad video`); };
+for (const g of ways) {
+  const w = `vehicle guide ${g.id}`;
+  for (const k of ['n', 'when', 'gift', ...(g.doubt ? ['doubt'] : [])]) texts(g[k], `${w} ${k}`);
+  if (g.film) film(g.film, w); if (!g.src.length) bad(`${w}: no sources`);
+  for (const s of g.src) if (!S.has(s)) bad(`${w}: unknown source ${s}`);
+  for (const c of g.cars ?? []) if (!rideIds.has(c)) bad(`${w}: unknown vehicle ${c}`);
+  g.steps.forEach((s, i) => { texts(s.t, `${w} step ${i + 1}`); if (s.film) film(s.film, w); for (const p of s.p ?? []) if (!P.has(p)) bad(`${w}: unknown pin ${p}`); });
+}
 const eggs = await read('data/eggs.json');
 unique(eggs.map((e) => e.id), 'eggs');
 for (const e of eggs) {
