@@ -65,6 +65,7 @@ for (const a of wild) for (const p of a.p ?? []) if (!P.has(p)) bad(`animal ${a.
 for (const r of real) if (!r.n || !r.r || (r.d && !townIds.has(r.d))) bad(`real place ${r.n}: bad entry`);
 const rides = await read('data/cars.json'), ways = await read('data/car-guides.json'), rideIds = new Set(rides.map((c) => c.id)); unique(rides.map((c) => c.id), 'vehicles'); unique(ways.map((g) => g.id), 'vehicle guides');
 if (rides.length !== 281) bad(`vehicles: ${rides.length} in the list`);
+for (const c of rides) if (!(c.t?.[0] > 97 && c.t[1] - c.t[0] >= 1.5 && c.t[1] < 1430)) bad(`vehicle ${c.id}: no picture`);
 for (const c of rides) for (const p of c.p ?? []) if (!P.has(p)) bad(`vehicle ${c.id}: unknown pin ${p}`);
 const film = (f, w) => { if (!/^[\w-]{11}$/.test(f.id) || !f.by || ![0, 1, 2, 3].includes(f.pic)) bad(`${w}: bad video`); };
 for (const g of ways) {

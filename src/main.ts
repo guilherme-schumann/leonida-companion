@@ -13,7 +13,7 @@ import { frame, createMap, drawPins, repaintAll, resize, select, zoom } from './
 import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally, tickedAnimals } from './store';
 import { esc, fold, icon, toast, tick, coverArt, heroArt, official } from './ui';
 import { closeFilm } from './film';
-import { carFilm, carIndex, carsView, carTile, guideAt, loadCars, openCars, setCars, tickCar, tickCarStep } from './cars';
+import { carFilm, carShot, carIndex, carsView, carTile, guideAt, loadCars, openCars, setCars, tickCar, tickCarStep } from './cars';
 import { eggAt, eggFilm, eggsView, tickStep } from './eggs';
 import { draw, kindName, lookbookView, openArea, openShop, openWho, wornIn, mountLookbook, openLook } from './lookbook';
 
@@ -310,6 +310,7 @@ app.addEventListener('click', async (e) => {
   }
   else if (d.eggFilm) eggFilm(d.eggFilm);
   else if (d.carFilm) carFilm(d.carFilm);
+  else if (d.carShot) carShot(d.carShot);
   else if (d.car) { tickCar(d.car); render(true); }
   else if (d.carStep) { const [id, i] = d.carStep.split(':'); tickCarStep(id, Number(i)); render(true); }
   else if (d.cars) { setCars(d.cars); render(true); showChip(`[data-cars="${d.cars}"]`); }

@@ -165,6 +165,8 @@ const jobs = [
     await page.tap('.back'); await page.waitForSelector('.garage'); assert.equal(await page.locator('#film').count(), 0);
     await page.tap('[data-cars="race-bikes"]'); await page.waitForSelector('#cars li'); assert.equal(await page.locator('#cars > li').count(), 11); await noOverflow(page); await shot('phone-car-set');
     await page.tap('[data-car-film="race-bikes"]'); assert.match(await page.getAttribute('#film iframe', 'src'), /start=305/); await page.tap('[data-stop]');
+    await page.tap('[data-car-shot="car-maibatsu-royal-sanchez"]'); assert.match(await page.getAttribute('#film iframe', 'src'), /start=322.*mute=1/); assert.match(await page.textContent('#film'), /Royal Sanchez/); await page.waitForTimeout(SHOTS ? 6000 : 0); await shot('phone-car-pic');
+    await page.tap('#film [data-step="1"]'); await page.waitForFunction(() => /Tropical Manchez/.test(document.querySelector('#film').textContent)); await page.waitForSelector('#cars .shown'); await page.waitForTimeout(SHOTS ? 3000 : 0); await shot('phone-car-pic2'); await page.tap('[data-stop]');
     await page.tap('[data-car="car-nagasaki-smokescreen-carbon-rs"]'); await page.waitForSelector('#cars .met'); assert.match(await page.textContent('.hero'), /1\/11/);
     await page.reload(); await page.waitForSelector('.garage'); await page.tap('[data-cars="all"]'); await page.waitForSelector('#cars li'); assert.equal(await page.locator('#cars > li').count(), 281);
     await page.fill('#car-find', 'big cat'); assert.equal(await page.locator('#cars > li').count(), 1);

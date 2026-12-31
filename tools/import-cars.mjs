@@ -22,5 +22,8 @@ for (const [g, page, size] of SETS) {
     out.push({ id: `car-${words(n).join('-')}`, n, g, a, ...(p.length && p.length < 5 && { p }) });
   }
 }
+// The seconds that show each vehicle in the video were read by hand: keep them.
+const old = new Map(JSON.parse(await readFile(new URL('../data/cars.json', import.meta.url), 'utf8')).map((c) => [c.id, c.t]));
+for (const c of out) if (old.get(c.id)) c.t = old.get(c.id); else console.log(`${c.n}: no picture yet`);
 await writeFile(new URL('../data/cars.json', import.meta.url), `[\n${out.map((x) => JSON.stringify(x)).join(',\n')}\n]\n`);
 console.log(`${out.length} vehicles, ${out.filter((x) => x.p).length} with pins`);

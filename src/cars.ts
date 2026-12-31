@@ -1,13 +1,13 @@
 // Vehicles: how to get the special ones, step by step, and the 281 Standouts to tick by collection.
 import { place, sources } from './data';
-import { F, openFilm } from './film';
+import { F, openFilm, showLoop } from './film';
 import { num, t, tx, type Text } from './i18n';
 import { isDone, prefs, setDone } from './store';
 import { coverArt, esc, fold, heroArt, icon, official, tick } from './ui';
 
 /** `pic`: which frame of the video shows the vehicle (0 is its cover). */
 interface Film { id: string; by: string; pic: number }
-export interface Car { id: string; n: string; g: string; a: string; p?: string[] }
+export interface Car { id: string; n: string; g: string; a: string; p?: string[]; /** Seconds of the video that show it. */ t: [number, number] }
 export interface Guide { id: string; kind: string; n: Text; when: Text; gift: Text; cars?: string[]; film?: Film; src: string[]; steps: { t: Text; p?: string[]; film?: Film }[]; doubt?: Text }
 let cars: Car[] = [], guides: Guide[] = [], byPin = new Map<string, Guide>(), byCar = new Map<string, Guide>(), pending: Promise<void> | undefined;
 export const loadCars = () => (pending ??= Promise.all([import('../data/cars.json'), import('../data/car-guides.json')]).then(([{ default: c }, { default: g }]) => {
@@ -25,10 +25,11 @@ const S = {
   intro: w('Standouts are one-off vehicles, in 25 collections. They do not count towards the 100%: the goal is 200 ordinary models scanned with WAiNK.', 'Destaques são veículos únicos, em 25 coleções. Eles não contam para o 100%: a meta é escanear 200 modelos comuns com o WAiNK.', 'Los destacados son vehículos únicos, en 25 colecciones. No cuentan para el 100%: la meta es escanear 200 modelos comunes con WAiNK.'),
   goal: w('Open the goal', 'Abrir a meta', 'Abrir la meta'), find: w('Find a vehicle or an area', 'Busque um veículo ou bairro', 'Busca un vehículo o una zona'), none: w('No vehicle matches.', 'Nenhum veículo com estes filtros.', 'Ningún vehículo con estos filtros.'),
   back: w('All vehicles', 'Todos os veículos', 'Todos los vehículos'), when: w('When', 'Quando', 'Cuándo'), gift: w('You get', 'Você ganha', 'Consigues'), steps: w('Steps', 'Passos', 'Pasos'), doubt: w('Good to know', 'Bom saber', 'Conviene saber'),
+  pic: w('Picture', 'Imagem', 'Imagen'),
   see: w('Watch this collection', 'Ver esta coleção', 'Ver esta colección'), place: w('spot', 'ponto', 'punto'), type: w('Official capture of the game. It shows the style of the collection, not each vehicle.', 'Captura oficial do jogo. Mostra o estilo da coleção, não cada veículo.', 'Captura oficial del juego. Muestra el estilo de la colección, no cada vehículo.'),
   note: w('Written from the guides below. Not checked in the game by this project yet.', 'Escrito a partir dos guias abaixo. Ainda não conferido no jogo por este projeto.', 'Escrito a partir de las guías de abajo. Este proyecto aún no lo ha comprobado en el juego.'),
   frames: w('The pictures are frames of the videos, shown by YouTube. They need internet.', 'As imagens são quadros dos vídeos, mostrados pelo YouTube. Precisam de internet.', 'Las imágenes son fotogramas de los vídeos, mostrados por YouTube. Necesitan internet.'),
-  list: w('Names and areas come from a guide of the community. Not checked in the game by this project yet.', 'Nomes e lugares vêm de um guia da comunidade. Ainda não conferidos no jogo por este projeto.', 'Nombres y zonas vienen de una guía de la comunidad. Este proyecto aún no los ha comprobado en el juego.'),
+  list: w('Pictures play inside the app, from YouTube, and need internet. Names and areas come from a guide of the community. Not checked in the game by this project yet.', 'As imagens tocam dentro do app, pelo YouTube, e precisam de internet. Nomes e lugares vêm de um guia da comunidade. Ainda não conferidos no jogo por este projeto.', 'Las imágenes se ven dentro de la app, desde YouTube, y necesitan internet. Nombres y zonas vienen de una guía de la comunidad. Este proyecto aún no los ha comprobado en el juego.'),
 };
 const KINDS: Record<string, Text> = { job: w('Jobs', 'Trabalhos', 'Encargos'), code: w('Garage code', 'Código de garagem', 'Código de garaje'), hidden: w('Hidden', 'Escondido', 'Escondido'), parked: w('Parked', 'Estacionado', 'Aparcado'), military: w('Military', 'Militar', 'Militar'), air: w('Aircraft', 'Aéreo', 'Aéreo'), boat: w('Boat', 'Barco', 'Barco') };
 /** Name in the game, start in the video that shows all of them, and an official capture. */
@@ -45,11 +46,23 @@ export function carFilm(ref: string) {
   const [id, i] = ref.split(':'), g = guides.find((x) => x.id === id), f = i ? g?.steps[Number(i)].film : g?.film;
   if (g && f) openFilm({ ...f, start: 0, title: tx(g.n) });
 }
+/** The picture of one vehicle, inside the app. The arrows follow the list on the screen. */
+export function carShot(id: string) {
+  const c = cars.find((x) => x.id === id)!, note = `${SETS[c.g][0]} · ${c.a} · ${tx(F.by)} Atlas Baudelaire`;
+  const step = (by: number) => {
+    const all = [...document.querySelectorAll<HTMLElement>('#cars [data-car-shot]')], i = all.findIndex((b) => b.dataset.carShot === shown);
+    if (all.length) carShot(all[(i + by + all.length) % all.length].dataset.carShot!);
+  };
+  if (!showLoop(c.n, note, c.t) && !openFilm({ id: 'fXEx7k7U2Qk', by: 'Atlas Baudelaire', start: Math.floor(c.t[0]), title: c.n, note: `${SETS[c.g][0]} · ${c.a}`, loop: c.t, step })) return;
+  shown = id; mark(true);
+}
+let shown = '';
+const mark = (move = false) => document.querySelectorAll<HTMLElement>('#cars li').forEach((l) => { const on = !!document.getElementById('film') && !!l.querySelector(`[data-car-shot="${CSS.escape(shown || '-')}"]`); l.classList.toggle('shown', on); if (on && move) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
 const shot = (f?: Film) => (f ? `<img class="shot" loading="lazy" alt="" src="https://i.ytimg.com/vi/${f.id}/hq${f.pic || 'default'}.jpg" style="background-image:url(${official('card-vehicle')})">` : `<img class="shot" loading="lazy" alt="" src="${official('card-vehicle')}">`);
 export const carTile = () => `<li><a href="#/wiki/vehicles">${coverArt('card-vehicle', 'highway')}<b>${tx(S.title)}</b><small>${tx(S.sub)}</small></a></li>`;
 const row = (c: Car) => {
   const on = got(c), g = byCar.get(c.id), n = c.p?.length ?? 0;
-  return `<li class="${on ? 'met' : ''}">${tick(`data-car="${c.id}"`, on, c.n)}<div class="grow"><b>${esc(c.n)}</b><small>${tab === 'all' ? `${esc(SETS[c.g][0])} · ` : ''}${esc(c.a)}</small>${n || g ? `<span class="row">${(c.p ?? []).map((p, i) => `<a class="text" href="#/map?p=${p}" aria-label="${esc(c.n)}: ${tx(S.place)} ${i + 1}">${icon('map-pin')}${n === 1 ? t('seeMap') : i + 1}</a>`).join('')}${g ? `<a class="text" href="#/wiki/vehicles/${g.id}">${icon('list-checks')}${tx(S.how)}</a>` : ''}</span>` : ''}</div>${g?.film && g.cars!.length === 1 ? `<a class="mini" href="#/wiki/vehicles/${g.id}" tabindex="-1" aria-hidden="true">${shot(g.film)}</a>` : ''}</li>`;
+  return `<li class="${on ? 'met' : ''}">${tick(`data-car="${c.id}"`, on, c.n)}<div class="grow"><b>${esc(c.n)}</b><small>${tab === 'all' ? `${esc(SETS[c.g][0])} · ` : ''}${esc(c.a)}</small><span class="row"><button class="text" data-car-shot="${c.id}" aria-label="${tx(S.pic)}: ${esc(c.n)}">${icon('camera')}${tx(S.pic)}</button>${(c.p ?? []).map((p, i) => `<a class="text" href="#/map?p=${p}" aria-label="${esc(c.n)}: ${tx(S.place)} ${i + 1}">${icon('map-pin')}${n === 1 ? t('seeMap') : i + 1}</a>`).join('')}${g ? `<a class="text" href="#/wiki/vehicles/${g.id}">${icon('list-checks')}${tx(S.how)}</a>` : ''}</span></div>${g?.film && g.cars!.length === 1 ? `<a class="mini" href="#/wiki/vehicles/${g.id}" tabindex="-1" aria-hidden="true">${shot(g.film)}</a>` : ''}</li>`;
 };
 const rows = () => cars.filter((c) => (tab === 'all' || c.g === tab) && (!prefs.hideDone || !got(c)) && (!find || fold(find).split(/\s+/).every((q) => fold(`${c.n} ${c.a}`).includes(q)))).map(row).join('') || `<li class="empty">${tx(S.none)}</li>`;
 const steps = (g: Guide) => `<ol class="list steps">${g.steps.map((s, i) => { const on = isDone(key(g, i)), many = (s.p?.length ?? 0) > 1; return `<li class="${on ? 'met' : ''}">${tick(`data-car-step="${g.id}:${i}"`, on, `${i + 1}. ${tx(s.t)}`)}<div class="grow"><p><b>${i + 1}.</b> ${esc(tx(s.t))}</p>${s.film ? `<button class="scene" data-car-film="${g.id}:${i}" aria-label="${tx(F.watch)}: ${i + 1}">${shot(s.film)}${icon('play')}</button>` : ''}${s.p ? `<span class="row">${s.p.map((p) => `<a class="text" href="#/map?p=${p}">${icon('map-pin')}${many ? esc(place.get(p)?.n.replace(/ \(.*/, '') ?? '') : t('seeMap')}</a>`).join('')}</span>` : ''}</div></li>`; }).join('')}</ol>`;
