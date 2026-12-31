@@ -1,7 +1,8 @@
 import { t, lang, num, tx, type Text } from './i18n';
-import { place, styles, type Style } from './data';
+import { photos, place, styles, type Style } from './data';
 import { isDone, prefs, savePrefs, setDone } from './store';
 import { esc, fold, icon, toast } from './ui';
+import { F, openFilm } from './film';
 
 // The menu of every salon, look by look, plus the player's own captures. Captures stay in IndexedDB on this device.
 type Who = 'jason' | 'lucia';
@@ -16,10 +17,10 @@ const KINDS: Record<Who, [string, string, Text][]> = {
 const S = {
   find: w('Find a look by name', 'Buscar visual pelo nome', 'Buscar look por nombre'), anywhere: w('Any salon', 'Qualquer salão', 'Cualquier salón'), every: w('Every salon', 'Todos os salões', 'Todos los salones'),
   az: w('Name A–Z', 'Nome A–Z', 'Nombre A–Z'), cheap: w('Lowest price', 'Menor preço', 'Menor precio'), left: w('Not done', 'Falta fazer', 'Por hacer'),
-  watch: w('Watch in the game', 'Ver no jogo', 'Ver en el juego'), stop: w('Close video', 'Fechar vídeo', 'Cerrar vídeo'), lost: w('The video needs internet.', 'O vídeo precisa de internet.', 'El vídeo necesita internet.'),
+  
   menu: w('The video plays here, at this salon. Names and prices show on screen. When you find it, tap “This is it” to save the scene.', 'O vídeo toca aqui, já neste salão. Nomes e preços aparecem na tela. Quando achar o visual, toque em “É este” para salvar a cena.', 'El vídeo se ve aquí, ya en este salón. Los nombres y precios salen en pantalla. Cuando lo encuentres, toca “Es este” para guardar la escena.'), hands: w('See nail photos', 'Ver fotos das unhas', 'Ver fotos de uñas'), sample: w('See the colours', 'Ver as cores', 'Ver los colores'), print: w('See this pattern', 'Ver esta estampa', 'Ver este diseño'),
-  scene: w('This is it', 'É este', 'Es este'), kept: w('Scene saved. This look now opens right here.', 'Cena salva. Este visual agora abre direto aqui.', 'Escena guardada. Este look ahora se abre justo aquí.'), saved: w('Opens at the scene you saved.', 'Abre na cena que você salvou.', 'Se abre en la escena que guardaste.'),
-  video: w('Video by', 'Vídeo de', 'Vídeo de'),
+  kept: w('Scene saved. This look now opens right here.', 'Cena salva. Este visual agora abre direto aqui.', 'Escena guardada. Este look ahora se abre justo aquí.'), saved: w('Opens at the scene you saved.', 'Abre na cena que você salvou.', 'Se abre en la escena que guardaste.'),
+  
   mine: w('Add my capture', 'Adicionar minha captura', 'Añadir mi captura'), others: w('Other captures', 'Outras capturas', 'Otras capturas'),
   tried: w('Mark as done', 'Marcar como feito', 'Marcar como hecho'), marked: w('Marked as done', 'Marcado como feito', 'Marcado como hecho'),
   salons: w('salons', 'salões', 'salones'), long: w('Long', 'Longa', 'Larga'), short: w('Short', 'Curta', 'Corta'),
@@ -31,6 +32,7 @@ const S = {
   u_ultimate: w('Needs the Ultimate Edition.', 'Precisa da Ultimate Edition.', 'Necesita la Ultimate Edition.'), u_pack: w('Free with the Vintage Vice City Pack, the pre-order bonus.', 'Grátis com o Vintage Vice City Pack, o bônus de pré-venda.', 'Gratis con el Vintage Vice City Pack, el bono de reserva.'),
   u_locked: w('On the menu, but no salon sells it. How to get it is not known.', 'Está no menu, mas nenhum salão vende. Ainda não se sabe como conseguir.', 'Está en el menú, pero ningún salón lo vende. Aún no se sabe cómo conseguirlo.'),
   mag: w('Show the magazine', 'Mostrar a revista', 'Mostrar la revista'), mags: w('Show style magazines', 'Mostrar revistas de estilo', 'Mostrar revistas de estilo'),
+  photo: w('Photo by', 'Foto de', 'Foto de'),
   title: w('Lookbook', 'Estilo', 'Estilo'),
   add: w('Add captures', 'Adicionar capturas', 'Añadir capturas'),
   empty: w('No captures yet. Take one on the console, send it to this device and add it here.', 'Nenhuma captura ainda. Tire uma no console, envie para este aparelho e adicione aqui.', 'Aún no hay capturas. Haz una en la consola, envíala a este dispositivo y añádela aquí.'),
@@ -69,29 +71,12 @@ const NAILS: Film = { id: 'd237Ogs3ovw', by: 'vanijelli', at: { 'haircut-004': 0
 const film = () => (kind === 'nails' ? NAILS : FILM);
 /** Repeated looks are shown at the first salons of the film. */
 const filmed = (l: Style) => (salon && l.s.includes(salon) ? salon : [...l.s].sort((a, b) => film().at[a] - film().at[b])[0] ?? '');
-let now = 0;
-/** The player reports its time, so the player can keep the exact scene of a look. */
-addEventListener('message', (e) => {
-  const f = document.querySelector<HTMLIFrameElement>('#film iframe');
-  if (!f || e.source !== f.contentWindow || typeof e.data !== 'string') return;
-  try { const t = JSON.parse(e.data)?.info?.currentTime; if (typeof t === 'number') now = t; } catch { /* not from the player */ }
-});
-export function closeFilm() { document.getElementById('film')?.remove(); document.body.classList.remove('watching'); }
 function playFilm(at: string, look?: string) {
-  if (!navigator.onLine) return toast(tx(S.lost));
-  closeFilm();
-  const f = document.createElement('section'), v = film(), n = esc(place.get(at)!.n), l = styles.find((x) => x.id === look), start = (look ? prefs.scenes?.[look] : undefined) ?? v.at[at];
-  now = start; f.id = 'film'; f.setAttribute('aria-label', `${tx(S.watch)}: ${n}`);
-  f.innerHTML = `<div><span class="grow"><b>${l ? esc(l.n) : n}</b><small>${l ? `${n} · ` : ''}${tx(S.video)} ${v.by}</small></span>${l ? `<button data-scene>${icon('check')}${tx(S.scene)}</button>` : ''}<button data-stop aria-label="${tx(S.stop)}">${icon('x')}</button></div>
-  <iframe title="${n}" src="https://www.youtube-nocookie.com/embed/${v.id}?start=${start}&autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&hl=${lang()}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-  const frame = f.querySelector('iframe')!;
-  frame.onload = () => frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), 'https://www.youtube-nocookie.com');
-  f.querySelector<HTMLElement>('[data-stop]')!.onclick = closeFilm;
-  if (l) f.querySelector<HTMLElement>('[data-scene]')!.onclick = () => { prefs.scenes = { ...prefs.scenes, [l.id]: Math.max(0, Math.floor(now)) }; savePrefs(); draw(); toast(tx(S.kept)); };
-  document.body.append(f); document.body.classList.add('watching');
-  here()?.querySelector('.menu .on')?.scrollIntoView({ block: 'start' });
+  const v = film(), n = place.get(at)!.n, l = styles.find((x) => x.id === look), start = (look ? prefs.scenes?.[look] : undefined) ?? v.at[at];
+  const on = openFilm({ id: v.id, by: v.by, start, title: l ? l.n : n, note: l ? n : '', keep: l && ((second) => { prefs.scenes = { ...prefs.scenes, [l.id]: second }; savePrefs(); draw(); toast(tx(S.kept)); }) });
+  if (on) here()?.querySelector('.menu .on')?.scrollIntoView({ block: 'start' });
 }
-const watch = (at: string, main: boolean) => at ? `<button class="button ${main ? 'primary' : ''}" data-watch="${at}">${icon('play')}<span>${tx(S.watch)} · ${esc(place.get(at)!.n)}</span></button>` : '';
+const watch = (at: string, main: boolean) => at ? `<button class="button ${main ? 'primary' : ''}" data-watch="${at}">${icon('play')}<span>${tx(F.watch)} · ${esc(place.get(at)!.n)}</span></button>` : '';
 const here = () => document.getElementById('lookbook');
 const listed = (k = kind) => styles.filter((l) => l.k === k && (l.w === who || l.w === 'both'));
 /** A colour both can use is still done once by each. */
@@ -118,7 +103,9 @@ const shotItem = (s: Shot, named: boolean) => { const u = URL.createObjectURL(s.
 const adder = (label: Text, look = '') => `<label class="button add">${icon('image-plus')}${tx(label)}<input type="file" accept="image/*" multiple data-for="${look}"></label>`;
 
 function details(l: Style, mine: Shot[]) {
+  const pic = photos[l.id];
   return `<div class="look-more">
+    ${pic ? `<figure><img src="./looks/${l.id}.webp" alt="${esc(l.n)}"><figcaption>${tx(S.photo)} ${esc(pic.by)} · ${esc(pic.license)}</figcaption></figure>` : ''}
     ${watch(filmed(l), true)}${filmed(l) ? `<small>${tx(prefs.scenes?.[l.id] !== undefined ? S.saved : S.menu)}</small>` : ''}
     ${l.u ? `<p>${tx(S[`u_${l.u}`])}</p>` : ''}
     ${l.u === 'magazine' ? `<a class="text" href="#/map?${l.m ? `p=${l.m}` : `c=style${l.w}`}">${icon('map-pin')}${tx(l.m ? S.mag : S.mags)}</a>` : ''}
@@ -135,7 +122,7 @@ function rows() {
   const pic = KINDS[who].find(([k]) => k === kind)![1];
   return `<ul class="menu">${list.map((l) => {
     const mine = shots.filter((s) => s.look === l.id && s.who === who).sort((a, b) => b.at - a.at), on = opened === l.id, done = isDone(doneKey(l));
-    let thumb = icon(pic);
+    let thumb = photos[l.id] ? `<img src="./looks/${l.id}.webp" alt="" loading="lazy">` : icon(pic);
     if (mine[0]) { const u = URL.createObjectURL(mine[0].image); urls.push(u); thumb = `<img src="${u}" alt="">`; }
     return `<li data-look="${l.id}" ${on ? 'class="on"' : ''}><button class="look" data-open aria-expanded="${on}"><span class="pic">${thumb}</span><span class="grow"><b>${esc(l.n)}</b><small>${[priceText(l), salonText(l)].filter(Boolean).map(esc).join(' · ')}</small>${l.u ? `<em>${tx(S[`t_${l.u}`])}</em>` : ''}</span></button><button class="tick" data-try aria-pressed="${done}" aria-label="${tx(S.tried)}: ${esc(l.n)}">${icon('check')}</button>${on ? details(l, mine) : ''}</li>`;
   }).join('')}</ul>`;

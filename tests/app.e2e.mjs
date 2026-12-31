@@ -69,6 +69,25 @@ const jobs = [
     await page.fill('#q', 'mutton chops'); await page.tap('#panel a[href*="look="]'); await page.waitForSelector('[data-look="beard-jason-mutton-chops"].on'); assert.equal(await page.getAttribute('[data-who=jason]', 'aria-current'), 'true');
     await page.tap('.look-more a[href*="p="]'); await page.waitForSelector('#card:not([hidden])'); assert.match(await page.textContent('#card h2'), /Mutton Chops/); await ctx.close();
   }),
+  test('easter eggs: list, steps, pins, video, search and languages', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await ctx.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: 'video' }));
+    const eggs = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/eggs.json', import.meta.url), 'utf8'));
+    await page.goto(URL_ + '#/goals'); await page.tap('.tabs a[href="#/eggs"]'); await page.waitForSelector('.eggs'); assert.equal(await page.locator('.eggs > li').count(), eggs.length); await noOverflow(page); await shot('phone-eggs');
+    for (const l of ['pt-BR', 'es', 'en']) {
+      await page.goto(URL_ + '#/more'); await page.tap(`[data-lang="${l}"]`);
+      for (const e of eggs) { await page.goto(`${URL_}#/eggs/${e.id}`); await page.waitForFunction((n) => document.querySelector('#panel h1')?.textContent === n, e.n[l]); assert.equal(await page.locator('.steps > li').count(), e.steps.length); await noOverflow(page); assert.equal(await page.locator('#panel a[target=_blank]').count(), 0); assert.equal(await page.locator('iframe').count(), 0); }
+    }
+    await page.goto(URL_ + '#/eggs/skunk-ape'); await page.waitForSelector('.spoil'); assert.equal(await page.isVisible('.spoil p'), false); await page.tap('.spoil summary'); assert.equal(await page.isVisible('.spoil p'), true);
+    await page.goto(URL_ + '#/eggs/egg-nest'); await page.waitForSelector('.steps'); await shot('phone-egg');
+    await page.tap('[data-egg-film]'); assert.match(await page.getAttribute('#film iframe', 'src'), /pXq1O64MW0k/); assert.equal(await page.locator('#film [data-scene]').count(), 0);
+    for (let i = 0; i < 5; i++) await page.locator('.steps .tick').nth(i).tap();
+    assert.equal(await page.locator('#film iframe').count(), 1, 'the video keeps playing while steps are ticked');
+    await page.tap('.back'); await page.waitForSelector('.eggs'); assert.equal(await page.locator('#film').count(), 0); assert.equal(await page.textContent('.hero strong'), '1/13');
+    await page.reload(); await page.waitForSelector('.eggs .met'); await page.goto(URL_ + '#/eggs/egg-nest'); await page.waitForSelector('.steps .met');
+    await page.tap('.steps a[href*="p="]'); await page.waitForSelector('#card .how'); await shot('phone-egg-card'); await page.tap('#card .how'); await page.waitForSelector('.steps');
+    await page.fill('#q', 'scarface'); await page.tap('#panel a[href="#/eggs/scarface"]'); await page.waitForFunction(() => /Scarface/.test(document.querySelector('#panel h1')?.textContent)); await ctx.close();
+  }),
   test('phone: filter, open, mark, undo, survive a reload', async (open) => {
     const { ctx, page, shot } = await open(phone);
     await shot('phone-map');

@@ -1,20 +1,22 @@
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/figtree';
 import './style.css';
-import { GROUPS, byCategory, categories, category, goals, hundred, load, place, places, sources, styles, trophies, wiki, wikiHtml, type Goal, type Place, type Style, type Trophy } from './data';
+import { GROUPS, byCategory, categories, category, eggs, goals, hundred, load, place, places, sources, styles, trophies, wiki, wikiHtml, type Goal, type Place, type Style, type Trophy } from './data';
 import { LANGS, lang, num, setLang, t, tx, type Key, type Lang } from './i18n';
 import { createMap, drawPins, repaintAll, resize, select, zoom } from './map';
 import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally } from './store';
 import { esc, fold, icon, toast } from './ui';
-import { closeFilm, draw, kindName, lookbookView, mountLookbook, openLook } from './lookbook';
+import { closeFilm } from './film';
+import { eggAt, eggFilm, eggsView, tickStep } from './eggs';
+import { draw, kindName, lookbookView, mountLookbook, openLook } from './lookbook';
 
-type View = 'map' | 'goals' | 'trophies' | 'style' | 'wiki' | 'more';
+type View = 'map' | 'goals' | 'trophies' | 'eggs' | 'style' | 'wiki' | 'more';
 const app = document.getElementById('app')!;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const desktop = matchMedia('(min-width: 900px)');
 let view: View = 'map', slug = '', current: Place | null = null;
 let cats = new Set((prefs.cats ?? hundred).filter((c) => category.has(c)));
-let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look'; ref: any }[] = [];
+let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look' | 'egg'; ref: any }[] = [];
 
 const shell = () => `
 <header>
@@ -90,11 +92,11 @@ function openFilters(on: boolean) {
 
 /* ---------- Place card ---------- */
 function cardView(p: Place) {
-  const c = category.get(p.c)!, done = isDone(p.id);
+  const c = category.get(p.c)!, done = isDone(p.id), egg = eggAt(p.id);
   return `<div class="card-head" style="--c:${c.color}"><span class="dot">${icon(c.icon)}</span><div class="grow"><small>${esc(tx(c.name))}${p.a ? ` · ${esc(p.a)}` : ''}</small><h2>${esc(p.n)}</h2></div><button data-close aria-label="${t('close')}">${icon('x')}</button></div>
   <p class="facts">${p.v ? `<b>${t('vault')}</b> · ` : ''}${p.e ? `<b>${t('ultimate')}</b> · ` : ''}${t(`k${p.k}`)}</p>
   <div class="actions"><button class="primary" data-done aria-pressed="${done}">${icon('check')}${t(done ? 'done' : 'markDone')}</button>
-  <button data-next>${icon('navigation')}${t('next')}</button><button data-link aria-label="${t('copyLink')}">${icon('link')}</button></div>`;
+  ${egg ? `<a class="button how" href="#/eggs/${egg.id}">${icon('list-checks')}${t('howTo')}</a>` : ''}<button data-next>${icon('navigation')}${t('next')}</button><button data-link aria-label="${t('copyLink')}">${icon('link')}</button></div>`;
 }
 const cardOffset = (): [number, number] => (desktop.matches ? [0, 0] : [0, 90]);
 function openPlace(p: Place, move = true) {
@@ -123,7 +125,7 @@ function nextFrom(p: Place) {
 }
 
 /* ---------- Goals and trophies ---------- */
-const tabs = () => `<div class="tabs"><a href="#/goals" ${view === 'goals' ? 'aria-current="page"' : ''}>${t('hundred')}</a><a href="#/trophies" ${view === 'trophies' ? 'aria-current="page"' : ''}>${t('trophies')}</a></div>`;
+const tabs = () => `<div class="tabs"><a href="#/goals" ${view === 'goals' ? 'aria-current="page"' : ''}>${t('hundred')}</a><a href="#/trophies" ${view === 'trophies' ? 'aria-current="page"' : ''}>${t('trophies')}</a><a href="#/eggs" ${view === 'eggs' ? 'aria-current="page"' : ''}>${t('eggs')}</a></div>`;
 const mapLink = (c: string[]) => c.length ? `<a class="text" href="#/map?c=${c.join()}">${icon('map-pin')}${t('seeMap')}</a>` : '';
 const money = (g: Goal, n: number) => (g.unit ?? '') + num(n);
 function goalRow(g: Goal) {
@@ -177,6 +179,7 @@ function buildIndex() {
     ...categories.map((c) => ({ key: fold(`${tx(c.name)} ${c.name.en} ${c.also ? tx(c.also) : ''}`), kind: 'cat' as const, ref: c })),
     ...goals.map((g) => ({ key: fold(`${tx(g.name)} ${g.name.en}`), kind: 'goal' as const, ref: g })),
     ...trophies.map((x) => ({ key: fold(`${x.name} ${tx(x.how)}`), kind: 'trophy' as const, ref: x })),
+    ...eggs.map((x) => ({ key: fold(`${tx(x.n)} ${x.n.en} ${tx(x.gift)} easter egg`), kind: 'egg' as const, ref: x })),
     ...styles.map((l) => ({ key: fold(`${l.n} ${l.w === 'both' ? 'Jason Lucia' : l.w} ${kindName(l.k)}`), kind: 'look' as const, ref: l })),
     ...places.map((p) => ({ key: fold(`${p.n} ${p.a ?? ''} ${tx(category.get(p.c)!.name)} ${category.get(p.c)!.name.en}`), kind: 'place' as const, ref: p })),
   ];
@@ -192,6 +195,7 @@ function searchView(q: string) {
   return group('wiki', of('wiki', 5).map((w) => row(`#/wiki/${w.slug}`, tx(w.title), tx(w.summary))))
     + group('categories', of('cat', 8).map((c) => row(`#/map?c=${c.id}`, tx(c.name), tallyText(c.id))))
     + group('hundred', of('goal', 6).map((g) => row(`#/goals?at=${g.id}`, tx(g.name), `${t('need')} ${money(g, g.required)}`)))
+    + group('eggs', of('egg', 13).map((x) => row(`#/eggs/${x.id}`, tx(x.n), tx(x.when))))
     + group('style', (of('look', 999) as Style[]).sort((a, b) => a.n.length - b.n.length).slice(0, 12).map((l) => row(`#/style?look=${l.id}`, l.n, `${kindName(l.k)} · ${l.w === 'both' ? 'Jason, Lucia' : l.w === 'jason' ? 'Jason' : 'Lucia'}`)))
     + group('trophies', of('trophy', 6).map((x) => row('#/trophies', x.name, tx(x.how))))
     + group('places', pl.map((p) => row(`#/map?p=${encodeURIComponent(p.id)}`, p.n, `${tx(category.get(p.c)!.name)}${p.a ? ` · ${p.a}` : ''}`)))
@@ -206,10 +210,10 @@ function render(keepScroll = false) {
   document.body.dataset.view = view;
   document.body.classList.toggle('searching', !!q);
   $('#qx').hidden = !q;
-  panel.innerHTML = q ? searchView(q) : view === 'map' ? filtersView() : view === 'goals' ? goalsView() : view === 'trophies' ? trophiesView() : view === 'style' ? lookbookView() : view === 'wiki' ? wikiView() : moreView();
+  panel.innerHTML = q ? searchView(q) : view === 'map' ? filtersView() : view === 'goals' ? goalsView() : view === 'trophies' ? trophiesView() : view === 'eggs' ? (slug ? '' : tabs()) + eggsView(slug) : view === 'style' ? lookbookView() : view === 'wiki' ? wikiView() : moreView();
   if (view === 'style' && !q) mountLookbook();
   panel.scrollTop = keepScroll ? y : 0;
-  for (const a of document.querySelectorAll<HTMLElement>('nav a')) a.toggleAttribute('aria-current', a.dataset.v === view || (a.dataset.v === 'goals' && view === 'trophies'));
+  for (const a of document.querySelectorAll<HTMLElement>('nav a')) a.toggleAttribute('aria-current', a.dataset.v === view || (a.dataset.v === 'goals' && (view === 'trophies' || view === 'eggs')));
   $('#hide').innerHTML = `${icon(prefs.hideDone ? 'eye' : 'eye-off')}<span>${t(prefs.hideDone ? 'showDone' : 'hideDone')}</span>`;
   $('#hide').setAttribute('aria-pressed', String(prefs.hideDone));
 }
@@ -217,12 +221,14 @@ function route() {
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?');
   $('#toast').classList.remove('on');
   const [v, s] = path.split('/'), params = new URLSearchParams(qs);
-  view = (['map', 'goals', 'trophies', 'style', 'wiki', 'more'].includes(v) ? v : 'map') as View;
+  const was = view;
+  view = (['map', 'goals', 'trophies', 'eggs', 'style', 'wiki', 'more'].includes(v) ? v : 'map') as View;
   slug = s ?? '';
   clearSearch(); openFilters(false);
   const c = params.get('c')?.split(',').filter((x) => category.has(x));
   if (c?.length) { closeCard(); setCats(c); }
-  if (view === 'style') openLook(params.get('look')); else closeFilm();
+  if (view === 'style') openLook(params.get('look'));
+  if (view !== was || view === 'eggs') closeFilm();
   render();
   resize();
   const p = place.get(params.get('p') ?? '');
@@ -273,6 +279,8 @@ app.addEventListener('click', async (e) => {
     const url = `${location.href.split('#')[0]}#/map?p=${encodeURIComponent(current.id)}`;
     try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { location.hash = url.split('#')[1]; toast(t('copyFail')); }
   }
+  else if (d.eggFilm) eggFilm(d.eggFilm);
+  else if (d.eggStep) { const [id, i] = d.eggStep.split(':'); tickStep(id, Number(i)); }
   else if (d.trophy) setDone(d.trophy, !isDone(d.trophy));
   else if (d.tick) setCount(d.tick, el.getAttribute('aria-pressed') === 'true' ? 0 : 1);
   else if (d.step) { const g = goals.find((x) => x.id === el.closest<HTMLElement>('[data-goal]')!.dataset.goal)!; setCount(g.id, Math.max(0, countOf(g) + Number(d.step) * (g.unit ? 5000 : 1))); }
@@ -322,7 +330,7 @@ onChange(() => {
   else {
     // Keep keyboard focus on the control that was just used.
     const a = document.activeElement as HTMLElement | null, g = a?.closest<HTMLElement>('[data-goal]')?.dataset.goal;
-    const again = a?.dataset.trophy ? `[data-trophy="${a.dataset.trophy}"]` : a?.dataset.tick ? `[data-tick="${a.dataset.tick}"]` : g && a?.dataset.step ? `[data-goal="${g}"] [data-step="${a.dataset.step}"]` : '';
+    const again = a?.dataset.eggStep ? `[data-egg-step="${a.dataset.eggStep}"]` : a?.dataset.trophy ? `[data-trophy="${a.dataset.trophy}"]` : a?.dataset.tick ? `[data-tick="${a.dataset.tick}"]` : g && a?.dataset.step ? `[data-goal="${g}"] [data-step="${a.dataset.step}"]` : '';
     render(true);
     if (again) document.querySelector<HTMLElement>(again)?.focus({ preventScroll: true });
   }

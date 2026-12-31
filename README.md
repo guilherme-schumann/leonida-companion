@@ -42,6 +42,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 - **100% checklist**: the 35 requirements. The ones that match the map one to one count themselves.
 - **Trophies**: all 55. Story ones stay hidden until you ask.
 - **Style**: 453 looks for Jason and Lucia with price, salon and how to unlock them: hair, colours, beards, make-up and nails. Filter by salon, tick what you have done, watch the salon menu in the game without leaving the app, save the exact scene of each look and keep your own captures on your device.
+- **Easter eggs**: 13 tutorials with steps to tick, their places on the map and a video of the game, all inside the app. Endings stay closed until you ask.
 - **Wiki**: 4 complete pages so far, linked to the map.
 - **One search** for all of it, and one progress you can export.
 - **Works offline** after the first visit, and can keep the screen on.
@@ -77,6 +78,7 @@ npm run dev      # http://localhost:5173
 | `npm run import` | Rebuilds the imported places from the pinned dataset |
 | `npm run basemap` | Rebuilds coast, roads and surface from the pinned dataset |
 | `npm run art` | Redraws the illustrations and the app icon |
+| `npm run photos` | Adds your own captures as photos of the looks |
 | `npm run shots` | Retakes the pictures of this README and the site |
 
 </details>
@@ -101,7 +103,7 @@ You do not need to code. The most useful things right now:
 - [x] **0.1** Map, checklist, trophies, wiki and lookbook in three languages
 - [ ] **0.2 Platinum**: verify the pins of the 100% goals and trophies in the game
 - [ ] **0.3 Style**: ~~open lists for hair, beards, nails and make-up~~ done; clothes and tattoos next
-- [ ] **Easter eggs**: a section with a step-by-step tutorial for each one, its place on the map and real captures
+- [x] **Easter eggs**: 13 step-by-step tutorials, linked to the map. More to come
 - [ ] **0.4 Wiki**: districts, wildlife, characters, shops and their real-world references
 - [ ] **0.5** Move progress between phone and desktop by QR code
 - [ ] **1.0** Public website, all 100% categories verified
@@ -126,6 +128,8 @@ This project stands on work that others chose to share.
 - [HowToVideoGame](https://howtovideogame.com/gta-6-lucia-makeup/) and [GameMapa](https://gamemapa.com/en/gta-6/tools/style/): photos taken in the game, and Jason's shaved designs
 - [SpookyFairy](https://www.youtube.com/watch?v=Afojpp3WoTU) and [vanijelli](https://www.youtube.com/watch?v=d237Ogs3ovw) on YouTube: the salon menus on video, in YouTube's own player and only after a tap
 - [Game World](https://shopgameworld.com/guides/gta-6-all-lucia-jason-hairstyles-salon-barbershop-locations/), [GAMINGbible](https://www.gamingbible.com/news/gta-6-hairstyle-beauty-options-guide-098503-20261125) and [gta6.house](https://gta6.house/guides/gta-6-lucia-makeup-nails-salons): second opinions
+
+**Easter eggs.** Steps rewritten in our own words, in three languages, from [GTA 6 Guides](https://gta6guides.cc/guides/), [gta6.house](https://gta6.house/guides/gta-6-easter-eggs-hidden-references), [Leonida Hub](https://leonidahub.org/en/guides/easter-eggs), [The GTA 6 Map](https://thegta6map.com/easter-eggs), [Game World](https://shopgameworld.com/guides/gta6-easter-eggs/) and [The Click GG](https://www.theclick.gg/gta-6-scarface-easter-egg/). Videos, in YouTube's own player and only after a tap, by [Estinto](https://www.youtube.com/watch?v=pXq1O64MW0k), [LunarGaming](https://www.youtube.com/watch?v=dRZ3I-uP_AU), [RDKtutorials](https://www.youtube.com/watch?v=i68zczzk65U), [Walkwithmewalkthrough](https://www.youtube.com/watch?v=_rQhpVOivzo), [Postmode](https://www.youtube.com/watch?v=DHpqBx0ZBSc), [Leonida Knows](https://www.youtube.com/watch?v=FbWHUuvKJKo), [144Sonz](https://www.youtube.com/watch?v=cEVRg1hgfnI), [OutplayMode](https://www.youtube.com/watch?v=x31aTOVQBGI), [Gamerpillar](https://www.youtube.com/watch?v=AQuyUJgrrtU).
 
 **Used to compare or check facts.** Nothing was copied from these.
 

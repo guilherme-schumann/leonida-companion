@@ -3,6 +3,8 @@ import categoriesJson from '../data/categories.json';
 import trophiesJson from '../data/trophies.json';
 import completionJson from '../data/completion.json';
 import stylesJson from '../data/styles.json';
+import eggsJson from '../data/eggs.json';
+import photosJson from '../data/photos.json';
 import sourcesJson from '../data/sources.json';
 import wikiJson from '../content/wiki/index.json';
 import placesUrl from '../data/places/openmap.json?url';
@@ -21,6 +23,12 @@ export interface WikiPage { slug: string; categories: string[]; sources: string[
 /** One look sold at the salons. `s` are salon pins, `m` the pin of its magazine, `at` its page in the guide with the photo, `by` the other guides that list it, `f` the guide with a capture of the game, `q` the text to find there when it is not the name. */
 export interface Style { id: string; k: string; w: 'jason' | 'lucia' | 'both'; n: string; at: string; by: string[]; s: string[]; price?: number; long?: number; short?: number; u?: 'magazine' | 'ultimate' | 'pack' | 'locked'; m?: string; f?: 'h' | 'g'; q?: string }
 
+/** An easter egg tutorial. `p` are pins of the map, `spoil` stays closed until asked. */
+export interface Egg { id: string; icon: string; n: Text; when: Text; gift: Text; film: { id: string; by: string }; src: string[]; steps: { t: Text; p?: string[] }[]; doubt?: Text; spoil?: Text }
+
+export const eggs = eggsJson as unknown as Egg[];
+/** Photos of the looks that live in public/looks, by look. Only our own, permitted or openly licensed ones. */
+export const photos = photosJson as Record<string, { by: string; license: string; proof?: string }>;
 export const styles = stylesJson as unknown as Style[];
 export const categories = categoriesJson as unknown as Category[];
 export const trophies = trophiesJson as unknown as Trophy[];
