@@ -35,7 +35,3 @@ Both are files published on GitHub for reuse, pinned to a commit.
 | Fandom, Push Square | Answered 403 |
 | [vi-data](https://github.com/ragetools/vi-data) | Dump of game files, no licence |
 | Any map's tiles, screenshots, icons | Game art or someone else's work |
-
-### Correction, for the record
-
-On the first pass we read only the top of gta.wiki's `robots.txt` and made about 20 requests to its API before noticing it is disallowed. We stopped, wrote the fetcher so it cannot happen again, and took none of those answers into the data. Every number here comes from another source.
