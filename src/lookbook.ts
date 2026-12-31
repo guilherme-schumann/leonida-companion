@@ -130,6 +130,9 @@ export async function openLook(id: string | null) {
 }
 /** From a district page: the clothes people wear there. */
 export function openArea(area: string) { kind = 'found'; salon = area; opened = find = part = how = ''; left = false; shown = PAGE; }
+/** From the shops page: what one shop sells. */
+export function openShop(id: string) { kind = 'clothes'; salon = id; opened = find = part = how = ''; left = false; shown = PAGE; }
+export const openWho = (x: string) => { if (x === 'jason' || x === 'lucia') { who = x; kind = 'hair'; opened = salon = part = how = find = ''; left = false; shown = PAGE; } };
 export const wornIn = (area: string) => styles.filter((l) => l.k === 'found' && areasOf(l).includes(area)).length;
 export const lookbookView = () => `<div id="lookbook"></div>`;
 export async function mountLookbook() {

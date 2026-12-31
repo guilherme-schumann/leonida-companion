@@ -1,0 +1,31 @@
+// The cast as it was presented before release, and the people who give you things to collect. No story spoilers.
+import { category } from './data';
+import { t, tx, type Text } from './i18n';
+import { coverArt, esc, icon } from './ui';
+
+const w = (en: string, pt: string, es: string): Text => ({ en, 'pt-BR': pt, es });
+const S = {
+  title: w('Characters', 'Personagens', 'Personajes'), sub: w('Who is who, with no story spoilers', 'Quem é quem, sem spoiler da história', 'Quién es quién, sin spoilers de la historia'),
+  tasks: w('They want something from you', 'Eles querem algo de você', 'Quieren algo de ti'), note: w('Only what was public before release. Written from Game Informer and Wikipedia. Pictures: official screenshots, © Rockstar Games.', 'Só o que era público antes do lançamento. Escrito a partir da Game Informer e da Wikipedia. Imagens: capturas oficiais, © Rockstar Games.', 'Solo lo que era público antes del lanzamiento. Escrito a partir de Game Informer y Wikipedia. Imágenes: capturas oficiales, © Rockstar Games.'),
+  looks: w('See the looks', 'Ver os visuais', 'Ver los looks'),
+};
+const CAST: { id: string; n: string; by: string; t: Text; go?: [string, Text | null, string] }[] = [
+  { id: 'lucia', n: 'Lucia Caminos', by: 'Manni L. Perez', t: w('One of the two you play as. Her father taught her to fight as a child, and fighting for her family put her in prison. Now she is out and wants a better life.', 'Uma das duas pessoas com quem você joga. O pai a ensinou a lutar desde criança, e lutar pela família a levou à prisão. Agora ela saiu e quer uma vida melhor.', 'Una de las dos personas que controlas. Su padre le enseñó a pelear de niña, y luchar por su familia la llevó a prisión. Ahora ha salido y quiere una vida mejor.'), go: ['#/style?who=lucia', S.looks, 'scissors'] },
+  { id: 'jason', n: 'Jason Duval', by: 'Dylan Rourke', t: w('The other one you play as. He served in the army and ended up working for drug runners in the Keys. He wants an easier life.', 'A outra pessoa com quem você joga. Serviu no exército e acabou trabalhando para traficantes nas Keys. Quer uma vida mais fácil.', 'La otra persona que controlas. Sirvió en el ejército y acabó trabajando para traficantes en los Cayos. Quiere una vida más fácil.'), go: ['#/style?who=jason', S.looks, 'scissors'] },
+  { id: 'cal', n: 'Cal Hampton', by: 'Bobby Moynihan', t: w('Jason\'s friend, who also works for Brian. He believes in conspiracies and likes to stay at home. His fishing challenge gives a trophy.', 'Amigo do Jason, também trabalha para o Brian. Acredita em conspirações e prefere ficar em casa. O desafio de pesca dele dá um troféu.', 'Amigo de Jason, también trabaja para Brian. Cree en conspiraciones y prefiere quedarse en casa. Su desafío de pesca da un trofeo.'), go: ['#/map?c=fishing', null, 'fish'] },
+  { id: 'brian', n: 'Brian Heder', by: 'Stephen Root', t: w('An old drug runner of the Keys. He runs the business with his wife, Lori, and lets Jason live in one of his houses.', 'Traficante das antigas nas Keys. Cuida do negócio com a esposa, Lori, e aluga ao Jason a casa onde ele mora.', 'Un veterano del contrabando en los Cayos. Lleva el negocio con su mujer, Lori, y le alquila a Jason la casa donde vive.') },
+  { id: 'boobie', n: 'Boobie Ike', by: 'Mike Forbs', t: w('A known name in Vice City. He turned money from crime into legal businesses.', 'Nome conhecido em Vice City. Transformou dinheiro do crime em negócios legais.', 'Un nombre conocido en Vice City. Convirtió el dinero del crimen en negocios legales.') },
+  { id: 'drequan', n: 'Dre\'Quan Priest', by: 'Naiqui Macabroad', t: w('He runs the record label Only Raw Records with Boobie.', 'Toca a gravadora Only Raw Records com o Boobie.', 'Lleva el sello Only Raw Records con Boobie.') },
+  { id: 'dimez', n: 'Real Dimez', by: 'Hood Brat, Krissy Celess', t: w('Bae-Luxe and Roxy, friends since high school. They make music for Only Raw and live on social media.', 'Bae-Luxe e Roxy, amigas desde o colégio. Fazem música na Only Raw e vivem nas redes sociais.', 'Bae-Luxe y Roxy, amigas desde el instituto. Hacen música en Only Raw y viven en las redes sociales.') },
+  { id: 'raul', n: 'Raul Bautista', by: 'Manny Pérez', t: w('A bank robber with charm, experience and few limits.', 'Assaltante de bancos com charme, experiência e poucos limites.', 'Un atracador de bancos con encanto, experiencia y pocos límites.'), go: ['#/map?c=bank', null, 'landmark'] },
+];
+const TASKS: [string, string, Text][] = [
+  ['Bret Vogel', 'bret', w('Buys what Jason hunts and gives him target decks to complete.', 'Compra a caça do Jason e passa baralhos de alvos para completar.', 'Compra lo que caza Jason y le da barajas de objetivos para completar.')],
+  ['Wyman', 'wyman', w('Looks for car parts spread over Leonida.', 'Procura peças de carro espalhadas por Leonida.', 'Busca piezas de coche repartidas por Leonida.')],
+  ['Kenton', 'treasure', w('Takes the treasures you find under water.', 'Fica com os tesouros que você acha debaixo d\'água.', 'Se queda con los tesoros que encuentras bajo el agua.')],
+  ['Ahol', 'streetart', w('An artist whose work is on walls all over the state.', 'Artista com obras em paredes por todo o estado.', 'Artista con obras en paredes por todo el estado.')],
+];
+const link = (c: string) => `<a class="text" href="#/map?c=${c}">${icon('map-pin')}${esc(tx(category.get(c)!.name))}</a>`;
+export const peopleTile = () => `<li><a href="#/wiki/people">${coverArt('who-lucia', 'coast')}<b>${tx(S.title)}</b><small>${tx(S.sub)}</small></a></li>`;
+export const peopleView = () => `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><h1>${tx(S.title)}</h1><ul class="cast">${CAST.map((c) => `<li>${coverArt(`who-${c.id}`, 'coast')}<div><h2>${esc(c.n)}</h2><small>${icon('user-round')}${esc(c.by)}</small><p>${esc(tx(c.t))}</p>${c.go ? (c.go[1] ? `<a class="text" href="${c.go[0]}">${icon(c.go[2])}${tx(c.go[1])}</a>` : link(c.go[0].split('=')[1])) : ''}</div></li>`).join('')}</ul>
+  <section><h3>${tx(S.tasks)}</h3><ul class="list">${TASKS.map(([n, c, x]) => `<li><div class="grow"><b>${esc(n)}</b><small>${esc(tx(x))}</small><span class="row">${link(c)}</span></div></li>`).join('')}</ul></section><p class="note">${tx(S.note)}</p>`;

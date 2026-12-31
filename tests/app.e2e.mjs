@@ -114,7 +114,7 @@ const jobs = [
   test('animals: 255 to tick, feeds the 100%, tabs, find and pins', async (open) => {
     const { ctx, page, shot } = await open(phone), rows = () => page.locator('#wild > li').count();
     await page.goto(URL_ + '#/wiki'); await page.tap('a[href="#/wiki/animals"]'); await page.waitForSelector('#wild'); assert.equal(await rows(), 255); await noOverflow(page);
-    await page.tap('[data-tab=bird]'); assert.equal(await rows(), 60); await shot('phone-animals'); await page.tap('[data-wild=wild-bald-eagle]'); assert.match(await page.textContent('.hero strong'), /^1$/); await page.tap('#hide'); assert.equal(await rows(), 59); await page.tap('#hide');
+    await page.tap('[data-tab=bird]'); assert.equal(await rows(), 60); assert.ok(await page.evaluate(() => { const r = document.querySelector('[data-tab=bird]').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'chip in use is visible'); await shot('phone-animals'); await page.tap('[data-wild=wild-bald-eagle]'); assert.match(await page.textContent('.hero strong'), /^1$/); await page.tap('#hide'); assert.equal(await rows(), 59); await page.tap('#hide');
     await page.tap('[data-tab=""]'); await page.fill('#wild-find', 'iguana'); assert.equal(await rows(), 3); await page.goto(URL_ + '#/goals?at=animals'); const g = page.locator('[data-goal=animals]'); await g.waitFor(); assert.equal(await g.locator('input').inputValue(), '1'); assert.ok(await g.locator('[data-step="-1"]').isDisabled());
     await g.locator('[data-step="1"]').tap(); assert.equal(await g.locator('input').inputValue(), '2'); await page.goto(URL_ + '#/wiki/animals?find=Golden%20Fox'); await page.waitForFunction(() => document.querySelectorAll('#wild > li').length === 1); await page.tap('#wild a'); await page.waitForSelector('#card:not([hidden])'); await ctx.close();
   }),
@@ -122,6 +122,13 @@ const jobs = [
     const { ctx, page, shot } = await open(phone), all = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/real.json', import.meta.url), 'utf8'));
     await page.goto(URL_ + '#/wiki/real'); await page.waitForFunction((n) => document.querySelectorAll('.real li').length === n, all.length); await noOverflow(page); await page.fill('#real-find', 'victor'); assert.match(await page.textContent('.real li'), /Hotel Dixon.*Hotel Victor/s); await shot('phone-real');
     await page.goto(URL_ + '#/wiki/districts/ocean-beach'); await page.waitForFunction((n) => document.querySelectorAll('.real li').length === n, all.filter((x) => x.d === 'ocean-beach').length); await ctx.close();
+  }),
+  test('characters and shops: pictures, links, find, what one shop sells', async (open) => {
+    const { ctx, page, shot } = await open(phone);
+    await page.goto(URL_ + '#/wiki'); await page.tap('a[href="#/wiki/people"]'); await page.waitForSelector('.cast'); assert.equal(await page.locator('.cast > li').count(), 8); await page.waitForFunction(() => [...document.querySelectorAll('.cast img')].every((i) => i.complete && i.naturalWidth === 640)); await noOverflow(page); await shot('phone-people');
+    await page.tap('a[href="#/style?who=jason"]'); await page.waitForSelector('[data-who=jason][aria-current=true]');
+    await page.goto(URL_ + '#/wiki/shops'); await page.waitForSelector('#shops a[href^="#/style?shop="]'); await noOverflow(page); await page.tap('[data-sells=tattoo]'); assert.equal(await page.locator('#shops > li').count(), 11); await page.tap('[data-sells=""]'); await page.fill('#shop-find', 'slinger'); assert.equal(await page.locator('#shops > li').count(), 1); await shot('phone-shops');
+    await page.tap('#shops a[href^="#/style?shop="]'); await page.waitForFunction(() => /^shop-/.test(document.querySelector('#salon')?.value ?? '') && document.querySelectorAll('.menu > li').length > 3); await ctx.close();
   }),
   test('tattoos: every design, filters, film of each character, unlocks and the checkbox', async (open) => {
     const { ctx, page, shot } = await open(phone), rows = () => page.locator('.menu > li').count();

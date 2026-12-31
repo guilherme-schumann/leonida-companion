@@ -43,7 +43,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 - **Trophies**: all 55. Story ones stay hidden until you ask.
 - **Style**: 3,580 looks for Jason and Lucia with price, shop and how to unlock them: hair, colours, beards, make-up, nails, 737 tattoos and 1,701 clothes, shoes, piercings and accessories in 3,759 colours, plus 689 that no store sells one by one: found, earned or taken from people in the street. Filter by salon, tick what you have done, watch the salon menu in the game without leaving the app, save the exact scene of each look and keep your own captures on your device.
 - **Easter eggs**: 13 tutorials with steps to tick, their places on the map and a video of the game, all inside the app. Endings stay closed until you ask.
-- **Wiki**: 39 districts and towns, each with its own progress, shops, landmarks and the clothes people wear there, all 255 animals to tick (they feed the 100%), 307 places next to their real-life counterparts, plus 4 complete pages.
+- **Wiki**: 39 districts and towns, each with its own progress, shops, landmarks and the clothes people wear there, all 255 animals to tick (they feed the 100%), 307 places next to their real-life counterparts, 225 shops with what they sell, the main characters without spoilers, plus 4 complete pages.
 - **One search** for all of it, and one progress you can export.
 - **Works offline** after the first visit, and can keep the screen on.
 - **English, Portuguese and Spanish**, including the wiki.
@@ -93,7 +93,7 @@ You do not need to code. The most useful things right now:
 
 1. **Verify a pin** in the game.
 2. **Write down a salon or store menu**: name and price of each haircut, beard, make-up, nail or clothing item. Our [list of looks](data/styles.json) comes from guides: the game menu settles it. 72 of the found clothes still have no confirmed origin: that helps too.
-3. **Write or fix a wiki page**: neighbourhoods, wildlife, radio, brands, characters.
+3. **Write or fix a wiki page**: radio stations, brands, or anything we got wrong about a district, an animal or a shop.
 4. **Fix a translation.**
 
 [Open an issue](https://github.com/guilherme-schumann/leonida-companion/issues/new/choose) or start with [CONTRIBUTING.md](CONTRIBUTING.md). If this helps your run, a star helps other players find it.
@@ -104,7 +104,7 @@ You do not need to code. The most useful things right now:
 - [ ] **0.2 Platinum**: verify the pins of the 100% goals and trophies in the game
 - [ ] **0.3 Style**: ~~open lists for hair, beards, nails and make-up~~ done; ~~tattoos, piercings, grillz and clothes~~ done; ~~found and earned clothes~~ done; prices checked in the game next
 - [x] **Easter eggs**: 13 step-by-step tutorials, linked to the map. More to come
-- [ ] **0.4 Wiki**: ~~districts, wildlife, real-world references~~ done; characters and shops next
+- [x] **0.4 Wiki**: districts, wildlife, characters, shops and their real-world references
 - [ ] **0.5** Move progress between phone and desktop by QR code
 - [ ] **1.0** Public website, all 100% categories verified
 

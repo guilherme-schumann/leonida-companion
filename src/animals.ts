@@ -41,7 +41,7 @@ export function animalsView() {
   const n = studied(), of = (g: string) => list.filter((a) => a.g === g);
   return `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><h1>${tx(S.title)}</h1><div class="hero" ${heroArt('card-hunting', 'coast')}><strong>${num(n)}</strong><span>${tx(S.need)}</span><progress value="${Math.min(n, 100)}" max="100"></progress></div>
   <p>${tx(S.how)}</p><div class="sift ink"><input id="wild-find" type="search" value="${esc(find)}" placeholder="${tx(S.find)}" aria-label="${tx(S.find)}" autocomplete="off"></div>
-  <div class="chips" role="group"><button data-tab="" aria-pressed="${!tab}">${tx(S.all)}</button>${Object.entries(TABS).map(([g, x]) => `<button data-tab="${g}" aria-pressed="${tab === g}">${tx(x.n)} <small>${of(g).filter((a) => isDone(a.id)).length}/${of(g).length}</small></button>`).join('')}<button id="hide" aria-pressed="${prefs.hideDone}">${tx(S.hide)}</button></div>
+  <div class="chips strip" role="group"><button data-tab="" aria-pressed="${!tab}">${tx(S.all)}</button>${Object.entries(TABS).map(([g, x]) => `<button data-tab="${g}" aria-pressed="${tab === g}">${tx(x.n)} <small>${of(g).filter((a) => isDone(a.id)).length}/${of(g).length}</small></button>`).join('')}<button id="hide" aria-pressed="${prefs.hideDone}">${tx(S.hide)}</button></div>
   ${tab ? `<p class="note">${tx(TABS[tab].tip)}</p>` : ''}<ul class="list" id="wild">${rows()}</ul><p class="note">${tx(S.note)}</p>`;
 }
 document.addEventListener('input', (e) => { const i = e.target as HTMLInputElement; if (i.id === 'wild-find') { find = i.value.trim(); document.getElementById('wild')!.innerHTML = rows(); } });

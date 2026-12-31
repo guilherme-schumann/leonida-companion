@@ -26,6 +26,12 @@ A circle with a number groups nearby pins and shows how many are still to do. Ta
 
 [Show towns and landmarks on the map](#/map?c=landmark,safehouse)
 
-## Still missing
+## Go deeper
 
-Neighbourhoods, wildlife, radio, brands and characters deserve their own pages. If you know a corner of Leonida well, that is a good first contribution.
+- [Districts and towns](#/wiki/districts)
+- [Animals](#/wiki/animals)
+- [Shops](#/wiki/shops)
+- [Characters](#/wiki/people)
+- [Leonida in real life](#/wiki/real)
+
+Radio stations and brands still have no page. If you know them well, that is a good first contribution.

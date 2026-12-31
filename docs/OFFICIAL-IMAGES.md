@@ -34,6 +34,14 @@ Rules we follow: no profit, no ads, no spoilers, no official logo, and no licenc
 | `public/official/card-safehouse.webp` | Leonida_Keys_03 |
 | `public/official/card-easteregg.webp` | Grassrivers_08 |
 | `public/official/card-bank.webp` | Jason_and_Lucia_15 |
+| `public/official/who-jason.webp` | Jason_Duval_02 |
+| `public/official/who-lucia.webp` | Lucia_Caminos_03 |
+| `public/official/who-cal.webp` | Cal_Hampton_01 |
+| `public/official/who-brian.webp` | Brian_Heder_02 |
+| `public/official/who-boobie.webp` | Boobie_Ike_03 |
+| `public/official/who-drequan.webp` | DreQuan_Priest_03 |
+| `public/official/who-dimez.webp` | Real_Dimez_04 |
+| `public/official/who-raul.webp` | Raul_Bautista_03 |
 | `site/images/official/hero.webp`, `hero-small.webp` | Vice_City_27 |
 | `site/images/official/join.webp` | Vice_City_22 |
 | Regions of the site | Vice_City_10, Leonida_Keys_01, Grassrivers_04, Port_Gellhorn_01, Ambrosia_04, Mount_Kalaga_National_Park_04 |

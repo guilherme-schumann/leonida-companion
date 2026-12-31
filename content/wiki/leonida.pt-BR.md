@@ -26,6 +26,12 @@ Um círculo com número junta pontos próximos e mostra quantos ainda faltam. To
 
 [Ver cidades e marcos no mapa](#/map?c=landmark,safehouse)
 
-## O que ainda falta
+## Para ir além
 
-Bairros, fauna, rádios, marcas e personagens merecem páginas próprias. Se você conhece bem um canto de Leonida, essa é uma boa primeira contribuição.
+- [Bairros e cidades](#/wiki/districts)
+- [Animais](#/wiki/animals)
+- [Lojas](#/wiki/shops)
+- [Personagens](#/wiki/people)
+- [Leonida na vida real](#/wiki/real)
+
+Rádios e marcas ainda não têm página. Se você conhece bem, essa é uma boa primeira contribuição.

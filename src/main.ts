@@ -1,4 +1,6 @@
 import { animalIndex, animalTab, animalTile, animalsView, openAnimal, setTab } from './animals';
+import { peopleTile, peopleView } from './people';
+import { setSells, shopsView, shopTile } from './shops';
 import { loadReal, realTile, realView } from './real';
 import { districtTile, districtsView, loadDistricts, pinsOf } from './districts';
 import '@fontsource-variable/anybody/wdth.css';
@@ -11,7 +13,7 @@ import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveErro
 import { esc, fold, icon, toast, tick, coverArt, heroArt, official } from './ui';
 import { closeFilm } from './film';
 import { eggAt, eggFilm, eggsView, tickStep } from './eggs';
-import { draw, kindName, lookbookView, openArea, wornIn, mountLookbook, openLook } from './lookbook';
+import { draw, kindName, lookbookView, openArea, openShop, openWho, wornIn, mountLookbook, openLook } from './lookbook';
 
 type View = 'map' | 'goals' | 'trophies' | 'eggs' | 'style' | 'wiki' | 'more';
 const app = document.getElementById('app')!;
@@ -163,8 +165,10 @@ function wikiView() {
   if (slug === 'districts') return districtsView(sub, wornIn);
   if (slug === 'animals') return animalsView();
   if (slug === 'real') return realView();
+  if (slug === 'people') return peopleView();
+  if (slug === 'shops') return shopsView();
   const p = wiki.find((w) => w.slug === slug);
-  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${animalTile()}${districtTile()}${realTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
+  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${animalTile()}${districtTile()}${shopTile()}${peopleTile()}${realTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
   return `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><article class="prose"><div class="cover">${cover(p.slug)}<h1>${esc(tx(p.title))}</h1></div>${wikiHtml(p.slug, lang())}</article>
   <section><h3>${t('onMap')}</h3><div class="chips">${p.categories.map((c) => `<a href="#/map?c=${c}">${esc(tx(category.get(c)!.name))}</a>`).join('')}</div></section>
   <section><h3>${t('sources')}</h3>${sourceList(p.sources)}<p class="note">${t('checked')} ${new Date(p.checked + 'T12:00').toLocaleDateString(lang())}</p></section>`;
@@ -236,14 +240,14 @@ function route() {
   clearSearch(); openFilters(false);
   const c = params.get('c')?.split(',').filter((x) => category.has(x));
   if (c?.length) { closeCard(); setCats(c); }
-  if (view === 'style') { const area = params.get('area'); if (area) openArea(area); openLook(params.get('look')); }
+  if (view === 'style') { const area = params.get('area'); if (area) openArea(area); if (params.get('shop')) openShop(params.get('shop')!); openWho(params.get('who') ?? ''); openLook(params.get('look')); }
   if (view !== was || view === 'eggs') closeFilm();
   if (slug === 'animals') openAnimal(params.get('find'));
   render();
   resize();
   const town = params.get('d');
   if (town) loadDistricts().then(() => { closeCard(); frame(pinsOf(town).filter((x) => !c?.length || c.includes(x.c))); });
-  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes(), loadReal()]).then(() => { if (view === 'wiki' && ['districts', 'real'].includes(slug)) render(true); });
+  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes(), loadReal()]).then(() => { if (view === 'wiki' && ['districts', 'real', 'shops'].includes(slug)) render(true); });
   const p = place.get(params.get('p') ?? '');
   if (p) openPlace(p);
   const goal = params.get('at');
@@ -277,6 +281,8 @@ function changeLang(l: Lang) {
   if (current) openPlace(current, false);
 }
 
+/** After a redraw: focus on the chip in use, and slide its strip until it shows. */
+function showChip(q: string) { const b = document.querySelector<HTMLElement>(q), s = b?.parentElement; if (b && s) { s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; b.focus({ preventScroll: true }); } }
 app.addEventListener('submit', (e) => { e.preventDefault(); (document.activeElement as HTMLElement)?.blur(); });
 app.addEventListener('click', async (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('button, a');
@@ -295,7 +301,8 @@ app.addEventListener('click', async (e) => {
   else if (d.eggFilm) eggFilm(d.eggFilm);
   else if (d.eggStep) { const [id, i] = d.eggStep.split(':'); tickStep(id, Number(i)); }
   else if (d.wild) setDone(d.wild, !isDone(d.wild));
-  else if (d.tab !== undefined) { setTab(d.tab); render(true); document.querySelector<HTMLElement>(`[data-tab="${d.tab}"]`)?.focus({ preventScroll: true }); }
+  else if (d.sells !== undefined) { setSells(d.sells); render(true); showChip(`[data-sells="${d.sells}"]`); }
+  else if (d.tab !== undefined) { setTab(d.tab); render(true); showChip(`[data-tab="${d.tab}"]`); }
   else if (d.trophy) setDone(d.trophy, !isDone(d.trophy));
   else if (d.tick) setCount(d.tick, el.getAttribute('aria-pressed') === 'true' ? 0 : 1);
   else if (d.step) { const g = goals.find((x) => x.id === el.closest<HTMLElement>('[data-goal]')!.dataset.goal)!; setCount(g.id, Math.max(0, countOf(g) + Number(d.step) * (g.unit ? 5000 : 1))); }

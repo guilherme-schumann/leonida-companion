@@ -26,6 +26,12 @@ Un círculo con número agrupa puntos cercanos y muestra cuántos quedan. Tócal
 
 [Ver ciudades y lugares en el mapa](#/map?c=landmark,safehouse)
 
-## Lo que falta
+## Para saber más
 
-Barrios, fauna, radios, marcas y personajes merecen sus propias páginas. Si conoces bien un rincón de Leonida, es una buena primera contribución.
+- [Barrios y ciudades](#/wiki/districts)
+- [Animales](#/wiki/animals)
+- [Tiendas](#/wiki/shops)
+- [Personajes](#/wiki/people)
+- [Leonida en la vida real](#/wiki/real)
+
+Las radios y las marcas aún no tienen página. Si las conoces bien, es una buena primera contribución.
