@@ -18,8 +18,8 @@ export interface Goal { id: string; section: string; required: number; total?: n
 export interface Source { id: string; title: string; url: string; license: string; accessed: string; use: 'imported' | 'comparison' | 'facts' }
 export interface WikiPage { slug: string; categories: string[]; sources: string[]; checked: string; title: Text; summary: Text }
 
-/** One look sold at the salons. `s` are salon pins, `m` the pin of its magazine, `at` its page in the guide with the photo, `by` the other guides that list it, `f` the guide that shows this makeup on a face. */
-export interface Style { id: string; k: string; w: 'jason' | 'lucia' | 'both'; n: string; at: string; by: string[]; s: string[]; price?: number; long?: number; short?: number; u?: 'magazine' | 'ultimate' | 'pack' | 'locked'; m?: string; f?: 'h' | 'g' }
+/** One look sold at the salons. `s` are salon pins, `m` the pin of its magazine, `at` its page in the guide with the photo, `by` the other guides that list it, `f` the guide with a capture of the game, `q` the text to find there when it is not the name. */
+export interface Style { id: string; k: string; w: 'jason' | 'lucia' | 'both'; n: string; at: string; by: string[]; s: string[]; price?: number; long?: number; short?: number; u?: 'magazine' | 'ultimate' | 'pack' | 'locked'; m?: string; f?: 'h' | 'g'; q?: string }
 
 export const styles = stylesJson as unknown as Style[];
 export const categories = categoriesJson as unknown as Category[];

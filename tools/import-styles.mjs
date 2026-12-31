@@ -53,10 +53,33 @@ for (const [page, kind] of Object.entries(KINDS)) {
     looks.set(id, l);
   }
 }
-// The first guide shows hair and beards, but only colour samples of makeup. These two show it on Lucia's face.
-const heads = new Map([...(await get('https://howtovideogame.com/gta-6-lucia-makeup/')).matchAll(/<h[34][^>]*>([\s\S]*?)<\/h[34]>(?=\s*(?:<[^>]+>\s*){0,4}<img)/g)].map((m) => [key(clean(m[1])), 'h']));
-const faces = new Map([...(await get('https://gamemapa.com/en/gta-6/tools/style/')).matchAll(/<img[^>]+alt="([^"]+) in game"/g)].map((m) => [key(clean(m[1])), 'g']));
-for (const l of looks.values()) if (l.k === 'makeup') { const f = heads.get(key(l.n)) ?? faces.get(key(l.n)); if (f) l.f = f; }
+// The first guide shows 3D renders, not the game. These two show captures of the game, so photo links go to them.
+const heads = new Set([...(await get('https://howtovideogame.com/gta-6-lucia-makeup/')).matchAll(/<h[34][^>]*>([\s\S]*?)<\/h[34]>(?=\s*(?:<[^>]+>\s*){0,4}<img)/g)].map((m) => key(clean(m[1]))));
+const KIND = [[/ hairstyle /, 'hair'], [/ hair colou?r /, 'haircolor'], [/ beard &amp; /, 'beard'], [/ make-up /, 'makeup']];
+const rows = [...(await get('https://gamemapa.com/en/gta-6/tools/style/')).matchAll(/<tr data-row data-who="(\w+)" data-hay="([^"]*)"([\s\S]*?)<\/tr>/g)].map(([, w, hay, x]) => ({
+  w, k: KIND.find(([r]) => r.test(` ${hay} `))?.[1], n: clean(/gs-stylename">([\s\S]*?)<small/.exec(x)?.[1] ?? /<th[^>]*>([\s\S]*?)(?:<small|<\/th>)/.exec(x)?.[1]), pic: /<img/.test(x),
+  price: +(/gs-num">\$(\d+)/.exec(x)?.[1] ?? 0), s: [...x.matchAll(/#poi-gb-(haircut-\d+)/g)].map((m) => m[1]).sort(), how: clean(x.split('<td').pop().replace(/^[^>]*>/, '')) }));
+/** A text link lands on the first match of the page. When that is another row, it starts at the closest row above that is unique. */
+const hit = (n) => rows.findIndex((r) => ` ${r.n.toLowerCase()} `.replace(/[^a-z0-9&]+/g, ' ').includes(` ${n.toLowerCase()} `.replace(/[^a-z0-9&]+/g, ' ')));
+const link = (at) => { if (hit(rows[at].n) === at) return rows[at].n; for (let i = at - 1; i >= 0; i--) if (hit(rows[i].n) === i) return `${rows[i].n}|${rows[at].n}`; return ''; };
+const used = new Set();
+for (const l of looks.values()) {
+  if (l.k === 'makeup' && heads.has(key(l.n))) { l.f = 'h'; }
+  const at = [l.n, l.n.replace(/\s*\(.*/, '')].map((n) => rows.findIndex((r) => r.k === l.k && (l.w === 'both' || r.w === l.w) && key(r.n) === key(n))).find((i) => i >= 0) ?? -1;
+  if (at < 0) continue;
+  used.add(at); l.by.push('gamemapa-style');
+  if (l.f || !rows[at].pic || key(rows[at].n) !== key(l.n)) continue; // one print is not a photo of another
+  const q = link(at); if (q) { l.f = 'g'; if (q !== l.n) l.q = q; }
+}
+// Looks that only GameMapa lists, mostly Jason's shaved designs.
+rows.forEach((r, at) => {
+  if (used.has(at) || r.k !== 'hair') return;
+  if (!r.s.length || !r.price) return console.log('left out, no salon or price:', r.n);
+  const l = { id: `hair-${r.w}-${r.n.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, k: 'hair', w: r.w, n: r.n, by: [], price: r.price, s: r.s }, q = link(at);
+  if (/magazine/i.test(r.how)) l.u = 'magazine'; else if (/ultimate/i.test(r.how) || r.s.join() === 'haircut-001') l.u = 'ultimate'; else if (r.how !== 'right away') console.log('unlock?', r.n, r.how);
+  if (r.pic && q) { l.f = 'g'; if (q !== r.n) l.q = q; }
+  looks.set(l.id, l);
+});
 let conflicts = 0;
 for (const l of looks.values()) for (const [id, m] of others) {
   // Other guides list a look once, without its print: "Top Knot & Hair Tie (Leopard Print)".
@@ -73,4 +96,4 @@ const order = ['hair', 'haircolor', 'beard', 'beardcolor', 'makeup', 'nails'];
 const out = [...looks.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.n.localeCompare(b.n, 'en') || a.w.localeCompare(b.w));
 await writeFile(new URL('../data/styles.json', import.meta.url), '[\n' + out.map((l) => ' ' + JSON.stringify(l)).join(',\n') + '\n]\n');
 const n = (f) => out.filter(f).length;
-console.log(`${out.length} looks;`, order.map((k) => `${k} ${n((l) => l.k === k)}`).join(', '), `; confirmed by another guide ${n((l) => l.by.length)}; price conflicts ${conflicts}; makeup with a photo ${n((l) => l.f)} (${n((l) => l.f === 'h')} + ${n((l) => l.f === 'g')}); no salon ${n((l) => !l.s.length)}; no price ${n((l) => !(l.price || l.long || l.short))}`);
+console.log(`${out.length} looks;`, order.map((k) => `${k} ${n((l) => l.k === k)}`).join(', '), `; confirmed by another guide ${n((l) => l.by.length)}; price conflicts ${conflicts}; with a photo of the game: ${order.map((k) => `${k} ${n((l) => l.k === k && l.f)}`).join(', ')}; no salon ${n((l) => !l.s.length)}; no price ${n((l) => !(l.price || l.long || l.short))}`);

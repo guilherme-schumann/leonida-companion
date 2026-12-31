@@ -41,7 +41,7 @@ There are already good maps out there, and [we list them](docs/research/landscap
 - **Map**: 5,344 places in 59 categories, over the real coast and roads. Groups show how many are left.
 - **100% checklist**: the 35 requirements. The ones that match the map one to one count themselves.
 - **Trophies**: all 55. Story ones stay hidden until you ask.
-- **Style**: 398 looks for Jason and Lucia with price, salon and how to unlock them: hair, colours, beards, make-up and nails. Filter by salon, tick what you have done, open a picture in one tap and keep your own captures on your device.
+- **Style**: 453 looks for Jason and Lucia with price, salon and how to unlock them: hair, colours, beards, make-up and nails. Filter by salon, tick what you have done, watch the salon menu in the game without leaving the app, open a real photo and keep your own captures on your device.
 - **Wiki**: 4 complete pages so far, linked to the map.
 - **One search** for all of it, and one progress you can export.
 - **Works offline** after the first visit, and can keep the screen on.
@@ -122,8 +122,9 @@ This project stands on work that others chose to share.
 
 **Names, prices and salons of the looks.** Facts only: their pictures are linked, never copied.
 
-- [GTA 6 Guides](https://gta6guides.cc/clothing/): the list, and pictures of hair and beards
-- [HowToVideoGame](https://howtovideogame.com/gta-6-lucia-makeup/) and [GameMapa](https://gamemapa.com/en/gta-6/tools/style/): photos of make-up and nails
+- [GTA 6 Guides](https://gta6guides.cc/clothing/): the base list
+- [HowToVideoGame](https://howtovideogame.com/gta-6-lucia-makeup/) and [GameMapa](https://gamemapa.com/en/gta-6/tools/style/): photos taken in the game, and Jason's shaved designs
+- [SpookyFairy on YouTube](https://www.youtube.com/watch?v=Afojpp3WoTU): the salon menus on video, in YouTube's own player and only after a tap
 - [Game World](https://shopgameworld.com/guides/gta-6-all-lucia-jason-hairstyles-salon-barbershop-locations/), [GAMINGbible](https://www.gamingbible.com/news/gta-6-hairstyle-beauty-options-guide-098503-20261125) and [gta6.house](https://gta6.house/guides/gta-6-lucia-makeup-nails-salons): second opinions
 
 **Used to compare or check facts.** Nothing was copied from these.

@@ -21,7 +21,7 @@ In:
 - Map with zoom, touch, filters, one search, "done" marks, next nearest item
 - 100% checklist (35) and trophies (55)
 - Four complete wiki pages linked to the map
-- Looks: 398 salon looks with price, salon, unlock and a link to a picture
+- Looks: 453 salon looks with price, salon, unlock, video of the salon menu and photo links
 - Lookbook: your own captures of hair, beards, make-up, nails, clothes and tattoos
 - English, Brazilian Portuguese and Spanish
 - Progress on the device, export and import, offline use

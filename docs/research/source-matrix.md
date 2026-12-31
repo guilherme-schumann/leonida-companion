@@ -21,7 +21,7 @@ Both are files published on GitHub for reuse, pinned to a commit.
 | Game Checklists | robots allows these pages | Trophy names, tiers, scores |
 | GTA6Maps dataset | CC BY 4.0 | Second opinion on totals |
 | The Click GG | robots allows | Salon list and services |
-| GameMapa | Quote with link; **no automated bulk download** | Totals, and links to photos of make-up and nails |
+| GameMapa | Quote with link; **no automated bulk download** | Totals, 55 haircuts our base list lacked, and links to photos taken in the game |
 | [GTA 6 Guides](https://gta6guides.cc/clothing/) | robots invites assistants by name; no terms page found | List of looks: names, prices, salons, unlocks |
 | Game World, GAMINGbible, gta6.house, HowToVideoGame | robots allows; no ban on reading found in their terms | Second opinion on looks |
 | Wikipedia | CC BY-SA 4.0 | Setting, counties, inspirations |

@@ -6,7 +6,7 @@ import { LANGS, lang, num, setLang, t, tx, type Key, type Lang } from './i18n';
 import { createMap, drawPins, repaintAll, resize, select, zoom } from './map';
 import { countOf, exportJson, goalsMet, importJson, isDone, onChange, onSaveError, prefs, savePrefs, setCount, setDone, tally } from './store';
 import { esc, fold, icon, toast } from './ui';
-import { draw, kindName, lookbookView, mountLookbook, openLook } from './lookbook';
+import { closeFilm, draw, kindName, lookbookView, mountLookbook, openLook } from './lookbook';
 
 type View = 'map' | 'goals' | 'trophies' | 'style' | 'wiki' | 'more';
 const app = document.getElementById('app')!;
@@ -222,7 +222,7 @@ function route() {
   clearSearch(); openFilters(false);
   const c = params.get('c')?.split(',').filter((x) => category.has(x));
   if (c?.length) { closeCard(); setCats(c); }
-  if (view === 'style') openLook(params.get('look'));
+  if (view === 'style') openLook(params.get('look')); else closeFilm();
   render();
   resize();
   const p = place.get(params.get('p') ?? '');

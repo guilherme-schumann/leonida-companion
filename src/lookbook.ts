@@ -16,8 +16,9 @@ const KINDS: Record<Who, [string, string, Text][]> = {
 const S = {
   find: w('Find a look by name', 'Buscar visual pelo nome', 'Buscar look por nombre'), anywhere: w('Any salon', 'Qualquer salão', 'Cualquier salón'), every: w('Every salon', 'Todos os salões', 'Todos los salones'),
   az: w('Name A–Z', 'Nome A–Z', 'Nombre A–Z'), cheap: w('Lowest price', 'Menor preço', 'Menor precio'), left: w('Not done', 'Falta fazer', 'Por hacer'),
-  photo: w('See real photo', 'Ver foto real', 'Ver foto real'), hands: w('See nail photos', 'Ver fotos das unhas', 'Ver fotos de uñas'), sample: w('See the colours', 'Ver as cores', 'Ver los colores'), print: w('See this pattern', 'Ver esta estampa', 'Ver este diseño'),
-  opens: w('Opens in a new tab, needs internet:', 'Abre em outra aba, precisa de internet:', 'Se abre en otra pestaña, necesita internet:'), sampleNote: w('We have no link to a photo of this one yet.', 'Ainda não temos link para uma foto deste.', 'Aún no tenemos enlace a una foto de este.'),
+  photo: w('See photo from the game', 'Ver foto do jogo', 'Ver foto del juego'), watch: w('Watch in the game', 'Ver no jogo', 'Ver en el juego'), stop: w('Close video', 'Fechar vídeo', 'Cerrar vídeo'), lost: w('The video needs internet.', 'O vídeo precisa de internet.', 'El vídeo necesita internet.'),
+  menu: w('The video plays here, at this salon. Names and prices show on screen. Repeated looks may be skipped.', 'O vídeo toca aqui, já neste salão. Nomes e preços aparecem na tela. Visuais repetidos podem ser pulados.', 'El vídeo se ve aquí, ya en este salón. Los nombres y precios salen en pantalla. Puede saltarse looks repetidos.'), hands: w('See nail photos', 'Ver fotos das unhas', 'Ver fotos de uñas'), sample: w('See the colours', 'Ver as cores', 'Ver los colores'), print: w('See this pattern', 'Ver esta estampa', 'Ver este diseño'),
+  opens: w('Opens in a new tab, needs internet:', 'Abre em outra aba, precisa de internet:', 'Se abre en otra pestaña, necesita internet:'), video: w('Video by', 'Vídeo de', 'Vídeo de'),
   mine: w('Add my capture', 'Adicionar minha captura', 'Añadir mi captura'), others: w('Other captures', 'Outras capturas', 'Otras capturas'),
   tried: w('Mark as done', 'Marcar como feito', 'Marcar como hecho'), marked: w('Marked as done', 'Marcado como feito', 'Marcado como hecho'),
   salons: w('salons', 'salões', 'salones'), long: w('Long', 'Longa', 'Larga'), short: w('Short', 'Curta', 'Corta'),
@@ -63,12 +64,30 @@ const GUIDE = 'https://gta6guides.cc/clothing/';
 const FACES = { h: ['HowToVideoGame', 'https://howtovideogame.com/gta-6-lucia-makeup/#:~:text='], g: ['GameMapa', 'https://gamemapa.com/en/gta-6/tools/style/#:~:text='] } as const;
 /** Real photo first. A colour sample is never called a photo. */
 function links(l: Style): { site: string; url: string; text: Text; sample?: boolean }[] {
-  const guide = (text: Text, sample = true) => ({ site: 'GTA 6 Guides', url: GUIDE + l.at, text, sample });
-  if (l.k === 'hair' || l.k === 'beard') return [guide(S.photo, false)];
+  const guide = (text: Text) => ({ site: 'GTA 6 Guides', url: GUIDE + l.at, text, sample: true });
+  const photo = l.f ? [{ site: FACES[l.f][0], url: FACES[l.f][1] + (l.q ?? l.n).split('|').map((x) => encodeURIComponent(x).replace(/-/g, '%2D')).join(','), text: S.photo }] : [];
+  if (l.k === 'hair' || l.k === 'beard') return photo; // that guide draws these in 3D: not the game, so not linked
   if (l.k === 'nails') return [{ site: 'GameMapa', url: 'https://gamemapa.com/en/gta-6/tools/style/#nails', text: S.hands }, guide(S.print)];
-  if (l.f) return [{ site: FACES[l.f][0], url: FACES[l.f][1] + encodeURIComponent(l.n).replace(/-/g, '%2D'), text: S.photo }, guide(S.sample)];
-  return [guide(S.sample)];
+  return [...photo, guide(S.sample)];
 }
+
+/* ---- The salon menus, filmed in the game. The official player loads only after a tap. ---- */
+const FILM = { id: 'Afojpp3WoTU', by: 'SpookyFairy', at: { 'haircut-014': 36, 'haircut-015': 247, 'haircut-013': 448, 'haircut-019': 728, 'haircut-012': 922, 'haircut-011': 1067, 'haircut-010': 1253, 'haircut-008': 1436, 'haircut-009': 1591, 'haircut-016': 1733, 'haircut-018': 1934, 'haircut-006': 2093, 'haircut-017': 2291, 'haircut-005': 2518, 'haircut-002': 2690, 'haircut-001': 2918, 'haircut-007': 3262, 'haircut-004': 3418 } as Record<string, number> };
+/** Repeated looks are shown at the first salons of the film. Nails are not in it. */
+const filmed = (l: Style) => (l.k === 'nails' ? '' : salon && l.s.includes(salon) ? salon : [...l.s].sort((a, b) => FILM.at[a] - FILM.at[b])[0] ?? '');
+export function closeFilm() { document.getElementById('film')?.remove(); document.body.classList.remove('watching'); }
+function playFilm(at: string) {
+  if (!navigator.onLine) return toast(tx(S.lost));
+  closeFilm();
+  const f = document.createElement('section'), n = esc(place.get(at)!.n);
+  f.id = 'film'; f.setAttribute('aria-label', `${tx(S.watch)}: ${n}`);
+  f.innerHTML = `<div><span class="grow"><b>${n}</b><small>${tx(S.video)} <a href="https://www.youtube.com/watch?v=${FILM.id}&t=${FILM.at[at]}s" target="_blank" rel="noopener">${FILM.by}, YouTube</a></small></span><button data-stop aria-label="${tx(S.stop)}">${icon('x')}</button></div>
+  <iframe title="${n}" src="https://www.youtube-nocookie.com/embed/${FILM.id}?start=${FILM.at[at]}&autoplay=1&playsinline=1&rel=0&hl=${lang()}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  f.querySelector('button')!.onclick = closeFilm;
+  document.body.append(f); document.body.classList.add('watching');
+  here()?.querySelector('.menu .on')?.scrollIntoView({ block: 'start' });
+}
+const watch = (at: string, main: boolean) => at ? `<button class="button ${main ? 'primary' : ''}" data-watch="${at}">${icon('play')}<span>${tx(S.watch)} · ${esc(place.get(at)!.n)}</span></button>` : '';
 const here = () => document.getElementById('lookbook');
 const listed = (k = kind) => styles.filter((l) => l.k === k && (l.w === who || l.w === 'both'));
 /** A colour both can use is still done once by each. */
@@ -96,8 +115,9 @@ const adder = (label: Text, look = '') => `<label class="button add">${icon('ima
 
 function details(l: Style, mine: Shot[]) {
   return `<div class="look-more">
-    ${links(l).map((x, i) => `<a class="button ${i ? '' : 'primary'}" href="${x.url}" target="_blank" rel="noopener">${icon(x.sample ? 'palette' : 'camera')}${tx(x.text)}</a>`).join('')}
-    <small>${tx(S.opens)} ${links(l).map((x) => x.site).join(', ')}.${links(l)[0].sample && l.k === 'makeup' ? ` ${tx(S.sampleNote)}` : ''}</small>
+    ${watch(filmed(l), true)}${filmed(l) ? `<small>${tx(S.menu)}</small>` : ''}
+    ${links(l).map((x, i) => `<a class="button ${i || filmed(l) ? '' : 'primary'}" href="${x.url}" target="_blank" rel="noopener">${icon(x.sample ? 'palette' : 'camera')}${tx(x.text)}</a>`).join('')}
+    ${links(l).length ? `<small>${tx(S.opens)} ${links(l).map((x) => x.site).join(', ')}.</small>` : ''}
     ${l.u ? `<p>${tx(S[`u_${l.u}`])}</p>` : ''}
     ${l.u === 'magazine' ? `<a class="text" href="#/map?${l.m ? `p=${l.m}` : `c=style${l.w}`}">${icon('map-pin')}${tx(l.m ? S.mag : S.mags)}</a>` : ''}
     ${l.s.length ? `<div class="chips">${l.s.length === 18 ? `<a href="#/map?c=salon">${icon('map-pin')}${tx(S.every)}</a>` : l.s.map((id) => `<a href="#/map?p=${id}">${esc(place.get(id)?.n ?? id)}</a>`).join('')}</div>` : ''}
@@ -139,7 +159,7 @@ export function draw() {
   ${menu ? `<div class="sift"><input type="search" id="find" value="${esc(find)}" placeholder="${tx(S.find)}" aria-label="${tx(S.find)}" enterkeyhint="search" autocomplete="off">
     <select id="salon" aria-label="${tx(S.anywhere)}">${opt('', tx(S.anywhere), salon)}${shops.map((id) => opt(id, place.get(id)!.n, salon)).join('')}</select>
     <select id="sort" aria-label="${tx(S.az)}">${opt('az', tx(S.az), sort)}${opt('price', tx(S.cheap), sort)}</select>
-    <button data-left aria-pressed="${left}">${tx(S.left)}</button></div><div id="menu">${rows()}</div>` : ''}
+    <button data-left aria-pressed="${left}">${tx(S.left)}</button></div>${salon && kind !== 'nails' ? `<div class="salon-film">${watch(salon, false)}</div>` : ''}<div id="menu">${rows()}</div>` : ''}
   <div id="captures">${captures(menu)}</div><p class="note">${t('styleNote')}</p>`;
   root.lang = lang();
   panel.scrollTop = y;
@@ -156,6 +176,7 @@ document.addEventListener('click', async (e) => {
   if (d.who) { who = d.who as Who; opened = ''; if (!KINDS[who].some(([k]) => k === kind)) kind = 'hair'; redraw(`[data-who=${who}]`); }
   else if (d.kind) { kind = d.kind; opened = find = ''; redraw(`[data-kind=${kind}]`); }
   else if ('left' in d) { left = !left; redraw('[data-left]'); }
+  else if (d.watch) playFilm(d.watch);
   else if ('clear' in d) { find = salon = ''; left = false; redraw('#find'); }
   else if ('open' in d) { opened = opened === id ? '' : id!; redraw(`[data-look="${id}"] [data-open]`); }
   else if ('try' in d) {

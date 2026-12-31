@@ -36,9 +36,9 @@ Our map has 67 clothing stores, 17 shoe stores and 123 pieces lying around the s
 
 ## Every look at the salons
 
-The [Style page](#/style) lists 398 looks by name, with price and salon: 158 haircuts, 74 hair colours, 43 beards, 6 beard colours, 63 makeup looks and 54 nail designs. Each one links to a guide with its picture, or to a colour sample when we know of no photo.
+The [Style page](#/style) lists 453 looks by name, with price and salon: 213 haircuts, 74 hair colours, 43 beards, 6 beard colours, 63 makeup looks and 54 nail designs. Tap a look to watch it on video, in the game, at the salon that sells it. 244 also link to a photo taken in the game. Nails link to photos and patterns.
 
 - **28 come from style magazines**: scan the magazine, then buy the look.
-- **31 need the Ultimate Edition**, most of them at Sara's Unisex Salon.
+- **41 need the Ultimate Edition**, all but one at Sara's Unisex Salon.
 
 None was checked in the game by us yet. Clothes and tattoos still have no list here: if you write one down, send it to us.

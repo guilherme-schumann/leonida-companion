@@ -37,7 +37,8 @@ for (const l of looks) {
   const w = `style ${l.id}`;
   if (!l.n?.trim()) bad(`${w}: no name`);
   if (!['hair', 'haircolor', 'beard', 'beardcolor', 'makeup', 'nails'].includes(l.k) || !['jason', 'lucia', 'both'].includes(l.w)) bad(`${w}: bad kind or character`);
-  if (!/^[\w-]+\/#[\w-]+$/.test(l.at)) bad(`${w}: bad guide link`);
+  if (l.at ? !/^[\w-]+\/#[\w-]+$/.test(l.at) : !(l.k === 'hair' && l.s.length)) bad(`${w}: bad guide link`);
+  if (l.f && !['h', 'g'].includes(l.f)) bad(`${w}: bad photo source`);
   if (l.u && !['magazine', 'ultimate', 'pack', 'locked'].includes(l.u)) bad(`${w}: bad unlock`);
   if (!l.s.length && l.u !== 'locked') bad(`${w}: no salon`);
   for (const s of l.s) if (P.get(s) !== 'salon') bad(`${w}: ${s} is not a salon`);
