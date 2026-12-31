@@ -1,4 +1,4 @@
-import { lang, tx, type Text } from './i18n';
+import { t, lang, tx, type Text } from './i18n';
 import { esc, icon, toast } from './ui';
 
 // The player's own captures of hair, beards, make-up and clothes. They stay in IndexedDB on this device.
@@ -49,7 +49,7 @@ export async function mountLookbook() {
   urls.forEach(URL.revokeObjectURL); urls = [];
   const mine = all.filter((l) => l.who === who && l.kind === kind).sort((a, b) => b.at - a.at);
   const n = (k: string) => all.filter((l) => l.who === who && l.kind === k).length || '';
-  here.innerHTML = `<div class="cover"><img src="./art/style.svg" alt=""><h1>${tx(S.title)}</h1></div><p class="note">${tx(S.lead)}</p>
+  here.innerHTML = `<div class="cover"><img src="./art/style.svg" alt=""><h1>${tx(S.title)}</h1></div><p class="note">${tx(S.lead)}</p><p class="note">${t('styleNote')}</p>
   <div class="tabs">${(['lucia', 'jason'] as Who[]).map((x) => `<button data-who="${x}" ${x === who ? 'aria-current="true"' : ''}>${x === 'lucia' ? 'Lucia' : 'Jason'}</button>`).join('')}</div>
   <div class="chips kinds">${KINDS[who].map(([k, i, t]) => `<button data-kind="${k}" aria-pressed="${k === kind}">${icon(i)}${tx(t)} <small>${n(k)}</small></button>`).join('')}</div>
   <label class="button add">${icon('image-plus')}${tx(S.add)}<input type="file" accept="image/*" multiple></label>
