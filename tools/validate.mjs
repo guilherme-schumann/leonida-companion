@@ -92,6 +92,19 @@ for (const e of eggs) {
   for (const s of e.src) if (!S.has(s)) bad(`${w}: unknown source ${s}`);
   e.steps.forEach((s, i) => { texts(s.t, `${w} step ${i + 1}`); for (const p of s.p ?? []) if (!P.has(p)) bad(`${w}: unknown pin ${p}`); });
 }
+const story = await read('data/chapters.json'), shots = new Set(await readdir(new URL('public/official/', root)));
+if (story.map((c) => c.missions.length).join() !== '22,11,26,25,7') bad('chapters: not the 91 missions');
+unique(story.flatMap((c) => c.missions.map((m) => m.id)), 'missions');
+for (const c of story) {
+  const w = `chapter ${c.n}`, own = new Set(c.missions.map((m) => m.id)), yt = /^[\w-]{11}$/;
+  if (!shots.has(`${c.photo}.webp`)) bad(`${w}: no photo`); if (!own.has(c.end.m)) bad(`${w}: unknown last mission`); unique(c.side.map((s) => s.id), `items of ${w}`);
+  for (const [x, k] of [[c.home.t, 'home'], [c.play, 'play'], [c.end.t, 'end'], ...c.end.before.map((b) => [b, 'before']), ...c.more.map((m) => [m.t, 'more'])]) texts(x, `${w} ${k}`);
+  for (const m of c.missions) { texts(m.d, `mission ${m.id}`); texts(m.at, `mission ${m.id} place`); if (!yt.test(m.v) || ![1, 2, 3].includes(m.pic) || !(m.len > 60)) bad(`mission ${m.id}: bad video`); }
+  for (const s of c.side) { for (const k of ['n', 'when', 'how']) texts(s[k], `${w} ${s.id} ${k}`); if (s.f && (!yt.test(s.f[0]) || !s.f[1] || !(s.f[2] >= 0))) bad(`${w} ${s.id}: bad video`); if ((s.m && !own.has(s.m)) || (s.in && !own.has(s.in))) bad(`${w} ${s.id}: unknown mission`); }
+  for (const p of [c.home.p, ...c.side.flatMap((s) => s.p ?? []), ...c.more.map((m) => m.href.match(/[?&]p=([\w-]+)/)?.[1])]) if (p && !P.has(p)) bad(`${w}: unknown pin ${p}`);
+  for (const m of c.more) if (!icons[m.icon]) bad(`${w}: icon ${m.icon} missing`); for (const x of c.tro) if (!trophies.some((y) => y.id === x)) bad(`${w}: unknown trophy ${x}`);
+  for (const h of [...c.more.map((m) => m.href), ...c.side.map((s) => s.go)]) { const [, a, b] = h?.match(/#\/(?:wiki\/)?(eggs|vehicles)\/([\w-]+)/) ?? []; if (b && !(a === 'eggs' ? eggs : ways).some((x) => x.id === b)) bad(`${w}: dead link ${h}`); }
+}
 // A photo needs an author and a right to be here: ours, permitted in writing, or openly licensed.
 const photos = await read('data/photos.json'), lookIds = new Set([...looks, ...wear.items, ...found.items].map((l) => l.id)), stored = await readdir(new URL('public/looks/', root)).catch(() => []);
 for (const [id, p] of Object.entries(photos)) {
@@ -111,4 +124,4 @@ for (const w of wiki) {
     else for (const m of (await readFile(new URL(`content/wiki/${w.slug}.${l}.md`, root), 'utf8')).matchAll(/#\/map\?c=([\w,]+)/g)) for (const c of m[1].split(',')) if (!C.has(c)) bad(`wiki ${w.slug}.${l}: link to unknown category ${c}`);
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`OK: ${open.places.length} imported and ${community.places.length} community places, ${cats.length} categories, ${looks.length} looks, ${wear.items.length} clothes on sale, ${found.items.length} found or earned, ${Object.keys(photos).length} photos, ${eggs.length} easter eggs, ${goals.length} goals, ${trophies.length} trophies, ${wiki.length} wiki pages in ${LANGS.length} languages`);
+console.log(`OK: ${open.places.length} imported and ${community.places.length} community places, ${cats.length} categories, ${looks.length} looks, ${wear.items.length} clothes on sale, ${found.items.length} found or earned, ${Object.keys(photos).length} photos, ${eggs.length} easter eggs, ${story.length} chapters, ${goals.length} goals, ${trophies.length} trophies, ${wiki.length} wiki pages in ${LANGS.length} languages`);

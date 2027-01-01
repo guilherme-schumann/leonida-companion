@@ -41,6 +41,7 @@ Rules we follow: no profit, no ads, no spoilers, no official logo, and no licenc
 | `public/official/set-swamp.webp` | Grassrivers_03 |
 | `public/official/set-scooter.webp` | Leonida_Keys_02 |
 | `public/official/set-police.webp` | Jason_and_Lucia_09 |
+| `public/official/ch-gellhorn.webp` | Port_Gellhorn_01 |
 | `public/official/who-jason.webp` | Jason_Duval_02 |
 | `public/official/who-lucia.webp` | Lucia_Caminos_03 |
 | `public/official/who-cal.webp` | Cal_Hampton_01 |

@@ -3,7 +3,7 @@ import { detectLang, type Lang } from './i18n';
 
 const KEY = 'leonida.progress', PREFS = 'leonida.prefs';
 interface Progress { v: 1; done: Record<string, number>; counts: Record<string, number> }
-interface Prefs { /** Second of the film where the player found each look. */ scenes?: Record<string, number>; lang: Lang; cats: string[] | null; hideDone: boolean; awake: boolean; spoilers: boolean }
+interface Prefs { /** Second of the film where the player found each look. */ scenes?: Record<string, number>; lang: Lang; cats: string[] | null; hideDone: boolean; awake: boolean; spoilers: boolean; /** The chapter of the story the player is in. */ chapter?: number }
 
 const bus = new EventTarget();
 export const onChange = (f: () => void) => bus.addEventListener('change', f);
@@ -25,6 +25,8 @@ addEventListener('storage', (e) => { if (e.key === KEY) { data = parseProgress(r
 
 export const isDone = (id: string) => id in data.done;
 export function setDone(id: string, on: boolean) { if (on) data.done[id] = Date.now(); else delete data.done[id]; commit(); }
+/** Several marks at once, saved once. */
+export function setMany(ids: string[], on: boolean) { for (const id of ids) if (on) data.done[id] = Date.now(); else delete data.done[id]; commit(); }
 export function setCount(id: string, n: number) { if (n > 0) data.counts[id] = Math.min(Math.floor(n), 99999999); else delete data.counts[id]; commit(); }
 export const doneIn = (cat: string) => (byCategory.get(cat) ?? []).reduce((a, p) => a + (isDone(p.id) ? 1 : 0), 0);
 /** What to show for a category: the game's own total when we know it, not the number of pins. */

@@ -1,4 +1,5 @@
 import { animalAt, animalIndex, animalShot, animalTab, animalTile, animalsView, openAnimal, setTab } from './animals';
+import { canSee, chapterFilm, chapterIndex, chaptersView, chapterTile, loadChapters, markMissions, openMission, peekChapter, setChapterTab, setHere, tickChapter, toggleMission } from './chapters';
 import { carry, carryView, forget, receive } from './carry';
 import { peopleTile, peopleView } from './people';
 import { setSells, shopsView, shopTile } from './shops';
@@ -23,7 +24,7 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const desktop = matchMedia('(min-width: 900px)');
 let view: View = 'map', slug = '', sub = '', current: Place | null = null;
 let cats = new Set((prefs.cats ?? hundred).filter((c) => category.has(c)));
-let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look' | 'egg' | 'animal' | 'car'; ref: any }[] = [];
+let index: { key: string; kind: 'place' | 'trophy' | 'goal' | 'wiki' | 'cat' | 'look' | 'egg' | 'animal' | 'car' | 'chapter'; ref: any }[] = [];
 
 const shell = () => `
 <header>
@@ -165,13 +166,14 @@ const cover = (s: string) => { const c = COVER[s] ?? 'coast'; return coverArt(c 
 const sourceList = (ids: string[]) => `<ul class="sources">${ids.map((i) => sources.find((s) => s.id === i)!).map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>`;
 function wikiView() {
   if (slug === 'districts') return districtsView(sub, wornIn);
+  if (slug === 'chapters') return chaptersView(sub);
   if (slug === 'animals') return animalsView();
   if (slug === 'vehicles') return carsView(sub);
   if (slug === 'real') return realView();
   if (slug === 'people') return peopleView();
   if (slug === 'shops') return shopsView();
   const p = wiki.find((w) => w.slug === slug);
-  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${carTile()}${animalTile()}${districtTile()}${shopTile()}${peopleTile()}${realTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
+  if (!p) return `<h1>${t('wiki')}</h1><ul class="covers">${chapterTile()}${carTile()}${animalTile()}${districtTile()}${shopTile()}${peopleTile()}${realTile()}${wiki.map((w) => `<li><a href="#/wiki/${w.slug}">${cover(w.slug)}<b>${esc(tx(w.title))}</b><small>${esc(tx(w.summary))}</small></a></li>`).join('')}</ul>`;
   return `<a class="text back" href="#/wiki">${icon('arrow-left')}${t('back')}</a><article class="prose"><div class="cover">${cover(p.slug)}<h1>${esc(tx(p.title))}</h1></div>${wikiHtml(p.slug, lang())}</article>
   <section><h3>${t('onMap')}</h3><div class="chips">${p.categories.map((c) => `<a href="#/map?c=${c}">${esc(tx(category.get(c)!.name))}</a>`).join('')}</div></section>
   <section><h3>${t('sources')}</h3>${sourceList(p.sources)}<p class="note">${t('checked')} ${new Date(p.checked + 'T12:00').toLocaleDateString(lang())}</p></section>`;
@@ -194,7 +196,7 @@ function buildIndex() {
     ...categories.map((c) => ({ key: fold(`${tx(c.name)} ${c.name.en} ${c.also ? tx(c.also) : ''}`), kind: 'cat' as const, ref: c })),
     ...goals.map((g) => ({ key: fold(`${tx(g.name)} ${g.name.en}`), kind: 'goal' as const, ref: g })),
     ...trophies.map((x) => ({ key: fold(`${x.name} ${tx(x.how)}`), kind: 'trophy' as const, ref: x })),
-    ...carIndex(), ...animalIndex(),
+    ...chapterIndex(), ...carIndex(), ...animalIndex(),
     ...eggs.map((x) => ({ key: fold(`${tx(x.n)} ${x.n.en} ${tx(x.gift)} easter egg`), kind: 'egg' as const, ref: x })),
     ...styles.map((l) => ({ key: fold(`${l.n} ${l.w === 'both' ? 'Jason Lucia' : l.w} ${kindName(l.k)}`), kind: 'look' as const, ref: l })),
     ...places.map((p) => ({ key: fold(`${p.n} ${p.a ?? ''} ${tx(category.get(p.c)!.name)} ${category.get(p.c)!.name.en}`), kind: 'place' as const, ref: p })),
@@ -202,13 +204,14 @@ function buildIndex() {
 }
 function searchView(q: string) {
   const words = fold(q).split(/\s+/).filter(Boolean);
-  const hits = index.filter((i) => words.every((w) => i.key.includes(w)) && !(i.kind === 'trophy' && i.ref.story && !prefs.spoilers));
+  const hits = index.filter((i) => words.every((w) => i.key.includes(w)) && !(i.kind === 'trophy' && i.ref.story && !prefs.spoilers) && !(i.kind === 'chapter' && !canSee(i.ref.n)));
   const of = (k: string, n: number) => hits.filter((h) => h.kind === k).slice(0, n).map((h) => h.ref);
   const group = (title: Key, rows: string[]) => rows.length ? `<section><h3>${t(title)}</h3><ul class="list pages">${rows.join('')}</ul></section>` : '';
   const row = (href: string, a: string, b: string) => `<li><a href="${href}"><b>${esc(a)}</b><small>${esc(b)}</small>${icon('chevron-right')}</a></li>`;
   // Names that match come before places that only match by category or area.
   const pl = (hits.filter((h) => h.kind === 'place').map((h) => h.ref) as Place[]).sort((a, b) => Number(words.every((w) => fold(b.n).includes(w))) - Number(words.every((w) => fold(a.n).includes(w)))).slice(0, 40);
   return group('wiki', of('wiki', 5).map((w) => row(`#/wiki/${w.slug}`, tx(w.title), tx(w.summary))))
+    + group('chapters', of('chapter', 10).map((c) => row(c.href, c.t, c.s)))
     + group('categories', of('cat', 8).map((c) => row(`#/map?c=${c.id}`, tx(c.name), tallyText(c.id))))
     + group('hundred', of('goal', 6).map((g) => row(`#/goals?at=${g.id}`, tx(g.name), `${t('need')} ${money(g, g.required)}`)))
     + group('vehicles', of('car', 10).map((c) => row(c.href, c.n, c.s)))
@@ -248,6 +251,7 @@ function route() {
   if (view === 'style') { const area = params.get('area'); if (area) openArea(area); if (params.get('shop')) openShop(params.get('shop')!); openWho(params.get('who') ?? ''); openLook(params.get('look')); }
   if (view !== was || view === 'eggs') closeFilm();
   if (slug === 'vehicles') { if (!sub) openCars(params.get('find')); closeFilm(); }
+  if (slug === 'chapters') { openMission(params.get('m')); closeFilm(); }
   if (slug === 'animals') { openAnimal(params.get('find')); closeFilm(); }
   render();
   resize();
@@ -256,7 +260,7 @@ function route() {
   else if (view !== 'more') forget();
   const town = params.get('d');
   if (town) loadDistricts().then(() => { closeCard(); frame(pinsOf(town).filter((x) => !c?.length || c.includes(x.c))); });
-  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes(), loadReal(), loadCars()]).then(() => { if (view === 'wiki' && ['districts', 'real', 'shops', 'vehicles'].includes(slug)) render(true); });
+  if (view === 'wiki') Promise.all([loadDistricts(), loadClothes(), loadReal(), loadCars(), loadChapters()]).then(() => { if (view !== 'wiki' || !['districts', 'real', 'shops', 'vehicles', 'chapters'].includes(slug)) return; const m = params.get('m'); if (slug === 'chapters') openMission(m); render(true); if (m) document.getElementById(`at-${m}`)?.scrollIntoView({ block: 'start' }); });
   const p = place.get(params.get('p') ?? '');
   if (p) openPlace(p);
   const goal = params.get('at');
@@ -273,6 +277,7 @@ function start() {
   app.innerHTML = shell();
   createMap($('#map'), (p) => { if (p) openPlace(p, false); else { closeCard(); openFilters(false); } });
   drawPins(cats); buildIndex(); route();
+  loadChapters().then(buildIndex);
   loadCars().then(() => { buildIndex(); if (current) openPlace(current, false); });
   // Only now is there something on screen for these to act on.
   addEventListener('hashchange', route);
@@ -310,6 +315,12 @@ app.addEventListener('click', async (e) => {
   }
   else if (d.eggFilm) eggFilm(d.eggFilm);
   else if (d.carFilm) carFilm(d.carFilm);
+  else if (d.chFilm) chapterFilm(d.chFilm);
+  else if (d.ch) tickChapter(d.ch);
+  else if (d.ms) { toggleMission(d.ms); render(true); document.querySelector<HTMLElement>(`[data-ms="${d.ms}"]`)?.focus({ preventScroll: true }); document.getElementById(`at-${d.ms}`)?.scrollIntoView({ block: 'nearest' }); }
+  else if (d.msAll) markMissions(Number(d.msAll));
+  else if (d.here || d.peek) { d.here ? setHere(Number(d.here)) : peekChapter(Number(d.peek)); render(); }
+  else if (d.chTab) { setChapterTab(d.chTab); render(true); showChip(`[data-ch-tab="${d.chTab}"]`); }
   else if (d.carShot) carShot(d.carShot);
   else if (d.wildShot) animalShot(d.wildShot);
   else if (d.car) { tickCar(d.car); render(true); }
@@ -369,7 +380,7 @@ onChange(() => {
   else {
     // Keep keyboard focus on the control that was just used.
     const a = document.activeElement as HTMLElement | null, g = a?.closest<HTMLElement>('[data-goal]')?.dataset.goal;
-    const again = a?.dataset.eggStep ? `[data-egg-step="${a.dataset.eggStep}"]` : a?.dataset.car ? `[data-car="${a.dataset.car}"]` : a?.dataset.carStep ? `[data-car-step="${a.dataset.carStep}"]` : a?.dataset.wild ? `[data-wild="${a.dataset.wild}"]` : a?.dataset.trophy ? `[data-trophy="${a.dataset.trophy}"]` : a?.dataset.tick ? `[data-tick="${a.dataset.tick}"]` : g && a?.dataset.step ? `[data-goal="${g}"] [data-step="${a.dataset.step}"]` : '';
+    const again = a?.dataset.ch ? `[data-ch="${a.dataset.ch}"]` : a?.dataset.eggStep ? `[data-egg-step="${a.dataset.eggStep}"]` : a?.dataset.car ? `[data-car="${a.dataset.car}"]` : a?.dataset.carStep ? `[data-car-step="${a.dataset.carStep}"]` : a?.dataset.wild ? `[data-wild="${a.dataset.wild}"]` : a?.dataset.trophy ? `[data-trophy="${a.dataset.trophy}"]` : a?.dataset.tick ? `[data-tick="${a.dataset.tick}"]` : g && a?.dataset.step ? `[data-goal="${g}"] [data-step="${a.dataset.step}"]` : '';
     render(true);
     if (again) document.querySelector<HTMLElement>(again)?.focus({ preventScroll: true });
   }

@@ -75,7 +75,7 @@ Confirmation: **1 listed** in one public dataset, **2 cross-checked** against an
 1. **0.1** (now): this version, local.
 2. **0.2, platinum**: verify in game the pins of the 100% goals and trophies; settle the extra pins.
 3. **0.3, style**: lists for hair, beard, nails and makeup are in. The app already shows photos of the looks when we have them: `npm run photos` adds our own captures. Images of other people only enter with an open licence or written permission. Tattoos, piercings, grillz and the clothes on sale are in too. So are the 689 that are found, earned, taken from people in the street or sold inside an outfit. Next: check prices in the game.
-4. **0.4, wiki**: the 39 districts and towns are in, with borders that are approximate. So are the 255 animals and 307 real-life counterparts. So are 225 shops and the main characters, with only what was public before release.
+4. **0.4, wiki**: the 39 districts and towns are in, with borders that are approximate. So are the 255 animals and 307 real-life counterparts. So are 225 shops and the main characters, with only what was public before release. The story is split by chapter, with what can be lost in each.
 5. **0.5**: progress moves between phone and desktop by QR code or link, with no server. Done.
 6. **1.0**: public domain, all 100% categories verified.
 
